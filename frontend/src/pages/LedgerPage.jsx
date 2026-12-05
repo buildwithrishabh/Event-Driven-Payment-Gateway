@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { BookText, RefreshCw, TrendingDown, TrendingUp, Wallet } from "lucide-react";
 import { getBalance, getLedgerEntries } from "../lib/api.js";
@@ -10,20 +11,27 @@ import StatCard from "../components/ui/StatCard.jsx";
 import Button from "../components/ui/Button.jsx";
 import CopyButton from "../components/ui/CopyButton.jsx";
 import { Card, CardBody, CardHeader } from "../components/ui/Card.jsx";
-import { SkeletonCard } from "../components/ui/Skeleton.jsx";
+import { SkeletonCard, SkeletonRows } from "../components/ui/Skeleton.jsx";
 
 export default function LedgerPage() {
   const { apiKey, isConnected } = useAuth();
+  const [page, setPage] = useState(1);
   const balance = useFetch(() => getBalance(apiKey), [apiKey], { enabled: isConnected });
   const entriesFetch = useFetch(
-    () => getLedgerEntries(apiKey, { limit: 50 }),
-    [apiKey],
+    () => getLedgerEntries(apiKey, { page, limit: 20 }),
+    [apiKey, page],
     { enabled: isConnected },
   );
 
   const balanceData = balance.data?.balance || balance.data;
   const currency = balanceData?.currency || "INR";
   const entries = entriesFetch.data?.data || [];
+  const pagination = entriesFetch.data?.pagination || {
+    page: 1,
+    limit: 20,
+    total: entries.length,
+    totalPages: 1,
+  };
 
   const handleRefresh = () => {
     balance.refresh();
@@ -107,7 +115,11 @@ export default function LedgerPage() {
           }
         />
         <CardBody className="p-0">
-          {entries.length ? (
+          {entriesFetch.loading && !entries.length ? (
+            <div className="p-6">
+              <SkeletonRows rows={6} />
+            </div>
+          ) : entries.length ? (
             <div className="overflow-x-auto">
               <table className="w-full text-left">
                 <thead>
@@ -191,6 +203,33 @@ export default function LedgerPage() {
                   })}
                 </tbody>
               </table>
+
+              {pagination.totalPages > 1 && (
+                <div className="flex items-center justify-between border-t border-[#232529] bg-[#111215] px-5 py-3 text-xs">
+                  <span className="text-[#8E8E93]">
+                    Page <strong className="text-[#F4F4F5]">{pagination.page}</strong> of{" "}
+                    <strong className="text-[#F4F4F5]">{pagination.totalPages}</strong> ({pagination.total} total)
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      disabled={pagination.page <= 1}
+                      onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    >
+                      Previous
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      disabled={pagination.page >= pagination.totalPages}
+                      onClick={() => setPage((p) => p + 1)}
+                    >
+                      Next
+                    </Button>
+                  </div>
+                </div>
+              )}
             </div>
           ) : (
             <div className="py-14 text-center">

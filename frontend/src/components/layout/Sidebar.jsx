@@ -1,6 +1,7 @@
+import { useEffect } from "react";
 import { NavLink } from "react-router-dom";
 import { BookText, Code2, CreditCard, LayoutDashboard, RotateCcw, Settings, Webhook, X } from "lucide-react";
-import { NAV_ITEMS, MERCHANT_STATUS_STYLES, statusStyle } from "../../lib/constants.js";
+import { NAV_ITEMS } from "../../lib/constants.js";
 import { useAuth } from "../../context/AuthContext.jsx";
 
 const ICONS = { LayoutDashboard, CreditCard, RotateCcw, BookText, Webhook, Code2, Settings };
@@ -37,9 +38,8 @@ function NavItem({ item, onNavigate }) {
   );
 }
 
-function SidebarInner({ onNavigate }) {
+function SidebarInner({ onNavigate, showVersion = true }) {
   const { merchant, isConnected } = useAuth();
-  const state = statusStyle(MERCHANT_STATUS_STYLES, merchant?.status);
   const initial = merchant?.name ? merchant.name.charAt(0).toUpperCase() : "M";
 
   return (
@@ -65,9 +65,11 @@ function SidebarInner({ onNavigate }) {
           </span>
           <span className="text-sm font-semibold tracking-tight text-[#F4F4F5]">ClearLedger</span>
         </div>
-        <span className="rounded-md border border-[#282A30] bg-[#18191D] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#8E8E93]">
-          v1.0
-        </span>
+        {showVersion && (
+          <span className="rounded-md border border-[#282A30] bg-[#18191D] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#8E8E93]">
+            v1.0
+          </span>
+        )}
       </div>
 
       <nav aria-label="Main navigation" className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
@@ -100,13 +102,33 @@ function SidebarInner({ onNavigate }) {
 }
 
 export function Sidebar() {
-  return <aside className="hidden w-60 shrink-0 lg:block"><div className="fixed inset-y-0 left-0 z-40 w-60"><SidebarInner /></div></aside>;
+  return (
+    <aside className="hidden w-60 shrink-0 lg:block">
+      <div className="fixed inset-y-0 left-0 z-40 w-60">
+        <SidebarInner showVersion={true} />
+      </div>
+    </aside>
+  );
 }
 
 export function MobileSidebar({ open, onClose }) {
+  useEffect(() => {
+    if (!open) return;
+    function handleKeyDown(e) {
+      if (e.key === "Escape") onClose();
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [open, onClose]);
+
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 lg:hidden">
+    <div
+      className="fixed inset-0 z-50 lg:hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Mobile navigation"
+    >
       <button
         type="button"
         className="absolute inset-0 bg-black/70 backdrop-blur-sm transition-opacity"
@@ -117,12 +139,12 @@ export function MobileSidebar({ open, onClose }) {
         <button
           type="button"
           onClick={onClose}
-          className="absolute right-3 top-3 z-10 rounded-md p-1.5 text-slate-400 hover:bg-white/10 hover:text-white"
+          className="absolute right-3 top-3.5 z-10 rounded-md p-1.5 text-slate-400 hover:bg-white/10 hover:text-white"
           aria-label="Close navigation"
         >
           <X className="h-5 w-5" />
         </button>
-        <SidebarInner onNavigate={onClose} />
+        <SidebarInner onNavigate={onClose} showVersion={false} />
       </div>
     </div>
   );

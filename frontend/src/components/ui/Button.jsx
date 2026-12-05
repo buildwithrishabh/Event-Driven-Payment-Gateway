@@ -46,6 +46,7 @@ const Button = forwardRef(function Button(
       ref={ref}
       type={type}
       disabled={disabled || loading}
+      aria-busy={loading ? "true" : undefined}
       className={`${base} ${VARIANTS[variant] || VARIANTS.primary} ${
         SIZES[size] || SIZES.md
       } ${className}`}

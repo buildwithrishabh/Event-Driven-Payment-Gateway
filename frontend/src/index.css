@@ -144,6 +144,17 @@
     box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2), inset 0 1.5px 3px 0 rgba(0, 0, 0, 0.4);
   }
 
+  .input[aria-invalid="true"],
+  .input-error {
+    border-color: rgba(244, 63, 94, 0.7) !important;
+  }
+
+  .input[aria-invalid="true"]:focus,
+  .input-error:focus {
+    border-color: #f43f5e !important;
+    box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.25), inset 0 1.5px 3px 0 rgba(0, 0, 0, 0.4) !important;
+  }
+
   .input:disabled {
     cursor: not-allowed;
     background-color: #0c0d0e;
@@ -282,4 +293,22 @@ input[type="number"]::-webkit-inner-spin-button {
 input[type="number"] {
   appearance: textfield;
   -moz-appearance: textfield;
+}
+
+/* Print stylesheet for crisp invoice / receipt printing */
+@media print {
+  html, body {
+    background-color: #ffffff !important;
+    background-image: none !important;
+    color: #09090b !important;
+  }
+  .card, .card-dark, .stat-tile {
+    background-color: #ffffff !important;
+    border: 1px solid #e4e4e7 !important;
+    color: #09090b !important;
+    box-shadow: none !important;
+  }
+  h1, h2, h3, h4, p, span, strong, code {
+    color: #09090b !important;
+  }
 }

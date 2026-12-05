@@ -1,7 +1,34 @@
 import { Menu, Search } from "lucide-react";
 import Button from "../ui/Button.jsx";
+import { useHealth } from "../../hooks/useHealth.js";
 
 export default function Topbar({ onOpenSidebar, onOpenSearch }) {
+  const { loading, apiUp, redisUp } = useHealth();
+
+  const statusConfig = loading
+    ? {
+        label: "Checking Gateway...",
+        dotClass: "bg-zinc-500",
+        pillClass: "border-[#26282E] bg-[#16171A] text-zinc-400",
+      }
+    : apiUp && redisUp
+    ? {
+        label: "Live Gateway",
+        dotClass: "bg-emerald-400",
+        pillClass: "border-emerald-500/20 bg-emerald-500/10 text-emerald-400",
+      }
+    : apiUp && !redisUp
+    ? {
+        label: "Ledger Degraded",
+        dotClass: "bg-amber-400",
+        pillClass: "border-amber-500/20 bg-amber-500/10 text-amber-400",
+      }
+    : {
+        label: "Gateway Offline",
+        dotClass: "bg-rose-400",
+        pillClass: "border-rose-500/20 bg-rose-500/10 text-rose-400",
+      };
+
   return (
     <header className="sticky top-0 z-30 border-b border-[#232529] bg-[#0C0D0E]/90 backdrop-blur-md">
       <div className="flex h-14 items-center justify-between gap-3 px-4 sm:px-6 xl:px-8">
@@ -16,9 +43,11 @@ export default function Topbar({ onOpenSidebar, onOpenSearch }) {
             <Menu className="h-5 w-5" />
           </Button>
           <div className="hidden items-center gap-2 sm:flex">
-            <span className="flex items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-400">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              Live Gateway
+            <span
+              className={`flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors ${statusConfig.pillClass}`}
+            >
+              <span className={`h-1.5 w-1.5 rounded-full ${statusConfig.dotClass}`} />
+              {statusConfig.label}
             </span>
           </div>
         </div>

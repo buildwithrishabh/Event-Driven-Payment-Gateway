@@ -36,6 +36,7 @@ export default function RefundModal({
   const { apiKey, merchant } = useAuth();
   const toast = useToast();
 
+  const [activePayment, setActivePayment] = useState(payment);
   const [paymentId, setPaymentId] = useState("");
   const [refundMode, setRefundMode] = useState("full"); // "full" or "partial"
   const [customAmount, setCustomAmount] = useState("");
@@ -48,6 +49,7 @@ export default function RefundModal({
   // Reset or initialize state whenever modal opens or payment changes
   useEffect(() => {
     if (isOpen) {
+      setActivePayment(payment);
       const activeId = payment?.paymentId || payment?._id || "";
       setPaymentId(activeId);
       setRefundMode("full");
@@ -84,9 +86,9 @@ export default function RefundModal({
 
   if (!isOpen) return null;
 
-  const totalAmount = payment?.amount || 0;
-  const refundedAmount = payment?.refundedAmount || 0;
-  const currency = payment?.currency || "INR";
+  const totalAmount = activePayment?.amount || 0;
+  const refundedAmount = activePayment?.refundedAmount || 0;
+  const currency = activePayment?.currency || "INR";
   const remainingRefundable = Math.max(0, totalAmount - refundedAmount);
 
   // Remaining refundable in major units (for placeholder / presets)
@@ -108,16 +110,16 @@ export default function RefundModal({
   function validate() {
     const nextErrors = {};
 
-    const targetId = (paymentId || payment?._id || payment?.paymentId || "").trim();
+    const targetId = (paymentId || activePayment?._id || activePayment?.paymentId || "").trim();
     if (!targetId) {
       nextErrors.paymentId = "Payment ID is required.";
     }
 
-    if (payment && payment.status !== "SUCCEEDED") {
-      nextErrors.general = `Cannot refund payment with status: ${payment.status}. Only SUCCEEDED payments can be refunded.`;
+    if (activePayment && activePayment.status !== "SUCCEEDED") {
+      nextErrors.general = `Cannot refund payment with status: ${activePayment.status}. Only SUCCEEDED payments can be refunded.`;
     }
 
-    if (payment && remainingRefundable <= 0) {
+    if (activePayment && remainingRefundable <= 0) {
       nextErrors.general = "This payment has already been fully refunded.";
     }
 
@@ -126,7 +128,7 @@ export default function RefundModal({
         nextErrors.amount = "Please enter a valid refund amount.";
       } else if (!Number.isFinite(minorAmount) || minorAmount <= 0) {
         nextErrors.amount = "Refund amount must be greater than zero.";
-      } else if (payment && minorAmount > remainingRefundable) {
+      } else if (activePayment && minorAmount > remainingRefundable) {
         nextErrors.amount = `Amount cannot exceed remaining refundable balance (${formatMoney(remainingRefundable, currency)}).`;
       }
     }
@@ -141,7 +143,7 @@ export default function RefundModal({
 
     setSubmitting(true);
     try {
-      const finalPaymentId = (paymentId || payment?._id || payment?.paymentId || "").trim();
+      const finalPaymentId = (paymentId || activePayment?._id || activePayment?.paymentId || "").trim();
       const finalReason =
         reasonCategory === "other"
           ? customNote.trim() || "other"
@@ -151,7 +153,7 @@ export default function RefundModal({
 
       const payload = {
         paymentId: finalPaymentId,
-        ...(refundMode === "partial" ? { amount: minorAmount } : payment ? { amount: remainingRefundable } : {}),
+        ...(refundMode === "partial" ? { amount: minorAmount } : activePayment ? { amount: remainingRefundable } : {}),
         reason: finalReason,
       };
 
@@ -202,7 +204,12 @@ export default function RefundModal({
       />
 
       {/* Modal Dialog - Perfectly Centered in Viewport */}
-      <div className="relative w-full max-w-lg max-h-[88vh] flex flex-col rounded-2xl border border-[#232529] bg-[#16171A] shadow-card transition-all overflow-hidden z-10 m-auto">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="refund-modal-title"
+        className="relative w-full max-w-lg max-h-[88vh] flex flex-col rounded-2xl border border-[#232529] bg-[#16171A] shadow-card transition-all overflow-hidden z-10 m-auto"
+      >
         {/* Header - Fixed at Top */}
         <div className="flex shrink-0 items-center justify-between border-b border-[#232529] px-6 py-4 bg-[#16171A]">
           <div className="flex items-center gap-2.5">
@@ -210,7 +217,7 @@ export default function RefundModal({
               <RotateCcw className="h-4 w-4" />
             </span>
             <div>
-              <h2 className="text-base font-bold text-[#F4F4F5]">Issue Refund</h2>
+              <h2 id="refund-modal-title" className="text-base font-bold text-[#F4F4F5]">Issue Refund</h2>
               <p className="text-xs text-zinc-400">
                 Reverse captured funds and credit ledger accounts.
               </p>
@@ -240,13 +247,27 @@ export default function RefundModal({
             )}
 
             {/* Payment Context Card */}
-            {payment ? (
+            {activePayment ? (
               <div className="rounded-xl border border-[#232529] bg-[#111215] p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-zinc-400">Target Payment</span>
-                  <span className="font-mono text-xs font-semibold text-indigo-400">
-                    {shortId(payment.paymentId || payment._id)}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-xs font-semibold text-indigo-400">
+                      {shortId(activePayment.paymentId || activePayment._id)}
+                    </span>
+                    {!payment && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActivePayment(null);
+                          setPaymentId("");
+                        }}
+                        className="text-[10px] text-zinc-500 hover:text-zinc-300 underline"
+                      >
+                        Change
+                      </button>
+                    )}
+                  </div>
                 </div>
                 <div className="grid grid-cols-3 gap-2 border-t border-[#1E2024] pt-2.5 text-xs">
                   <div>
@@ -291,7 +312,8 @@ export default function RefundModal({
                         type="button"
                         onClick={() => {
                           setPaymentId(p.paymentId || p._id);
-                          setErrors((prev) => ({ ...prev, paymentId: undefined }));
+                          setActivePayment(p);
+                          setErrors((prev) => ({ ...prev, paymentId: undefined, general: undefined }));
                         }}
                         className="rounded-md border border-[#26282E] bg-[#111215] px-2 py-0.5 font-mono text-[10px] font-medium text-zinc-300 hover:bg-[#1E2024] hover:text-white transition-colors"
                       >
@@ -323,7 +345,7 @@ export default function RefundModal({
                 >
                   <span className="text-xs font-bold text-white">Full Refund</span>
                   <span className="mt-0.5 text-[11px] text-zinc-400">
-                    {payment ? formatMoney(remainingRefundable, currency) : "Entire remaining balance"}
+                    {activePayment ? formatMoney(remainingRefundable, currency) : "Entire remaining balance"}
                   </span>
                 </button>
 
@@ -363,7 +385,7 @@ export default function RefundModal({
                   required
                 />
 
-                {payment && remainingRefundable > 0 && (
+                {activePayment && remainingRefundable > 0 && (
                   <div className="flex items-center gap-1.5 pt-1">
                     <span className="text-[11px] font-medium text-zinc-500 mr-1">Presets:</span>
                     {[25, 50, 75, 100].map((pct) => (
@@ -455,7 +477,7 @@ export default function RefundModal({
               type="submit"
               variant="danger"
               loading={submitting}
-              disabled={payment && remainingRefundable <= 0}
+              disabled={Boolean(activePayment && remainingRefundable <= 0)}
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>

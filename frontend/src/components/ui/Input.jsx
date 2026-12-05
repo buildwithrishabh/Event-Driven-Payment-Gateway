@@ -1,6 +1,6 @@
 import { forwardRef, useId } from "react";
 
-export function Field({ label, hint, error, required, children, htmlFor }) {
+export function Field({ label, hint, error, required, children, htmlFor, describedById }) {
   return (
     <div>
       {label && (
@@ -11,9 +11,15 @@ export function Field({ label, hint, error, required, children, htmlFor }) {
       )}
       {children}
       {error ? (
-        <p className="mt-1.5 text-xs font-medium text-rose-400">{error}</p>
+        <p id={describedById} className="mt-1.5 text-xs font-medium text-rose-400">
+          {error}
+        </p>
       ) : (
-        hint && <p className="hint">{hint}</p>
+        hint && (
+          <p id={describedById} className="hint">
+            {hint}
+          </p>
+        )
       )}
     </div>
   );
@@ -25,6 +31,8 @@ const Input = forwardRef(function Input(
 ) {
   const generatedId = useId();
   const inputId = id || generatedId;
+  const descId = `${inputId}-desc`;
+
   return (
     <Field
       label={label}
@@ -32,6 +40,7 @@ const Input = forwardRef(function Input(
       error={error}
       required={required}
       htmlFor={inputId}
+      describedById={error || hint ? descId : undefined}
     >
       <div className="relative flex items-center">
         {prefix && (
@@ -43,9 +52,10 @@ const Input = forwardRef(function Input(
           ref={ref}
           id={inputId}
           className={`input ${prefix ? "pl-9" : ""} ${suffix ? "pr-11" : ""} ${
-            error ? "border-rose-500/70 focus:border-rose-500 focus:ring-rose-500/20" : ""
+            error ? "input-error" : ""
           } ${className}`}
           aria-invalid={Boolean(error)}
+          aria-describedby={error || hint ? descId : undefined}
           {...props}
         />
         {suffix && (

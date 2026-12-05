@@ -12,8 +12,9 @@ import {
   ArrowRight,
   X,
 } from "lucide-react";
-import { getSessionPayments } from "../../lib/paymentStore.js";
+import { useSessionPayments } from "../../lib/paymentStore.js";
 import { formatMoney, shortId, timeAgo } from "../../lib/format.js";
+import { PAYMENT_STATUS_STYLES, statusStyle } from "../../lib/constants.js";
 import { useAuth } from "../../context/AuthContext.jsx";
 
 const QUICK_PAGES = [
@@ -31,7 +32,19 @@ export default function SearchModal({ isOpen, onClose }) {
   const [query, setQuery] = useState("");
   const inputRef = useRef(null);
   const navigate = useNavigate();
-  const sessionPayments = getSessionPayments(merchant?._id);
+  const sessionPayments = useSessionPayments(merchant?._id);
+
+  // Prevent background scrolling while open
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isOpen]);
 
   useEffect(() => {
     if (isOpen) {
@@ -184,31 +197,34 @@ export default function SearchModal({ isOpen, onClose }) {
                 Recent payments ({matchedPayments.length})
               </p>
               <div className="space-y-1">
-                {matchedPayments.slice(0, 5).map((payment) => (
-                  <button
-                    key={payment.paymentId}
-                    type="button"
-                    onClick={() => handleSelectPayment(payment.paymentId)}
-                    className="flex w-full items-center justify-between rounded-lg p-2.5 text-left border border-[#232529] bg-[#111215] hover:border-[#33363D] hover:bg-[#151619] transition-colors group"
-                  >
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs font-semibold text-[#E4E4E7] group-hover:text-indigo-400">
-                          {shortId(payment.paymentId)}
-                        </span>
-                        <span className="rounded bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.2 text-[10px] font-medium text-emerald-400">
-                          {payment.status || "CREATED"}
-                        </span>
+                {matchedPayments.slice(0, 5).map((payment) => {
+                  const st = statusStyle(PAYMENT_STATUS_STYLES, payment.status);
+                  return (
+                    <button
+                      key={payment.paymentId}
+                      type="button"
+                      onClick={() => handleSelectPayment(payment.paymentId)}
+                      className="flex w-full items-center justify-between rounded-lg p-2.5 text-left border border-[#232529] bg-[#111215] hover:border-[#33363D] hover:bg-[#151619] transition-colors group"
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono text-xs font-semibold text-[#E4E4E7] group-hover:text-indigo-400">
+                            {shortId(payment.paymentId)}
+                          </span>
+                          <span className={`rounded border px-1.5 py-0.5 text-[10px] font-medium ${st.className}`}>
+                            {st.label}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 truncate text-[11px] text-[#8E8E93]">
+                          {payment.customerEmail || "No email"} · {timeAgo(payment.createdAt)}
+                        </p>
                       </div>
-                      <p className="mt-0.5 truncate text-[11px] text-[#8E8E93]">
-                        {payment.customerEmail || "No email"} · {timeAgo(payment.createdAt)}
-                      </p>
-                    </div>
-                    <span className="font-mono text-xs font-semibold text-[#F4F4F5]">
-                      {formatMoney(payment.amount, payment.currency)}
-                    </span>
-                  </button>
-                ))}
+                      <span className="font-mono text-xs font-semibold text-[#F4F4F5]">
+                        {formatMoney(payment.amount, payment.currency)}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           )}

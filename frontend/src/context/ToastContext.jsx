@@ -11,10 +11,10 @@ const ICONS = {
 };
 
 const STYLES = {
-  success: "border border-[#282A30] bg-[#16171A]/95 backdrop-blur-md text-[#F4F4F5] shadow-dropdown",
-  error: "border border-[#282A30] bg-[#16171A]/95 backdrop-blur-md text-[#F4F4F5] shadow-dropdown",
-  warning: "border border-[#282A30] bg-[#16171A]/95 backdrop-blur-md text-[#F4F4F5] shadow-dropdown",
-  info: "border border-[#282A30] bg-[#16171A]/95 backdrop-blur-md text-[#F4F4F5] shadow-dropdown",
+  success: "border border-[#282A30] bg-[#16171A]/95 backdrop-blur-md text-[#F4F4F5] shadow-pop",
+  error: "border border-[#282A30] bg-[#16171A]/95 backdrop-blur-md text-[#F4F4F5] shadow-pop",
+  warning: "border border-[#282A30] bg-[#16171A]/95 backdrop-blur-md text-[#F4F4F5] shadow-pop",
+  info: "border border-[#282A30] bg-[#16171A]/95 backdrop-blur-md text-[#F4F4F5] shadow-pop",
 };
 
 const ICON_WRAP = {

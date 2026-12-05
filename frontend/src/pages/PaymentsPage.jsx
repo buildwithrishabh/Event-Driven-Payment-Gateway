@@ -20,9 +20,10 @@ export default function PaymentsPage() {
   const { apiKey, merchant } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
+  const [page, setPage] = useState(1);
   const paymentsFetch = useFetch(
-    () => getPayments(apiKey, { limit: 50 }),
-    [apiKey],
+    () => getPayments(apiKey, { page, limit: 20 }),
+    [apiKey, page],
     { enabled: Boolean(apiKey) }
   );
 
@@ -30,6 +31,12 @@ export default function PaymentsPage() {
     ...p,
     paymentId: p.paymentId || p._id,
   }));
+  const pagination = paymentsFetch.data?.pagination || {
+    page: 1,
+    limit: 20,
+    total: payments.length,
+    totalPages: 1,
+  };
 
   const [form, setForm] = useState({ amount: "", currency: "INR", customerName: "", customerEmail: "", customerPhone: "" });
   const [idempotencyKey, setIdempotencyKey] = useState(() => generateIdempotencyKey("pay"));
@@ -46,15 +53,17 @@ export default function PaymentsPage() {
     return payments.some((p) => p.status === "PENDING" || p.status === "PROCESSING");
   }, [payments]);
 
+  const refreshPayments = paymentsFetch.refresh;
+
   useEffect(() => {
     if (!hasInFlightPayment) return;
 
     const interval = setInterval(() => {
-      paymentsFetch.refresh();
+      refreshPayments();
     }, 2500);
 
     return () => clearInterval(interval);
-  }, [hasInFlightPayment, paymentsFetch]);
+  }, [hasInFlightPayment, refreshPayments]);
 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -369,7 +378,7 @@ export default function PaymentsPage() {
                                   <span>Refund</span>
                                 </button>
                               )}
-                            {payment.status !== "SUCCEEDED" && (
+                            {(payment.status === "CREATED" || payment.status === "PROCESSING") && (
                               <Link
                                 to={`/checkout/${payment.paymentId}`}
                                 target="_blank"
@@ -394,6 +403,32 @@ export default function PaymentsPage() {
                   })}
                 </tbody>
               </table>
+              {pagination.totalPages > 1 && (
+                <div className="flex items-center justify-between border-t border-[#232529] bg-[#111215] px-5 py-3 text-xs">
+                  <span className="text-[#8E8E93]">
+                    Page <strong className="text-[#F4F4F5]">{pagination.page}</strong> of{" "}
+                    <strong className="text-[#F4F4F5]">{pagination.totalPages}</strong> ({pagination.total} total)
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      disabled={pagination.page <= 1}
+                      onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    >
+                      Previous
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      disabled={pagination.page >= pagination.totalPages}
+                      onClick={() => setPage((p) => p + 1)}
+                    >
+                      Next
+                    </Button>
+                  </div>
+                </div>
+              )}
             </div>
           ) : (
             <div className="py-12">

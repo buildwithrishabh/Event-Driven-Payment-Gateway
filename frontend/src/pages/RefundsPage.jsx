@@ -7,12 +7,7 @@ import {
   CheckCircle2,
   AlertCircle,
   Clock,
-  ArrowRight,
-  ExternalLink,
   Info,
-  CreditCard,
-  Code,
-  ShieldCheck,
 } from "lucide-react";
 import { getRefunds, getRefund, getPaymentRefunds, ApiError } from "../lib/api.js";
 import { formatDateTime, formatMoney, shortId } from "../lib/format.js";
@@ -33,11 +28,20 @@ export default function RefundsPage() {
 
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [directLookupId, setDirectLookupId] = useState("");
   const [directResult, setDirectResult] = useState(null);
   const [directLoading, setDirectLoading] = useState(false);
   const [directError, setDirectError] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
+
+  // Debounce search input to avoid hammering the backend on every keypress
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearch(search);
+    }, 350);
+    return () => clearTimeout(handler);
+  }, [search]);
 
   // Fetch all refunds from backend if implemented
   const refundsFetch = useFetch(
@@ -46,7 +50,7 @@ export default function RefundsPage() {
         const res = await getRefunds(apiKey, {
           limit: 50,
           status: statusFilter === "ALL" ? undefined : statusFilter,
-          search: search.trim() || undefined,
+          search: debouncedSearch.trim() || undefined,
         });
         return res;
       } catch (err) {
@@ -57,7 +61,7 @@ export default function RefundsPage() {
         throw err;
       }
     },
-    [apiKey, statusFilter, search],
+    [apiKey, statusFilter, debouncedSearch],
     { enabled: Boolean(apiKey) }
   );
 
@@ -108,15 +112,17 @@ export default function RefundsPage() {
     );
   }, [refundsData]);
 
+  const refreshRefunds = refundsFetch.refresh;
+
   useEffect(() => {
     if (!hasInFlightRefund) return;
 
     const interval = setInterval(() => {
-      refundsFetch.refresh();
+      refreshRefunds();
     }, 2500);
 
     return () => clearInterval(interval);
-  }, [hasInFlightRefund, refundsFetch]);
+  }, [hasInFlightRefund, refreshRefunds]);
 
   // Live Auto-Polling for Direct Lookup result if it is pending/processing
   const hasInFlightDirect = useMemo(() => {

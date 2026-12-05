@@ -9,23 +9,13 @@ import {
   Sparkles,
   CheckCircle2,
   XCircle,
-  Copy,
-  Check,
   Printer,
   RefreshCw,
-  ExternalLink,
   ArrowRight,
   AlertCircle,
-  Smartphone,
   ChevronRight,
   Info,
   Store,
-  Clock,
-  ArrowLeft,
-  CheckCircle,
-  HelpCircle,
-  Radio,
-  Share2,
 } from "lucide-react";
 import {
   getCheckoutSession,
@@ -40,6 +30,28 @@ import Button from "../components/ui/Button.jsx";
 import Badge from "../components/ui/Badge.jsx";
 import { Card, CardBody, CardHeader } from "../components/ui/Card.jsx";
 import CopyButton from "../components/ui/CopyButton.jsx";
+
+function loadRazorpayScript() {
+  return new Promise((resolve) => {
+    if (typeof window !== "undefined" && window.Razorpay) {
+      resolve(true);
+      return;
+    }
+    const existing = document.getElementById("razorpay-checkout-script");
+    if (existing) {
+      existing.addEventListener("load", () => resolve(true));
+      existing.addEventListener("error", () => resolve(false));
+      return;
+    }
+    const script = document.createElement("script");
+    script.id = "razorpay-checkout-script";
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.async = true;
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+}
 
 function BrandMark() {
   return (
@@ -121,9 +133,10 @@ export default function CheckoutPage() {
   const handleRealRazorpayPayment = async () => {
     setSubmitError("");
 
-    if (typeof window === "undefined" || !window.Razorpay) {
+    const isLoaded = await loadRazorpayScript();
+    if (!isLoaded || typeof window === "undefined" || !window.Razorpay) {
       setSubmitError(
-        "Razorpay checkout SDK failed to load. Please check your internet connection or reload the page."
+        "Razorpay checkout SDK failed to load. Please check your internet connection and reload the page."
       );
       return;
     }
@@ -131,8 +144,7 @@ export default function CheckoutPage() {
     const orderId = payment?.razorpayOrderId;
     const keyId =
       payment?.razorpayKeyId ||
-      import.meta.env.VITE_RAZORPAY_KEY_ID ||
-      "rzp_test_SydOirsaettfo7";
+      import.meta.env.VITE_RAZORPAY_KEY_ID;
 
     if (!orderId) {
       setSubmitError(
@@ -144,7 +156,7 @@ export default function CheckoutPage() {
 
     if (!keyId) {
       setSubmitError(
-        "Razorpay Key ID is missing. Please ensure RAZORPAY_KEY_ID is configured."
+        "Razorpay Key ID is missing. Please configure VITE_RAZORPAY_KEY_ID in your environment."
       );
       return;
     }
@@ -541,15 +553,15 @@ export default function CheckoutPage() {
                 <div className="flex flex-wrap justify-center gap-3 pt-2">
                   <Button
                     variant="secondary"
-                    onClick={() => setPayment((prev) => ({ ...prev, status: "CREATED" }))}
+                    onClick={() => fetchSession()}
                   >
-                    <RefreshCw className="h-4 w-4" /> Try Different Method
+                    <RefreshCw className="h-4 w-4" /> Check Status
                   </Button>
                   <Link
                     to="/payments"
-                    className="inline-flex h-9 items-center rounded-lg border border-[#26282E] bg-[#16171A] px-4 text-xs font-semibold text-zinc-300 hover:bg-[#1E2024] hover:text-white transition-colors"
+                    className="inline-flex h-9 items-center rounded-lg bg-indigo-600 px-4 text-xs font-semibold text-white shadow-xs hover:bg-indigo-500 transition-colors"
                   >
-                    Cancel & Return
+                    Return to Payments
                   </Link>
                 </div>
               </Card>

@@ -107,8 +107,8 @@ export function AuthProvider({ children }) {
         if (cancelled) return;
         setStatus("error");
         setError(err.message);
-        // A rejected key is dead weight — drop it so the user can re-enter one.
-        if (err instanceof ApiError && (err.status === 401 || err.status === 0)) {
+        // Only drop key on confirmed 401 Unauthorized; preserve on network or server outage
+        if (err instanceof ApiError && err.status === 401) {
           persistKey("");
           setApiKey("");
         }

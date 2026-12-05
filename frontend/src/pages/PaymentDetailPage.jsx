@@ -71,8 +71,7 @@ export default function PaymentDetailPage() {
     if (!hasInFlightRefund && !isInFlightPayment) return;
 
     const interval = setInterval(() => {
-      refresh();
-      refundsFetch.refresh();
+      handleRefreshAll();
     }, 2500);
 
     return () => clearInterval(interval);
@@ -395,7 +394,9 @@ export default function PaymentDetailPage() {
                   <div className="flex items-center justify-between text-[#8E8E93]">
                     <span>Gross Capture</span>
                     <span className="font-semibold text-[#F4F4F5]">
-                      {formatMoney(totalAmount, payment.currency)}
+                      {payment.status === "SUCCEEDED"
+                        ? formatMoney(totalAmount, payment.currency)
+                        : "₹0.00 (Uncaptured)"}
                     </span>
                   </div>
                   <div className="flex items-center justify-between text-[#8E8E93]">
@@ -406,8 +407,10 @@ export default function PaymentDetailPage() {
                   </div>
                   <div className="border-t border-[#232529] pt-2.5 flex items-center justify-between font-semibold text-[#F4F4F5]">
                     <span>Net Settled</span>
-                    <span className="text-emerald-400">
-                      {formatMoney(Math.max(0, totalAmount - refundedAmount), payment.currency)}
+                    <span className={payment.status === "SUCCEEDED" ? "text-emerald-400" : "text-zinc-500"}>
+                      {payment.status === "SUCCEEDED"
+                        ? formatMoney(Math.max(0, totalAmount - refundedAmount), payment.currency)
+                        : "₹0.00"}
                     </span>
                   </div>
                 </div>
@@ -437,7 +440,21 @@ export default function PaymentDetailPage() {
                 <div className="rounded-lg border border-[#232529] bg-[#111215] p-3.5 text-xs space-y-2.5">
                   <div className="flex items-center justify-between text-[#8E8E93]">
                     <span>Ledger Status</span>
-                    <span className="font-medium text-emerald-400">Double-Entry Settled</span>
+                    <span
+                      className={`font-medium ${
+                        payment.status === "SUCCEEDED"
+                          ? "text-emerald-400"
+                          : payment.status === "FAILED"
+                          ? "text-rose-400"
+                          : "text-amber-400"
+                      }`}
+                    >
+                      {payment.status === "SUCCEEDED"
+                        ? "Double-Entry Settled"
+                        : payment.status === "FAILED"
+                        ? "Declined (Not Settled)"
+                        : "Pending Capture"}
+                    </span>
                   </div>
                   <div className="flex items-center justify-between text-[#71717A]">
                     <span>Audit Trail</span>
@@ -451,7 +468,9 @@ export default function PaymentDetailPage() {
                   )}
                 </div>
                 <p className="text-[11px] leading-relaxed text-[#8E8E93]">
-                  Transactions in ClearLedger automatically credit merchant ledger accounts upon capture and debit upon refund.
+                  {payment.status === "SUCCEEDED"
+                    ? "Transactions in ClearLedger automatically credit merchant ledger accounts upon capture and debit upon refund."
+                    : "No ledger entries are settled until the transaction is successfully captured."}
                 </p>
                 <Link
                   to="/ledger"

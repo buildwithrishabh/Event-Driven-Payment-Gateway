@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Code2, Lock } from "lucide-react";
+import { useState, useId } from "react";
+import { Lock, Search } from "lucide-react";
 import { API_BASE_URL } from "../lib/api.js";
 import { IMPLEMENTED_ENDPOINTS, PLANNED_ENDPOINTS } from "../lib/constants.js";
 import PageHeader from "../components/ui/PageHeader.jsx";
@@ -27,11 +27,14 @@ function Method({ method }) {
 
 function EndpointRow({ endpoint }) {
   const [open, setOpen] = useState(false);
+  const sampleId = useId();
+
   return (
     <Card className="overflow-hidden">
       <button
         type="button"
         aria-expanded={open}
+        aria-controls={sampleId}
         onClick={() => setOpen((value) => !value)}
         className="flex w-full flex-wrap items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-white/[0.02]"
       >
@@ -47,7 +50,7 @@ function EndpointRow({ endpoint }) {
           {open ? "Hide sample" : "View sample"}
         </span>
       </button>
-      <div className="border-t border-[#232529] bg-[#111215] px-4 py-3.5">
+      <div id={sampleId} className="border-t border-[#232529] bg-[#111215] px-4 py-3.5">
         <p className="text-xs text-zinc-400 leading-relaxed">{endpoint.summary}</p>
         {open && (
           <div className="relative mt-3 rounded-xl border border-[#232529] bg-[#0C0D0E] p-4">
@@ -69,7 +72,14 @@ function EndpointRow({ endpoint }) {
 }
 
 export default function ApiReferencePage() {
+  const [query, setQuery] = useState("");
   const planned = Object.values(PLANNED_ENDPOINTS);
+
+  const q = query.trim().toLowerCase();
+  const filteredImplemented = IMPLEMENTED_ENDPOINTS.filter(
+    (e) => !q || e.path.toLowerCase().includes(q) || e.summary.toLowerCase().includes(q) || e.method.toLowerCase().includes(q)
+  );
+
   return (
     <div className="animate-fade-in space-y-6">
       <PageHeader
@@ -95,19 +105,38 @@ export default function ApiReferencePage() {
         </CardBody>
       </Card>
 
+      {/* Search endpoints */}
+      <div className="relative">
+        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+        <input
+          className="input pl-9 text-xs sm:text-sm"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Filter endpoints by path, method, or keyword..."
+        />
+      </div>
+
       {/* Available Endpoints */}
       <section aria-labelledby="implemented-endpoints" className="space-y-3">
         <div className="flex items-center justify-between px-1">
           <h2 id="implemented-endpoints" className="text-sm font-semibold text-zinc-200">
-            Available Endpoints ({IMPLEMENTED_ENDPOINTS.length})
+            Available Endpoints ({filteredImplemented.length})
           </h2>
           <span className="font-mono text-xs text-zinc-500">Authenticated with x-api-key</span>
         </div>
-        <div className="space-y-3">
-          {IMPLEMENTED_ENDPOINTS.map((endpoint) => (
-            <EndpointRow key={`${endpoint.method}-${endpoint.path}`} endpoint={endpoint} />
-          ))}
-        </div>
+        {filteredImplemented.length ? (
+          <div className="space-y-3">
+            {filteredImplemented.map((endpoint) => (
+              <EndpointRow key={`${endpoint.method}-${endpoint.path}`} endpoint={endpoint} />
+            ))}
+          </div>
+        ) : (
+          <Card>
+            <CardBody className="py-8 text-center text-xs text-zinc-400">
+              No implemented endpoints match &ldquo;{query}&rdquo;
+            </CardBody>
+          </Card>
+        )}
       </section>
 
       {/* Planned Endpoints */}
