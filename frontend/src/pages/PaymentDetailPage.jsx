@@ -83,7 +83,7 @@ export default function PaymentDetailPage() {
         title="Payment details"
         description={payment ? `Reference ID ${payment._id || id}` : "Inspect transaction ledger details."}
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {(hasInFlightRefund || isInFlightPayment) && (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 px-2.5 py-1 text-[11px] font-medium text-amber-300 border border-amber-500/20 animate-pulse">
                 <RefreshCw className="h-3 w-3 animate-spin text-amber-400" />

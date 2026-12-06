@@ -106,7 +106,7 @@ export default function SearchModal({ isOpen, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-black/75 backdrop-blur-md animate-fade-in"
+      className="fixed inset-0 z-50 flex items-start justify-center pt-4 sm:pt-24 px-3 sm:px-4 pb-4 bg-black/75 backdrop-blur-md animate-fade-in"
       onClick={onClose}
       role="presentation"
     >
@@ -114,7 +114,7 @@ export default function SearchModal({ isOpen, onClose }) {
         role="dialog"
         aria-modal="true"
         aria-label="Search console"
-        className="w-full max-w-xl overflow-hidden rounded-xl border border-[#282A30] bg-[#16171A] shadow-pop transition-all"
+        className="w-full max-w-xl max-h-[85dvh] flex flex-col overflow-hidden rounded-xl border border-[#282A30] bg-[#16171A] shadow-pop transition-all"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Search header */}
@@ -127,7 +127,7 @@ export default function SearchModal({ isOpen, onClose }) {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search pages, recent payments, or paste a payment ID..."
-              className="w-full bg-transparent text-sm text-[#F4F4F5] placeholder:text-[#71717A] focus:outline-none"
+              className="w-full bg-transparent text-base sm:text-sm text-[#F4F4F5] placeholder:text-[#71717A] focus:outline-none"
             />
           </form>
           {query && (
@@ -146,7 +146,7 @@ export default function SearchModal({ isOpen, onClose }) {
         </div>
 
         {/* Content list */}
-        <div className="max-h-[60vh] overflow-y-auto p-2.5 space-y-3">
+        <div className="flex-1 overflow-y-auto p-2.5 space-y-3">
           {/* Direct ID quick action if query looks like an ID */}
           {looksLikePaymentId && (
             <button
@@ -177,7 +177,7 @@ export default function SearchModal({ isOpen, onClose }) {
                     key={page.path}
                     type="button"
                     onClick={() => handleSelectPage(page.path)}
-                    className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-medium text-[#D4D4D8] hover:bg-[#1C1D21] hover:text-[#FFFFFF] transition-colors"
+                    className="flex min-h-[44px] sm:min-h-0 w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-medium text-[#D4D4D8] hover:bg-[#1C1D21] hover:text-[#FFFFFF] transition-colors"
                   >
                     <div className="flex items-center gap-2.5">
                       <Icon className="h-4 w-4 text-[#71717A]" />

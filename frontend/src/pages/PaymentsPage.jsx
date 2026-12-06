@@ -168,7 +168,7 @@ export default function PaymentsPage() {
           title="Create a payment"
           description="Initialize a new transaction with automatic double-entry ledger settlement."
         />
-        <CardBody className="p-6">
+        <CardBody className="p-4 sm:p-6">
           <form onSubmit={handleSubmit} className="max-w-2xl space-y-5">
             <div className="grid gap-4 sm:grid-cols-2">
               <Input
@@ -317,28 +317,19 @@ export default function PaymentsPage() {
               />
             </div>
           ) : filtered.length ? (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left">
-                <thead>
-                  <tr>
-                    <th className="px-5 py-3">Payment</th>
-                    <th className="px-5 py-3">Customer</th>
-                    <th className="px-5 py-3">Amount</th>
-                    <th className="px-5 py-3">Status</th>
-                    <th className="px-5 py-3">Created</th>
-                    <th className="px-5 py-3 text-right" />
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#1E2024]">
-                  {filtered.map((payment) => {
-                    const status = statusStyle(PAYMENT_STATUS_STYLES, payment.status);
-                    return (
-                      <tr key={payment.paymentId} className="hover:bg-[#191A1E] transition-colors">
-                        <td className="px-5 py-3.5">
-                          <div className="flex items-center gap-1.5">
+            <>
+              {/* Mobile Card List (320px - 767px) */}
+              <div className="divide-y divide-[#1E2024] md:hidden">
+                {filtered.map((payment) => {
+                  const status = statusStyle(PAYMENT_STATUS_STYLES, payment.status);
+                  return (
+                    <div key={payment.paymentId} className="space-y-3 p-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-1.5">
                             <Link
                               to={`/payments/${payment.paymentId}`}
-                              className="font-mono text-xs font-medium text-indigo-400 hover:text-indigo-300 hover:underline"
+                              className="font-mono text-xs font-medium text-indigo-400 hover:underline"
                             >
                               {shortId(payment.paymentId)}
                             </Link>
@@ -348,73 +339,170 @@ export default function PaymentsPage() {
                               label="Copy payment ID"
                             />
                           </div>
-                        </td>
-                        <td className="max-w-[180px] truncate px-5 py-3.5 text-xs text-[#8E8E93]">
-                          <span className="font-medium text-[#F4F4F5] block truncate">{payment.customerName || "—"}</span>
-                          <span className="text-[11px] text-[#71717A] block truncate">{payment.customerEmail || "—"}</span>
-                        </td>
-                        <td className="whitespace-nowrap px-5 py-3.5 text-xs font-semibold text-[#F4F4F5]">
-                          <div>
-                            <span>{formatMoney(payment.amount, payment.currency)}</span>
-                            {payment.refundedAmount > 0 && (
-                              <span className="block text-[10px] font-normal text-rose-400">
-                                -{formatMoney(payment.refundedAmount, payment.currency)} ref
-                              </span>
-                            )}
-                          </div>
-                        </td>
-                        <td className="px-5 py-3.5">
-                          <div className="flex flex-col items-start gap-1">
-                            <span className={`chip ${status.className}`}>{status.label}</span>
-                            {payment.refundStatus && payment.refundStatus !== "NONE" && (
-                              <span className={`chip text-[10px] ${statusStyle(PAYMENT_REFUND_STATUS_STYLES, payment.refundStatus).className}`}>
-                                {statusStyle(PAYMENT_REFUND_STATUS_STYLES, payment.refundStatus).label}
-                              </span>
-                            )}
-                          </div>
-                        </td>
-                        <td className="whitespace-nowrap px-5 py-3.5 text-xs text-[#71717A]">
-                          {formatDateTime(payment.createdAt)}
-                        </td>
-                        <td className="px-5 py-3.5 text-right whitespace-nowrap">
-                          <div className="flex items-center justify-end gap-3">
-                            {payment.status === "SUCCEEDED" &&
-                              payment.amount > (payment.refundedAmount || 0) && (
-                                <button
-                                  type="button"
-                                  onClick={() => setRefundPayment(payment)}
-                                  className="inline-flex items-center gap-1 text-xs font-medium text-rose-400 hover:text-rose-300 hover:underline transition-colors"
-                                  title="Issue partial or full refund"
-                                >
-                                  <RotateCcw className="h-3 w-3" />
-                                  <span>Refund</span>
-                                </button>
-                              )}
-                            {(payment.status === "CREATED" || payment.status === "PROCESSING") && (
-                              <Link
-                                to={`/checkout/${payment.paymentId}`}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="inline-flex items-center gap-1 text-xs font-medium text-emerald-400 hover:text-emerald-300 hover:underline transition-colors"
-                                title="Open customer checkout session"
+                          <p className="mt-1 truncate text-xs font-medium text-[#F4F4F5]">
+                            {payment.customerName || "—"}
+                          </p>
+                          <p className="truncate text-[11px] text-[#71717A]">
+                            {payment.customerEmail || "—"}
+                          </p>
+                        </div>
+                        <div className="shrink-0 text-right">
+                          <p className="text-sm font-semibold text-[#F4F4F5] tabular-nums">
+                            {formatMoney(payment.amount, payment.currency)}
+                          </p>
+                          {payment.refundedAmount > 0 && (
+                            <p className="text-[11px] text-rose-400 tabular-nums">
+                              -{formatMoney(payment.refundedAmount, payment.currency)} ref
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className={`chip ${status.className}`}>{status.label}</span>
+                          {payment.refundStatus && payment.refundStatus !== "NONE" && (
+                            <span className={`chip text-[10px] ${statusStyle(PAYMENT_REFUND_STATUS_STYLES, payment.refundStatus).className}`}>
+                              {statusStyle(PAYMENT_REFUND_STATUS_STYLES, payment.refundStatus).label}
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-3">
+                          {payment.status === "SUCCEEDED" &&
+                            payment.amount > (payment.refundedAmount || 0) && (
+                              <button
+                                type="button"
+                                onClick={() => setRefundPayment(payment)}
+                                className="inline-flex min-h-[36px] items-center gap-1 text-xs font-medium text-rose-400 hover:text-rose-300"
                               >
-                                <span>Checkout</span>
-                                <ExternalLink className="h-3 w-3" />
-                              </Link>
+                                <RotateCcw className="h-3.5 w-3.5" />
+                                Refund
+                              </button>
                             )}
+                          {(payment.status === "CREATED" || payment.status === "PROCESSING") && (
                             <Link
-                              to={`/payments/${payment.paymentId}`}
-                              className="text-xs font-medium text-indigo-400 hover:text-indigo-300 hover:underline transition-colors"
+                              to={`/checkout/${payment.paymentId}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex min-h-[36px] items-center gap-1 text-xs font-medium text-emerald-400 hover:text-emerald-300"
                             >
-                              Details →
+                              Checkout
+                              <ExternalLink className="h-3.5 w-3.5" />
                             </Link>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+                          )}
+                          <Link
+                            to={`/payments/${payment.paymentId}`}
+                            className="inline-flex min-h-[36px] items-center text-xs font-medium text-indigo-400 hover:text-indigo-300"
+                          >
+                            Details →
+                          </Link>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Desktop Table (768px+) */}
+              <div className="hidden overflow-x-auto md:block">
+                <table className="w-full text-left">
+                  <thead>
+                    <tr>
+                      <th className="px-5 py-3">Payment</th>
+                      <th className="px-5 py-3">Customer</th>
+                      <th className="px-5 py-3">Amount</th>
+                      <th className="px-5 py-3">Status</th>
+                      <th className="px-5 py-3">Created</th>
+                      <th className="px-5 py-3 text-right" />
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#1E2024]">
+                    {filtered.map((payment) => {
+                      const status = statusStyle(PAYMENT_STATUS_STYLES, payment.status);
+                      return (
+                        <tr key={payment.paymentId} className="hover:bg-[#191A1E] transition-colors">
+                          <td className="px-5 py-3.5">
+                            <div className="flex items-center gap-1.5">
+                              <Link
+                                to={`/payments/${payment.paymentId}`}
+                                className="font-mono text-xs font-medium text-indigo-400 hover:text-indigo-300 hover:underline"
+                              >
+                                {shortId(payment.paymentId)}
+                              </Link>
+                              <CopyButton
+                                value={payment.paymentId}
+                                showLabel={false}
+                                label="Copy payment ID"
+                              />
+                            </div>
+                          </td>
+                          <td className="max-w-[180px] truncate px-5 py-3.5 text-xs text-[#8E8E93]">
+                            <span className="font-medium text-[#F4F4F5] block truncate">{payment.customerName || "—"}</span>
+                            <span className="text-[11px] text-[#71717A] block truncate">{payment.customerEmail || "—"}</span>
+                          </td>
+                          <td className="whitespace-nowrap px-5 py-3.5 text-xs font-semibold text-[#F4F4F5]">
+                            <div>
+                              <span>{formatMoney(payment.amount, payment.currency)}</span>
+                              {payment.refundedAmount > 0 && (
+                                <span className="block text-[10px] font-normal text-rose-400">
+                                  -{formatMoney(payment.refundedAmount, payment.currency)} ref
+                                </span>
+                              )}
+                            </div>
+                          </td>
+                          <td className="px-5 py-3.5">
+                            <div className="flex flex-col items-start gap-1">
+                              <span className={`chip ${status.className}`}>{status.label}</span>
+                              {payment.refundStatus && payment.refundStatus !== "NONE" && (
+                                <span className={`chip text-[10px] ${statusStyle(PAYMENT_REFUND_STATUS_STYLES, payment.refundStatus).className}`}>
+                                  {statusStyle(PAYMENT_REFUND_STATUS_STYLES, payment.refundStatus).label}
+                                </span>
+                              )}
+                            </div>
+                          </td>
+                          <td className="whitespace-nowrap px-5 py-3.5 text-xs text-[#71717A]">
+                            {formatDateTime(payment.createdAt)}
+                          </td>
+                          <td className="px-5 py-3.5 text-right whitespace-nowrap">
+                            <div className="flex items-center justify-end gap-3">
+                              {payment.status === "SUCCEEDED" &&
+                                payment.amount > (payment.refundedAmount || 0) && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setRefundPayment(payment)}
+                                    className="inline-flex items-center gap-1 text-xs font-medium text-rose-400 hover:text-rose-300 hover:underline transition-colors"
+                                    title="Issue partial or full refund"
+                                  >
+                                    <RotateCcw className="h-3 w-3" />
+                                    <span>Refund</span>
+                                  </button>
+                                )}
+                              {(payment.status === "CREATED" || payment.status === "PROCESSING") && (
+                                <Link
+                                  to={`/checkout/${payment.paymentId}`}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="inline-flex items-center gap-1 text-xs font-medium text-emerald-400 hover:text-emerald-300 hover:underline transition-colors"
+                                  title="Open customer checkout session"
+                                >
+                                  <span>Checkout</span>
+                                  <ExternalLink className="h-3 w-3" />
+                                </Link>
+                              )}
+                              <Link
+                                to={`/payments/${payment.paymentId}`}
+                                className="text-xs font-medium text-indigo-400 hover:text-indigo-300 hover:underline transition-colors"
+                              >
+                                Details →
+                              </Link>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
               <Pagination
                 page={pagination.page}
                 totalPages={pagination.totalPages}
@@ -422,7 +510,7 @@ export default function PaymentsPage() {
                 onPageChange={setPage}
                 loading={paymentsFetch.loading}
               />
-            </div>
+            </>
           ) : (
             <EmptyState
               icon={CreditCard}

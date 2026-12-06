@@ -15,7 +15,7 @@ function NavItem({ item, onNavigate }) {
       end={item.end}
       onClick={onNavigate}
       className={({ isActive }) =>
-        `group flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors ${
+        `group flex min-h-[44px] lg:min-h-0 items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors ${
           isActive
             ? "bg-[#1B1D22] text-[#FAFAFA] shadow-2xs ring-1 ring-inset ring-[#282A30]"
             : "text-[#8E8E93] hover:bg-[#16171A] hover:text-[#E4E4E7]"
@@ -117,11 +117,11 @@ export function MobileSidebar({ open, onClose }) {
         onClick={onClose}
         aria-label="Close navigation"
       />
-      <div className="absolute inset-y-0 left-0 w-72 max-w-[85%] shadow-pop">
+      <div className="animate-slide-in absolute inset-y-0 left-0 w-72 max-w-[85%] pb-[env(safe-area-inset-bottom)] shadow-pop">
         <button
           type="button"
           onClick={onClose}
-          className="absolute right-3 top-3.5 z-10 rounded-md p-1.5 text-slate-400 hover:bg-white/10 hover:text-white"
+          className="absolute right-2.5 top-2 grid h-10 w-10 place-items-center z-10 rounded-lg text-zinc-400 hover:bg-white/10 hover:text-white transition-colors"
           aria-label="Close navigation"
         >
           <X className="h-5 w-5" />

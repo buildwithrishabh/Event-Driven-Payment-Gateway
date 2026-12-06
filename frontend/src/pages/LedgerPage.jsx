@@ -122,38 +122,30 @@ export default function LedgerPage() {
               <SkeletonRows rows={6} />
             </div>
           ) : entries.length ? (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left">
-                <thead>
-                  <tr>
-                    <th className="px-5 py-3">Reference</th>
-                    <th className="px-5 py-3">Type</th>
-                    <th className="px-5 py-3">Amount</th>
-                    <th className="px-5 py-3">Recorded At</th>
-                    <th className="px-5 py-3 text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#1E2024]">
-                  {entries.map((entry) => {
-                    const isCredit = entry.type === "CREDIT";
-                    const paymentObj =
-                      typeof entry.paymentId === "object" && entry.paymentId !== null
-                        ? entry.paymentId
-                        : null;
-                    const paymentRefId = paymentObj?._id || entry.paymentId;
-                    const referenceLabel = shortId(paymentRefId || entry._id);
-                    const description =
-                      paymentObj?.customerEmail || entry.description || "Settlement";
-                    const typeStyle = statusStyle(LEDGER_TYPE_STYLES, entry.type);
+            <>
+              {/* Mobile Card List (320px - 767px) */}
+              <div className="divide-y divide-[#1E2024] md:hidden">
+                {entries.map((entry) => {
+                  const isCredit = entry.type === "CREDIT";
+                  const paymentObj =
+                    typeof entry.paymentId === "object" && entry.paymentId !== null
+                      ? entry.paymentId
+                      : null;
+                  const paymentRefId = paymentObj?._id || entry.paymentId;
+                  const referenceLabel = shortId(paymentRefId || entry._id);
+                  const description =
+                    paymentObj?.customerEmail || entry.description || "Settlement";
+                  const typeStyle = statusStyle(LEDGER_TYPE_STYLES, entry.type);
 
-                    return (
-                      <tr key={entry._id} className="hover:bg-white/[0.02] transition-colors">
-                        <td className="px-5 py-3.5">
+                  return (
+                    <div key={entry._id} className="space-y-2.5 p-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5">
                             {paymentRefId ? (
                               <Link
                                 to={`/payments/${paymentRefId}`}
-                                className="font-mono text-xs font-semibold text-indigo-400 hover:text-indigo-300 hover:underline"
+                                className="font-mono text-xs font-semibold text-indigo-400 hover:underline"
                               >
                                 {referenceLabel}
                               </Link>
@@ -170,41 +162,113 @@ export default function LedgerPage() {
                               />
                             )}
                           </div>
-                          <p className="mt-0.5 text-xs text-zinc-400">{description}</p>
-                        </td>
-                        <td className="px-5 py-3.5">
-                          <span className={`chip ${typeStyle.className}`}>
-                            {typeStyle.label}
-                          </span>
-                        </td>
-                        <td
-                          className={`whitespace-nowrap px-5 py-3.5 text-xs font-bold ${
+                          <p className="mt-1 truncate text-xs text-zinc-400">{description}</p>
+                        </div>
+                        <span
+                          className={`shrink-0 text-sm font-bold tabular-nums ${
                             isCredit ? "text-emerald-400" : "text-rose-400"
                           }`}
                         >
                           {isCredit ? "+" : "-"}
                           {formatMoney(entry.amount, entry.currency)}
-                        </td>
-                        <td className="whitespace-nowrap px-5 py-3.5 text-xs text-zinc-400">
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <span className={`chip ${typeStyle.className}`}>{typeStyle.label}</span>
+                        <span className="text-[11px] text-zinc-500">
                           {formatDateTime(entry.createdAt)}
-                        </td>
-                        <td className="px-5 py-3.5 text-right">
-                          {paymentRefId ? (
-                            <Link
-                              to={`/payments/${paymentRefId}`}
-                              className="text-xs font-semibold text-indigo-400 hover:text-indigo-300 hover:underline"
-                            >
-                              Details →
-                            </Link>
-                          ) : (
-                            <span className="text-xs text-zinc-600">—</span>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Desktop Table (768px+) */}
+              <div className="hidden overflow-x-auto md:block">
+                <table className="w-full text-left">
+                  <thead>
+                    <tr>
+                      <th className="px-5 py-3">Reference</th>
+                      <th className="px-5 py-3">Type</th>
+                      <th className="px-5 py-3">Amount</th>
+                      <th className="px-5 py-3">Recorded At</th>
+                      <th className="px-5 py-3 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#1E2024]">
+                    {entries.map((entry) => {
+                      const isCredit = entry.type === "CREDIT";
+                      const paymentObj =
+                        typeof entry.paymentId === "object" && entry.paymentId !== null
+                          ? entry.paymentId
+                          : null;
+                      const paymentRefId = paymentObj?._id || entry.paymentId;
+                      const referenceLabel = shortId(paymentRefId || entry._id);
+                      const description =
+                        paymentObj?.customerEmail || entry.description || "Settlement";
+                      const typeStyle = statusStyle(LEDGER_TYPE_STYLES, entry.type);
+
+                      return (
+                        <tr key={entry._id} className="hover:bg-white/[0.02] transition-colors">
+                          <td className="px-5 py-3.5">
+                            <div className="flex items-center gap-1.5">
+                              {paymentRefId ? (
+                                <Link
+                                  to={`/payments/${paymentRefId}`}
+                                  className="font-mono text-xs font-semibold text-indigo-400 hover:text-indigo-300 hover:underline"
+                                >
+                                  {referenceLabel}
+                                </Link>
+                              ) : (
+                                <span className="font-mono text-xs font-semibold text-zinc-300">
+                                  {referenceLabel}
+                                </span>
+                              )}
+                              {paymentRefId && (
+                                <CopyButton
+                                  value={String(paymentRefId)}
+                                  showLabel={false}
+                                  label="Copy payment ID"
+                                />
+                              )}
+                            </div>
+                            <p className="mt-0.5 text-xs text-zinc-400">{description}</p>
+                          </td>
+                          <td className="px-5 py-3.5">
+                            <span className={`chip ${typeStyle.className}`}>
+                              {typeStyle.label}
+                            </span>
+                          </td>
+                          <td
+                            className={`whitespace-nowrap px-5 py-3.5 text-xs font-bold ${
+                              isCredit ? "text-emerald-400" : "text-rose-400"
+                            }`}
+                          >
+                            {isCredit ? "+" : "-"}
+                            {formatMoney(entry.amount, entry.currency)}
+                          </td>
+                          <td className="whitespace-nowrap px-5 py-3.5 text-xs text-zinc-400">
+                            {formatDateTime(entry.createdAt)}
+                          </td>
+                          <td className="px-5 py-3.5 text-right">
+                            {paymentRefId ? (
+                              <Link
+                                to={`/payments/${paymentRefId}`}
+                                className="text-xs font-semibold text-indigo-400 hover:text-indigo-300 hover:underline"
+                              >
+                                Details →
+                              </Link>
+                            ) : (
+                              <span className="text-xs text-zinc-600">—</span>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
 
               <Pagination
                 page={pagination.page}
@@ -213,7 +277,7 @@ export default function LedgerPage() {
                 onPageChange={setPage}
                 loading={entriesFetch.loading}
               />
-            </div>
+            </>
           ) : (
             <EmptyState
               icon={BookText}

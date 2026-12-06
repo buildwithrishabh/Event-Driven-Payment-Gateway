@@ -32,7 +32,7 @@ export default function Topbar({ onOpenSidebar, onOpenSearch }) {
   return (
     <header className="sticky top-0 z-30 border-b border-[#222429] bg-[#0B0C0E]/90 backdrop-blur-md">
       <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-7 xl:px-9">
-        <div className="flex items-center gap-2.5">
+        <div className="flex min-w-0 items-center gap-2">
           <Button
             variant="ghost"
             size="icon-sm"
@@ -42,24 +42,24 @@ export default function Topbar({ onOpenSidebar, onOpenSearch }) {
           >
             <Menu className="h-5 w-5" />
           </Button>
-          <div className="hidden items-center gap-2 sm:flex">
+          <div className="flex items-center gap-2">
             <span
-              className={`flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors ${statusConfig.pillClass}`}
+              className={`flex items-center gap-1.5 rounded-full border px-2 sm:px-2.5 py-0.5 text-[11px] font-medium transition-colors whitespace-nowrap ${statusConfig.pillClass}`}
             >
-              <span className={`h-1.5 w-1.5 rounded-full ${statusConfig.dotClass}`} />
-              {statusConfig.label}
+              <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${statusConfig.dotClass}`} />
+              <span className="truncate max-w-[115px] sm:max-w-none">{statusConfig.label}</span>
             </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <button
             type="button"
             onClick={onOpenSearch}
-            className="inline-flex h-8 items-center gap-2 rounded-lg border border-[#232529] bg-[#16171A] px-3 text-xs text-[#8E8E93] transition-colors hover:border-[#33363D] hover:bg-[#1C1D21] hover:text-[#E4E4E7]"
+            className="inline-flex h-10 sm:h-8 min-w-[40px] sm:min-w-0 items-center justify-center gap-2 rounded-lg border border-[#232529] bg-[#16171A] px-2.5 sm:px-3 text-xs text-[#8E8E93] transition-colors hover:border-[#33363D] hover:bg-[#1C1D21] hover:text-[#E4E4E7]"
             aria-label="Search console"
           >
-            <Search className="h-3.5 w-3.5 text-[#71717A]" />
+            <Search className="h-4 w-4 sm:h-3.5 sm:w-3.5 text-[#71717A]" />
             <span className="hidden sm:inline">Search payments or docs</span>
             <kbd className="hidden rounded border border-[#282A30] bg-[#111215] px-1.5 py-0.5 font-mono text-[9px] font-medium text-[#71717A] sm:inline">
               Ctrl K

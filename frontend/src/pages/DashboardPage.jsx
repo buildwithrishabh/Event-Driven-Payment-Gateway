@@ -142,48 +142,82 @@ export default function DashboardPage() {
           />
           <CardBody className="flex-1 p-0">
             {recent.length ? (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left">
-                  <thead>
-                    <tr>
-                      <th className="px-5 py-3">Payment</th>
-                      <th className="px-5 py-3">Customer</th>
-                      <th className="px-5 py-3">Amount</th>
-                      <th className="px-5 py-3">Status</th>
-                      <th className="px-5 py-3 text-right">Created</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#1E2024]">
-                    {recent.map((payment) => {
-                      const status = statusStyle(PAYMENT_STATUS_STYLES, payment.status);
-                      return (
-                        <tr key={payment.paymentId} className="hover:bg-[#191A1E] transition-colors">
-                          <td className="px-5 py-3.5">
-                            <Link
-                              className="font-mono text-xs font-medium text-indigo-400 hover:text-indigo-300 hover:underline"
-                              to={`/payments/${payment.paymentId}`}
-                            >
+              <>
+                {/* Mobile Card List (320px - 767px) */}
+                <div className="divide-y divide-[#1E2024] md:hidden">
+                  {recent.map((payment) => {
+                    const status = statusStyle(PAYMENT_STATUS_STYLES, payment.status);
+                    return (
+                      <Link
+                        key={payment.paymentId}
+                        to={`/payments/${payment.paymentId}`}
+                        className="flex min-h-[56px] items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-[#191A1E] active:bg-[#1C1D21]"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2">
+                            <span className="font-mono text-xs font-medium text-indigo-400">
                               {shortId(payment.paymentId)}
-                            </Link>
-                          </td>
-                          <td className="max-w-[200px] truncate px-5 py-3.5 text-xs text-[#8E8E93]">
-                            {payment.customerEmail || "—"}
-                          </td>
-                          <td className="whitespace-nowrap px-5 py-3.5 text-xs font-semibold text-[#F4F4F5]">
-                            {formatMoney(payment.amount, payment.currency)}
-                          </td>
-                          <td className="px-5 py-3.5">
-                            <span className={`chip ${status.className}`}>{status.label}</span>
-                          </td>
-                          <td className="whitespace-nowrap px-5 py-3.5 text-right text-xs text-[#71717A]">
-                            {timeAgo(payment.createdAt)}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+                            </span>
+                            <span className={`chip text-[11px] ${status.className}`}>
+                              {status.label}
+                            </span>
+                          </div>
+                          <p className="mt-1 truncate text-xs text-[#8E8E93]">
+                            {payment.customerEmail || "—"} · {timeAgo(payment.createdAt)}
+                          </p>
+                        </div>
+                        <span className="shrink-0 text-sm font-semibold text-[#F4F4F5] tabular-nums">
+                          {formatMoney(payment.amount, payment.currency)}
+                        </span>
+                      </Link>
+                    );
+                  })}
+                </div>
+
+                {/* Desktop Table (768px+) */}
+                <div className="hidden overflow-x-auto md:block">
+                  <table className="w-full text-left">
+                    <thead>
+                      <tr>
+                        <th className="px-5 py-3">Payment</th>
+                        <th className="px-5 py-3">Customer</th>
+                        <th className="px-5 py-3">Amount</th>
+                        <th className="px-5 py-3">Status</th>
+                        <th className="px-5 py-3 text-right">Created</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#1E2024]">
+                      {recent.map((payment) => {
+                        const status = statusStyle(PAYMENT_STATUS_STYLES, payment.status);
+                        return (
+                          <tr key={payment.paymentId} className="hover:bg-[#191A1E] transition-colors">
+                            <td className="px-5 py-3.5">
+                              <Link
+                                className="font-mono text-xs font-medium text-indigo-400 hover:text-indigo-300 hover:underline"
+                                to={`/payments/${payment.paymentId}`}
+                              >
+                                {shortId(payment.paymentId)}
+                              </Link>
+                            </td>
+                            <td className="max-w-[200px] truncate px-5 py-3.5 text-xs text-[#8E8E93]">
+                              {payment.customerEmail || "—"}
+                            </td>
+                            <td className="whitespace-nowrap px-5 py-3.5 text-xs font-semibold text-[#F4F4F5]">
+                              {formatMoney(payment.amount, payment.currency)}
+                            </td>
+                            <td className="px-5 py-3.5">
+                              <span className={`chip ${status.className}`}>{status.label}</span>
+                            </td>
+                            <td className="whitespace-nowrap px-5 py-3.5 text-right text-xs text-[#71717A]">
+                              {timeAgo(payment.createdAt)}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             ) : (
               <EmptyState
                 icon={Receipt}

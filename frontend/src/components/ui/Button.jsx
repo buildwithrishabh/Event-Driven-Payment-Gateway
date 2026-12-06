@@ -18,12 +18,12 @@ const VARIANTS = {
 };
 
 const SIZES = {
-  sm: "h-8 px-2.5 text-xs gap-1.5 rounded-lg",
-  md: "h-9 px-3.5 text-xs gap-2 rounded-lg",
-  lg: "h-10 px-4 text-sm gap-2 rounded-lg",
-  xl: "h-11 px-5 text-sm gap-2.5 rounded-lg",
-  icon: "h-9 w-9 p-0 rounded-lg",
-  "icon-sm": "h-8 w-8 p-0 rounded-lg",
+  sm: "min-h-[40px] sm:min-h-0 sm:h-8 px-3 sm:px-2.5 text-xs gap-1.5 rounded-lg",
+  md: "min-h-[44px] sm:min-h-0 sm:h-9 px-3.5 text-xs gap-2 rounded-lg",
+  lg: "h-11 sm:h-10 px-4 text-sm gap-2 rounded-lg",
+  xl: "h-12 sm:h-11 px-5 text-sm gap-2.5 rounded-lg",
+  icon: "h-11 w-11 sm:h-9 sm:w-9 p-0 rounded-lg",
+  "icon-sm": "h-10 w-10 sm:h-8 sm:w-8 p-0 rounded-lg",
 };
 
 const BASE =

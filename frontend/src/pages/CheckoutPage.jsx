@@ -266,37 +266,37 @@ export default function CheckoutPage() {
   return (
     <div className="min-h-screen bg-[#0C0D0E] text-[#D4D4D8] flex flex-col font-sans selection:bg-indigo-500/20 selection:text-indigo-300">
       {/* Top Navbar */}
-      <header className="border-b border-[#222429] bg-[#0B0C0E] sticky top-0 z-30 print:hidden">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
-          <div className="flex items-center gap-3">
+      <header className="border-b border-[#222429] bg-[#0B0C0E]/90 backdrop-blur-md sticky top-0 z-30 print:hidden">
+        <div className="max-w-5xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <BrandMark />
-            <div className="flex items-center gap-2">
-              <span className="font-bold text-sm text-[#F4F4F5] tracking-tight">
+            <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+              <span className="font-bold text-sm text-[#F4F4F5] tracking-tight shrink-0">
                 ClearLedger
               </span>
               <span className="hidden sm:inline-block text-zinc-600">/</span>
-              <div className="flex items-center gap-1.5">
-                <Store className="h-3.5 w-3.5 text-zinc-400" />
-                <span className="font-medium text-xs text-zinc-300">
+              <div className="flex min-w-0 items-center gap-1.5">
+                <Store className="hidden sm:block h-3.5 w-3.5 shrink-0 text-zinc-400" />
+                <span className="truncate max-w-[100px] sm:max-w-[200px] font-medium text-xs text-zinc-300">
                   {merchantName}
                 </span>
-                <span className="inline-flex items-center gap-1 text-[10px] bg-emerald-500/10 text-emerald-400 font-medium px-2 py-0.5 rounded-full border border-emerald-500/20">
+                <span className="hidden sm:inline-flex items-center gap-1 text-[10px] bg-emerald-500/10 text-emerald-400 font-medium px-2 py-0.5 rounded-full border border-emerald-500/20 shrink-0">
                   <CheckCircle2 className="h-2.5 w-2.5 text-emerald-400" /> Verified
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
-            <div className="hidden sm:flex items-center gap-1.5 text-xs text-emerald-400 font-medium bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-full">
+          <div className="flex shrink-0 items-center gap-2">
+            <div className="hidden md:flex items-center gap-1.5 text-xs text-emerald-400 font-medium bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-full">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
               256-bit TLS Encrypted
             </div>
             <Link
               to="/"
-              className="inline-flex items-center gap-1 text-xs font-medium text-zinc-300 hover:text-white transition-colors bg-[#16171A] hover:bg-[#1E2024] border border-[#26282E] px-2.5 py-1 rounded-lg"
+              className="inline-flex min-h-[36px] items-center gap-1 text-xs font-medium text-zinc-300 hover:text-white transition-colors bg-[#16171A] hover:bg-[#1E2024] border border-[#26282E] px-2.5 py-1 rounded-lg whitespace-nowrap"
             >
-              Merchant Console
+              <span className="hidden sm:inline">Merchant </span>Console
               <ChevronRight className="h-3 w-3" />
             </Link>
           </div>
@@ -325,10 +325,10 @@ export default function CheckoutPage() {
           </button>
         </div>
 
-        <div className="grid lg:grid-cols-12 gap-8 items-start">
+        <div className="grid lg:grid-cols-12 gap-6 lg:gap-8 items-start">
           {/* LEFT COLUMN: Order Summary & Ledger Proof (5 cols) */}
-          <div className="lg:col-span-5 space-y-5 print:w-full print:col-span-12">
-            <Card className="p-6 space-y-6">
+          <div className="min-w-0 lg:col-span-5 space-y-5 print:w-full print:col-span-12">
+            <Card className="p-4 sm:p-6 space-y-5 sm:space-y-6">
               {/* Merchant Title & Amount Due */}
               <div>
                 <div className="flex items-center justify-between mb-1">

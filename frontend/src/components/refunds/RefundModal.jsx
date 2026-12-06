@@ -193,7 +193,7 @@ export default function RefundModal({
   const recentSucceededPayments = getSessionPayments(merchant?._id).filter((p) => p.status === "SUCCEEDED");
 
   return createPortal(
-    <div className="fixed inset-0 z-50 p-4 sm:p-6 flex items-center justify-center animate-fade-in overflow-y-auto">
+    <div className="fixed inset-0 z-50 p-3 sm:p-6 flex items-center justify-center animate-fade-in overflow-y-auto">
       {/* Dark frosted glass backdrop */}
       <div
         className="fixed inset-0 bg-black/75 backdrop-blur-md transition-opacity"
@@ -208,10 +208,10 @@ export default function RefundModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="refund-modal-title"
-        className="relative w-full max-w-lg max-h-[88vh] flex flex-col rounded-2xl border border-[#232529] bg-[#16171A] shadow-card transition-all overflow-hidden z-10 m-auto"
+        className="relative w-full max-w-lg max-h-[90dvh] flex flex-col rounded-2xl border border-[#232529] bg-[#16171A] shadow-card transition-all overflow-hidden z-10 m-auto"
       >
         {/* Header - Fixed at Top */}
-        <div className="flex shrink-0 items-center justify-between border-b border-[#232529] px-6 py-4 bg-[#16171A]">
+        <div className="flex shrink-0 items-center justify-between border-b border-[#232529] px-4 sm:px-6 py-3.5 sm:py-4 bg-[#16171A]">
           <div className="flex items-center gap-2.5">
             <span className="grid h-8 w-8 place-items-center rounded-lg bg-rose-500/10 text-rose-400 border border-rose-500/20">
               <RotateCcw className="h-4 w-4" />
@@ -227,7 +227,7 @@ export default function RefundModal({
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className="rounded-lg p-1.5 text-zinc-400 hover:bg-white/5 hover:text-white transition-colors"
+            className="grid h-10 w-10 sm:h-8 sm:w-8 place-items-center rounded-lg text-zinc-400 hover:bg-white/5 hover:text-white transition-colors"
             aria-label="Close modal"
           >
             <X className="h-5 w-5" />
@@ -237,7 +237,7 @@ export default function RefundModal({
         {/* Form with Scrollable Body and Fixed Footer */}
         <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0 overflow-hidden">
           {/* Scrollable Form Content */}
-          <div className="flex-1 overflow-y-auto p-6 space-y-4">
+          <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
             {/* General Error Banner */}
             {errors.general && (
               <div className="flex items-start gap-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3.5 text-xs text-rose-300">
