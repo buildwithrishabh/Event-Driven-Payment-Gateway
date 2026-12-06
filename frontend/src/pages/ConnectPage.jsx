@@ -3,12 +3,16 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowRight,
+  BookText,
   CheckCircle2,
   Code2,
+  CreditCard,
   Eye,
   EyeOff,
   KeyRound,
   Lock,
+  RotateCcw,
+  ShieldCheck,
   UserPlus,
 } from "lucide-react";
 import { registerMerchant } from "../lib/api.js";
@@ -19,7 +23,6 @@ import BrandMark from "../components/ui/BrandMark.jsx";
 import Button, { buttonClassName } from "../components/ui/Button.jsx";
 import Input from "../components/ui/Input.jsx";
 import CopyButton from "../components/ui/CopyButton.jsx";
-import { Card } from "../components/ui/Card.jsx";
 
 function ConnectWithKeyForm({ onSuccess }) {
   const { connect } = useAuth();
@@ -50,11 +53,11 @@ function ConnectWithKeyForm({ onSuccess }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+    <form onSubmit={handleSubmit} className="space-y-5" noValidate>
       {error && <AlertBanner tone="error" title="Could not sign in" description={error} />}
 
       <Input
-        label="Store access key (API key)"
+        label="Store access key"
         type={showKey ? "text" : "password"}
         autoComplete="off"
         spellCheck={false}
@@ -64,9 +67,10 @@ function ConnectWithKeyForm({ onSuccess }) {
           setApiKey(e.target.value);
           if (error) setError("");
         }}
-        hint="Paste the secret key you received when creating your store."
+        hint="Paste the secret key generated when you created your store."
         required
         autoFocus
+        className="font-mono text-sm tracking-tight"
         suffix={
           <button
             type="button"
@@ -80,7 +84,7 @@ function ConnectWithKeyForm({ onSuccess }) {
         }
       />
 
-      <Button type="submit" loading={loading} className="w-full" size="lg">
+      <Button type="submit" loading={loading} className="w-full h-11 text-sm font-semibold" size="lg">
         <Lock className="h-4 w-4" />
         Sign in to store
       </Button>
@@ -171,7 +175,7 @@ function RegisterForm() {
         />
 
         <div className="space-y-3">
-          <div className="rounded-xl border border-[#232529] bg-[#101114] p-3.5">
+          <div className="rounded-xl border border-[#26282E] bg-[#0E0F12] p-3.5">
             <div className="mb-1.5 flex items-center justify-between gap-2">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8E8E93]">
                 Store Access Key
@@ -183,7 +187,7 @@ function RegisterForm() {
             </code>
           </div>
 
-          <div className="rounded-xl border border-[#232529] bg-[#101114] p-3.5">
+          <div className="rounded-xl border border-[#26282E] bg-[#0E0F12] p-3.5">
             <div className="mb-1.5 flex items-center justify-between gap-2">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8E8E93]">
                 Webhook Signing Secret
@@ -202,14 +206,14 @@ function RegisterForm() {
         />
 
         <div className="flex flex-col gap-2 pt-1 sm:flex-row">
-          <Button onClick={useNewKey} loading={signingIn} className="w-full sm:flex-1" size="lg">
+          <Button onClick={useNewKey} loading={signingIn} className="w-full sm:flex-1 h-11" size="lg">
             <ArrowRight className="h-4 w-4" />
             Continue to Dashboard
           </Button>
           <Button
             variant="secondary"
             size="lg"
-            className="w-full sm:w-auto"
+            className="w-full sm:w-auto h-11"
             disabled={signingIn}
             onClick={() => setCreated(null)}
           >
@@ -251,13 +255,31 @@ function RegisterForm() {
         error={fieldErrors.webhookUrl}
         hint="Optional. Receive automatic notifications when payments succeed or fail."
       />
-      <Button type="submit" loading={loading} className="w-full" size="lg">
+      <Button type="submit" loading={loading} className="w-full h-11 text-sm font-semibold" size="lg">
         <UserPlus className="h-4 w-4" />
         Create store account
       </Button>
     </form>
   );
 }
+
+const HIGHLIGHTS = [
+  {
+    icon: CreditCard,
+    title: "Hosted checkout links",
+    description: "Generate a payment page for any order in seconds.",
+  },
+  {
+    icon: BookText,
+    title: "Automatic balance history",
+    description: "Every payment and refund is recorded in one clear ledger.",
+  },
+  {
+    icon: RotateCcw,
+    title: "Full & partial refunds",
+    description: "Return funds anytime without risking over-refunds.",
+  },
+];
 
 export default function ConnectPage() {
   const [tab, setTab] = useState("key");
@@ -266,15 +288,19 @@ export default function ConnectPage() {
   const redirectTo = location.state?.from || "/";
 
   return (
-    <div className="relative flex min-h-screen flex-col bg-[#0B0C0E] text-[#D4D4D8]">
-      {/* Subtle architectural grid matching LandingPage */}
+    <div className="relative flex min-h-screen flex-col bg-[#0B0C0E] text-[#D4D4D8] overflow-x-clip">
+      {/* Subtle architectural grid + ambient top spotlight */}
       <div
-        className="pointer-events-none absolute inset-0 bg-grid-pattern bg-grid-32 opacity-45 [mask-image:radial-gradient(ellipse_at_top,black_20%,transparent_75%)]"
+        className="pointer-events-none absolute inset-0 bg-grid-pattern bg-grid-32 opacity-70 [mask-image:radial-gradient(ellipse_at_top,black_25%,transparent_75%)]"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,rgba(99,102,241,0.14),transparent)]"
         aria-hidden="true"
       />
 
       {/* Top Navigation matching LandingPage */}
-      <header className="relative z-10 border-b border-[#222429] bg-[#0B0C0E]/90 backdrop-blur-md">
+      <header className="relative z-10 border-b border-[#222429] bg-[#0B0C0E]/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
           <Link to="/landing" className="flex items-center gap-2.5">
             <BrandMark size="md" />
@@ -295,107 +321,136 @@ export default function ConnectPage() {
         </div>
       </header>
 
-      {/* Centered Auth Workspace */}
-      <main className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 py-10 sm:px-6 sm:py-14">
-        <div className="w-full max-w-[440px]">
-          <div className="mb-6 text-center">
-            <h1 className="text-2xl font-semibold tracking-tight text-[#FAFAFA] sm:text-[28px]">
-              {tab === "key" ? "Sign in to your store" : "Create your store account"}
-            </h1>
-            <p className="mt-2 text-xs sm:text-sm text-[#8E8E93]">
-              {tab === "key"
-                ? "Enter your store access key to manage payments, refunds, and your balance."
-                : "Get your store access key in seconds and start accepting test payments."}
-            </p>
+      {/* Balanced 2-column Workspace on Desktop, Focused Single Column on Mobile */}
+      <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+        <div className="grid w-full items-center gap-10 lg:grid-cols-12 lg:gap-16">
+          {/* Left Column: Crisp Value Prop & Onboarding Context */}
+          <div className="hidden lg:col-span-5 lg:block space-y-8">
+            <div className="space-y-4">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#282A30] bg-[#131417] px-3 py-1 text-xs font-medium text-[#A1A1AA]">
+                <span className="h-1.5 w-1.5 rounded-full bg-indigo-400" />
+                Merchant Console
+              </div>
+              <h1 className="text-3xl font-semibold tracking-tight text-[#FAFAFA] xl:text-4xl xl:leading-[1.12]">
+                Manage payments and your store balance in one place.
+              </h1>
+              <p className="text-sm leading-relaxed text-[#8E8E93]">
+                Sign in with your store access key, or create a new store account in seconds to test
+                checkout links, refunds, and alerts.
+              </p>
+            </div>
+
+            <div className="space-y-3 border-t border-[#1F2127] pt-6">
+              {HIGHLIGHTS.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div key={item.title} className="flex items-start gap-3.5">
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-[#26282E] bg-[#141519] text-indigo-400">
+                      <Icon className="h-4 w-4" />
+                    </span>
+                    <div>
+                      <p className="text-xs font-semibold text-[#F4F4F5]">{item.title}</p>
+                      <p className="mt-0.5 text-xs leading-relaxed text-[#8E8E93]">
+                        {item.description}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
 
-          <Card className="overflow-hidden rounded-xl border border-[#222429] bg-[#131417] shadow-card">
-            <div className="border-b border-[#222429] bg-[#101114] p-2">
-              <div
-                role="tablist"
-                aria-label="Authentication mode"
-                className="grid grid-cols-2 gap-1 rounded-lg border border-[#222429] bg-[#0B0C0E] p-1"
-              >
+          {/* Right Column: Elevated Auth Card */}
+          <div className="mx-auto w-full max-w-[460px] lg:col-span-7 lg:ml-auto lg:mr-0">
+            <div className="mb-6 text-center lg:hidden">
+              <h1 className="text-2xl font-semibold tracking-tight text-[#FAFAFA]">
+                {tab === "key" ? "Sign in to your store" : "Create your store account"}
+              </h1>
+              <p className="mt-1.5 text-xs text-[#8E8E93]">
+                {tab === "key"
+                  ? "Enter your store key to view payments, refunds, and your balance."
+                  : "Get your store access key in seconds."}
+              </p>
+            </div>
+
+            <div className="overflow-hidden rounded-2xl border border-[#2A2D35] bg-[#141519] shadow-[0_0_0_1px_rgba(255,255,255,0.03),0_24px_48px_-12px_rgba(0,0,0,0.85)]">
+              {/* Card Header & Segmented Switcher */}
+              <div className="border-b border-[#222429] bg-[#111216] px-5 pt-5 pb-4 sm:px-7 sm:pt-6">
+                <div className="hidden lg:block mb-4">
+                  <h2 className="text-lg font-semibold tracking-tight text-[#FAFAFA]">
+                    {tab === "key" ? "Sign in to your store" : "Create your store account"}
+                  </h2>
+                  <p className="mt-1 text-xs text-[#8E8E93]">
+                    {tab === "key"
+                      ? "Enter your secret access key to open your dashboard."
+                      : "Set up your store and receive your secret access key."}
+                  </p>
+                </div>
+
+                <div
+                  role="tablist"
+                  aria-label="Authentication mode"
+                  className="grid grid-cols-2 gap-1 rounded-xl border border-[#23252A] bg-[#0B0C0E] p-1"
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={tab === "key"}
+                    onClick={() => setTab("key")}
+                    className={`flex min-h-[40px] sm:min-h-[38px] items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition-all ${
+                      tab === "key"
+                        ? "bg-[#1B1D23] text-[#FAFAFA] shadow-xs ring-1 ring-inset ring-[#2F333C]"
+                        : "text-[#8E8E93] hover:text-[#E4E4E7]"
+                    }`}
+                  >
+                    <KeyRound className="h-3.5 w-3.5 text-indigo-400" />
+                    Sign in
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={tab === "register"}
+                    onClick={() => setTab("register")}
+                    className={`flex min-h-[40px] sm:min-h-[38px] items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition-all ${
+                      tab === "register"
+                        ? "bg-[#1B1D23] text-[#FAFAFA] shadow-xs ring-1 ring-inset ring-[#2F333C]"
+                        : "text-[#8E8E93] hover:text-[#E4E4E7]"
+                    }`}
+                  >
+                    <UserPlus className="h-3.5 w-3.5 text-indigo-400" />
+                    Create account
+                  </button>
+                </div>
+              </div>
+
+              {/* Form Body */}
+              <div className="p-5 sm:p-7">
+                {tab === "key" ? (
+                  <ConnectWithKeyForm onSuccess={() => navigate(redirectTo, { replace: true })} />
+                ) : (
+                  <RegisterForm />
+                )}
+              </div>
+
+              {/* Card Footer Switcher */}
+              <div className="flex items-center justify-between gap-2 border-t border-[#222429] bg-[#101114] px-5 py-3.5 text-xs text-[#8E8E93] sm:px-7">
+                <span>
+                  {tab === "key" ? "New to ClearLedger?" : "Already have an access key?"}
+                </span>
                 <button
                   type="button"
-                  role="tab"
-                  aria-selected={tab === "key"}
-                  onClick={() => setTab("key")}
-                  className={`flex min-h-[40px] sm:min-h-[36px] items-center justify-center gap-2 rounded-md px-3 py-2 text-xs font-semibold transition-colors ${
-                    tab === "key"
-                      ? "bg-[#1B1D22] text-[#FAFAFA] ring-1 ring-inset ring-[#2D3039]"
-                      : "text-[#8E8E93] hover:text-[#E4E4E7]"
-                  }`}
+                  onClick={() => setTab(tab === "key" ? "register" : "key")}
+                  className="font-semibold text-indigo-400 hover:text-indigo-300 transition-colors"
                 >
-                  <KeyRound className="h-3.5 w-3.5 text-indigo-400" />
-                  Sign in
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={tab === "register"}
-                  onClick={() => setTab("register")}
-                  className={`flex min-h-[40px] sm:min-h-[36px] items-center justify-center gap-2 rounded-md px-3 py-2 text-xs font-semibold transition-colors ${
-                    tab === "register"
-                      ? "bg-[#1B1D22] text-[#FAFAFA] ring-1 ring-inset ring-[#2D3039]"
-                      : "text-[#8E8E93] hover:text-[#E4E4E7]"
-                  }`}
-                >
-                  <UserPlus className="h-3.5 w-3.5 text-indigo-400" />
-                  Create account
+                  {tab === "key" ? "Create a store account →" : "Sign in instead →"}
                 </button>
               </div>
             </div>
 
-            <div className="p-5 sm:p-6">
-              {tab === "key" ? (
-                <ConnectWithKeyForm onSuccess={() => navigate(redirectTo, { replace: true })} />
-              ) : (
-                <RegisterForm />
-              )}
+            <div className="mt-4 flex items-center justify-center gap-2 text-[11px] text-[#71717A]">
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+              <span>Your key stays in this browser session · Never share it publicly</span>
             </div>
-
-            <div className="border-t border-[#222429] bg-[#101114] px-5 py-3 text-center text-xs text-[#8E8E93]">
-              {tab === "key" ? (
-                <>
-                  New to ClearLedger?{" "}
-                  <button
-                    type="button"
-                    onClick={() => setTab("register")}
-                    className="font-medium text-indigo-400 hover:text-indigo-300 hover:underline"
-                  >
-                    Create a store account
-                  </button>
-                </>
-              ) : (
-                <>
-                  Already have an access key?{" "}
-                  <button
-                    type="button"
-                    onClick={() => setTab("key")}
-                    className="font-medium text-indigo-400 hover:text-indigo-300 hover:underline"
-                  >
-                    Sign in instead
-                  </button>
-                </>
-              )}
-            </div>
-          </Card>
-
-          {/* Concise Merchant Trust Strip */}
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] text-[#71717A]">
-            <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-              Hosted checkout links
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-              Automatic balance history
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-              Full &amp; partial refunds
-            </span>
           </div>
         </div>
       </main>
