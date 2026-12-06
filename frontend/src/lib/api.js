@@ -45,12 +45,39 @@ export class ApiError extends Error {
  * @param {string} [options.idempotencyKey] - When provided, sent as Idempotency-Key.
  */
 export async function request(path, options = {}) {
-  const { method = "GET", body, headers = {}, apiKey, idempotencyKey } = options;
+  const {
+    method = "GET",
+    body,
+    headers = {},
+    apiKey,
+    idempotencyKey,
+    timeoutMs = 15000,
+    signal: externalSignal,
+  } = options;
 
   const finalHeaders = { Accept: "application/json", ...headers };
   if (body !== undefined) finalHeaders["Content-Type"] = "application/json";
   if (apiKey) finalHeaders["x-api-key"] = apiKey;
   if (idempotencyKey) finalHeaders["Idempotency-Key"] = idempotencyKey;
+
+  const controller = new AbortController();
+  let timedOut = false;
+  const timeoutId =
+    timeoutMs > 0
+      ? setTimeout(() => {
+          timedOut = true;
+          controller.abort();
+        }, timeoutMs)
+      : null;
+
+  const onExternalAbort = () => controller.abort();
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      if (timeoutId) clearTimeout(timeoutId);
+      throw new ApiError("Request cancelled.", { isNetworkError: true });
+    }
+    externalSignal.addEventListener("abort", onExternalAbort, { once: true });
+  }
 
   let response;
   try {
@@ -58,12 +85,25 @@ export async function request(path, options = {}) {
       method,
       headers: finalHeaders,
       body: body === undefined ? undefined : JSON.stringify(body),
+      signal: controller.signal,
     });
   } catch (err) {
+    if (timedOut) {
+      throw new ApiError(
+        "Request timed out while waiting for the gateway API.",
+        { isNetworkError: true },
+      );
+    }
+    if (err?.name === "AbortError") {
+      throw new ApiError("Request cancelled.", { isNetworkError: true });
+    }
     throw new ApiError(
       "Cannot reach the gateway API. Is the backend running and is VITE_API_BASE_URL correct?",
       { isNetworkError: true },
     );
+  } finally {
+    if (timeoutId) clearTimeout(timeoutId);
+    if (externalSignal) externalSignal.removeEventListener("abort", onExternalAbort);
   }
 
   // Some responses (rare) may be empty; parse defensively.

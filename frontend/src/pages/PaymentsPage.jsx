@@ -48,9 +48,9 @@ export default function PaymentsPage() {
   const [refundPayment, setRefundPayment] = useState(null);
   const minorAmount = toMinorUnits(form.amount, form.currency);
 
-  // Live Auto-Polling if any payment is in-flight (PENDING or PROCESSING)
+  // Live Auto-Polling if any payment is in-flight (CREATED or PROCESSING)
   const hasInFlightPayment = useMemo(() => {
-    return payments.some((p) => p.status === "PENDING" || p.status === "PROCESSING");
+    return payments.some((p) => p.status === "CREATED" || p.status === "PROCESSING");
   }, [payments]);
 
   const refreshPayments = paymentsFetch.refresh;

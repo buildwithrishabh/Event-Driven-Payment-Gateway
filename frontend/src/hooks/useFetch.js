@@ -14,6 +14,7 @@ export function useFetch(fetcher, deps = [], { enabled = true, initialData = nul
   const [loading, setLoading] = useState(Boolean(enabled));
   const [error, setError] = useState(null);
   const mounted = useRef(true);
+  const requestSeq = useRef(0);
 
   useEffect(() => {
     mounted.current = true;
@@ -24,6 +25,7 @@ export function useFetch(fetcher, deps = [], { enabled = true, initialData = nul
 
   const run = useCallback(async () => {
     if (!enabled) return;
+    const seq = ++requestSeq.current;
     setLoading(true);
     setError(null);
     try {
@@ -31,11 +33,11 @@ export function useFetch(fetcher, deps = [], { enabled = true, initialData = nul
       const payload = result && typeof result === "object" && "data" in result
         ? result.data
         : result;
-      if (mounted.current) setData(payload);
+      if (mounted.current && seq === requestSeq.current) setData(payload);
     } catch (err) {
-      if (mounted.current) setError(err);
+      if (mounted.current && seq === requestSeq.current) setError(err);
     } finally {
-      if (mounted.current) setLoading(false);
+      if (mounted.current && seq === requestSeq.current) setLoading(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled, ...deps]);

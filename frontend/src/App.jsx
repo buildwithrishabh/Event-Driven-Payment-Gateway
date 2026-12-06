@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import AppShell from "./components/layout/AppShell.jsx";
 import ProtectedRoute from "./components/layout/ProtectedRoute.jsx";
+import ErrorBoundary from "./components/ui/ErrorBoundary.jsx";
 import { LoadingBlock } from "./components/ui/Spinner.jsx";
 import { useAuth } from "./context/AuthContext.jsx";
 
@@ -52,7 +53,7 @@ function ConnectRoute() {
 
 export default function App() {
   return (
-    <>
+    <ErrorBoundary>
       <ScrollToTop />
       <Suspense fallback={<PageSuspenseFallback />}>
         <Routes>
@@ -80,6 +81,6 @@ export default function App() {
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>
-    </>
+    </ErrorBoundary>
   );
 }

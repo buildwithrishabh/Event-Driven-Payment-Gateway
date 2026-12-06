@@ -23,12 +23,12 @@ export default function ProtectedRoute({ children }) {
   // If a key is stored but the backend could not be reached (e.g. network down)
   if (status === "error" && apiKey && !isConnected) {
     return (
-      <div className="grid min-h-screen place-items-center bg-[#0C0D0E] p-4 text-[#D4D4D8]">
-        <div className="w-full max-w-md rounded-2xl border border-[#232529] bg-[#16171A] p-6 text-center shadow-card">
-          <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20">
-            <AlertCircle className="h-6 w-6" />
+      <div className="grid min-h-screen place-items-center bg-[#0B0C0E] p-4 text-[#D4D4D8]">
+        <div className="w-full max-w-md rounded-xl border border-[#222429] bg-[#131417] p-6 text-center">
+          <div className="mx-auto mb-3 grid h-11 w-11 place-items-center rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/20">
+            <AlertCircle className="h-5 w-5" />
           </div>
-          <h2 className="text-base font-bold text-[#F4F4F5]">Gateway Connection Failed</h2>
+          <h2 className="text-base font-semibold text-[#FAFAFA]">Gateway Connection Failed</h2>
           <p className="mt-1 text-xs text-[#8E8E93] leading-relaxed">
             {error || "Could not reach the payment gateway to verify your credentials. Ensure the backend server is running."}
           </p>

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { health } from "../lib/api.js";
 
 /**
@@ -6,6 +6,7 @@ import { health } from "../lib/api.js";
  * @param {number} intervalMs
  */
 export function useHealth(intervalMs = 30000) {
+  const mounted = useRef(true);
   const [state, setState] = useState({
     loading: true,
     data: null,
@@ -13,18 +14,29 @@ export function useHealth(intervalMs = 30000) {
     checkedAt: null,
   });
 
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
   const check = useCallback(async () => {
     setState((prev) => ({ ...prev, loading: true }));
     try {
       const { data } = await health();
-      setState({ loading: false, data, error: null, checkedAt: new Date() });
+      if (mounted.current) {
+        setState({ loading: false, data, error: null, checkedAt: new Date() });
+      }
     } catch (err) {
-      setState({
-        loading: false,
-        data: null,
-        error: err.message || "Unreachable",
-        checkedAt: new Date(),
-      });
+      if (mounted.current) {
+        setState({
+          loading: false,
+          data: null,
+          error: err.message || "Unreachable",
+          checkedAt: new Date(),
+        });
+      }
     }
   }, []);
 
