@@ -13,7 +13,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 import { useFetch } from "../hooks/useFetch.js";
 import { saveSessionPayment } from "../lib/paymentStore.js";
 import PageHeader from "../components/ui/PageHeader.jsx";
-import Button from "../components/ui/Button.jsx";
+import Button, { buttonClassName } from "../components/ui/Button.jsx";
 import CopyButton from "../components/ui/CopyButton.jsx";
 import { Card, CardBody } from "../components/ui/Card.jsx";
 import { InfoRow } from "../components/ui/InfoRow.jsx";
@@ -104,7 +104,7 @@ export default function PaymentDetailPage() {
               to={`/checkout/${payment?._id || id}`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 text-xs font-medium text-white hover:bg-emerald-500 transition-colors"
+              className={buttonClassName({ variant: "success", size: "sm" })}
             >
               <ExternalLink className="h-3.5 w-3.5" /> Open Checkout UI
             </Link>
@@ -113,7 +113,7 @@ export default function PaymentDetailPage() {
             </Button>
             <Link
               to="/payments"
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#282A30] bg-[#16171A] px-3 text-xs font-medium text-[#D4D4D8] hover:bg-[#1C1D21] hover:text-[#FFFFFF] transition-colors"
+              className={buttonClassName({ variant: "secondary", size: "sm" })}
             >
               <ArrowLeft className="h-3.5 w-3.5" /> All payments
             </Link>

@@ -3,6 +3,7 @@ import { NavLink } from "react-router-dom";
 import { BookText, Code2, CreditCard, LayoutDashboard, RotateCcw, Settings, Webhook, X } from "lucide-react";
 import { NAV_ITEMS } from "../../lib/constants.js";
 import { useAuth } from "../../context/AuthContext.jsx";
+import BrandMark from "../ui/BrandMark.jsx";
 
 const ICONS = { LayoutDashboard, CreditCard, RotateCcw, BookText, Webhook, Code2, Settings };
 
@@ -14,9 +15,9 @@ function NavItem({ item, onNavigate }) {
       end={item.end}
       onClick={onNavigate}
       className={({ isActive }) =>
-        `group flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13px] font-medium transition-colors ${
+        `group flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors ${
           isActive
-            ? "bg-[#1B1D22] text-[#FAFAFA]"
+            ? "bg-[#1B1D22] text-[#FAFAFA] shadow-2xs ring-1 ring-inset ring-[#282A30]"
             : "text-[#8E8E93] hover:bg-[#16171A] hover:text-[#E4E4E7]"
         }`
       }
@@ -41,25 +42,9 @@ function SidebarInner({ onNavigate, showVersion = true }) {
 
   return (
     <div className="flex h-full flex-col border-r border-[#232529] bg-[#111215]">
-      <div className="flex h-14 items-center justify-between border-b border-[#232529] px-4">
+      <div className="flex h-14 items-center justify-between border-b border-[#222429] px-4">
         <div className="flex items-center gap-2.5">
-          <span
-            className="grid h-8 w-8 place-items-center rounded-lg bg-indigo-600 text-white shadow-xs"
-            aria-hidden="true"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              width="17"
-              height="17"
-              stroke="currentColor"
-              strokeWidth="2.5"
-            >
-              <polygon points="12 2 2 7 12 12 22 7 12 2" />
-              <polyline points="2 17 12 22 22 17" />
-              <polyline points="2 12 12 17 22 12" />
-            </svg>
-          </span>
+          <BrandMark size="md" />
           <span className="text-sm font-semibold tracking-tight text-[#F4F4F5]">ClearLedger</span>
         </div>
         {showVersion && (

@@ -9,7 +9,7 @@ export function Card({ className = "", interactive = false, children, ...props }
 export function CardHeader({ title, description, action, icon: Icon, className = "" }) {
   return (
     <div
-      className={`flex flex-col gap-3 border-b border-[#232529] px-5 py-4 sm:flex-row sm:items-center sm:justify-between ${className}`}
+      className={`flex flex-col gap-3 border-b border-[#222429] px-5 py-4 sm:flex-row sm:items-center sm:justify-between ${className}`}
     >
       <div className="flex items-center gap-3">
         {Icon && (

@@ -9,7 +9,11 @@ import { useToast } from "../context/ToastContext.jsx";
 import { useFetch } from "../hooks/useFetch.js";
 import { saveSessionPayment } from "../lib/paymentStore.js";
 import PageHeader from "../components/ui/PageHeader.jsx";
-import Button from "../components/ui/Button.jsx";
+import Button, { buttonClassName } from "../components/ui/Button.jsx";
+import AlertBanner from "../components/ui/AlertBanner.jsx";
+import EmptyState from "../components/ui/EmptyState.jsx";
+import Pagination from "../components/ui/Pagination.jsx";
+import { SkeletonRows } from "../components/ui/Skeleton.jsx";
 import Input from "../components/ui/Input.jsx";
 import Select from "../components/ui/Select.jsx";
 import CopyButton from "../components/ui/CopyButton.jsx";
@@ -130,41 +134,32 @@ export default function PaymentsPage() {
       />
 
       {receipt && (
-        <Card className="border border-emerald-500/20 bg-emerald-500/10">
-          <CardBody className="flex flex-wrap items-center justify-between gap-3 p-4">
-            <div className="flex items-center gap-3">
-              <CheckCircle2 className="h-5 w-5 text-emerald-400 shrink-0" />
-              <div>
-                <p className="text-sm font-semibold text-[#F4F4F5]">
-                  {receipt.replay ? "Existing payment returned (Idempotent)" : "Payment successfully created"}
-                </p>
-                <p className="mt-0.5 text-xs text-emerald-300">
-                  {formatMoney(receipt.payment.amount, receipt.payment.currency)} ·{" "}
-                  {statusStyle(PAYMENT_STATUS_STYLES, receipt.payment.status).label}
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
+        <AlertBanner
+          tone="success"
+          title={receipt.replay ? "Existing payment returned (Idempotent)" : "Payment successfully created"}
+          description={`${formatMoney(receipt.payment.amount, receipt.payment.currency)} · ${statusStyle(PAYMENT_STATUS_STYLES, receipt.payment.status).label}`}
+          action={
+            <>
               <Link
                 to={`/checkout/${receipt.payment.paymentId}`}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-500 transition-colors"
+                className={buttonClassName({ variant: "success", size: "sm" })}
               >
                 <ExternalLink className="h-3.5 w-3.5" /> Open Checkout UI
               </Link>
               <Link
                 to={`/payments/${receipt.payment.paymentId}`}
-                className="rounded-lg border border-[#282A30] bg-[#16171A] px-3 py-1.5 text-xs font-medium text-[#D4D4D8] hover:bg-[#1C1D21] transition-colors"
+                className={buttonClassName({ variant: "secondary", size: "sm" })}
               >
                 View details
               </Link>
               <Button variant="ghost" size="sm" onClick={() => setReceipt(null)}>
                 Dismiss
               </Button>
-            </div>
-          </CardBody>
-        </Card>
+            </>
+          }
+        />
       )}
 
       {/* Create Payment Card */}
@@ -304,7 +299,24 @@ export default function PaymentsPage() {
         </div>
 
         <CardBody className="p-0">
-          {filtered.length ? (
+          {paymentsFetch.loading && !payments.length ? (
+            <div className="p-6">
+              <SkeletonRows rows={6} />
+            </div>
+          ) : paymentsFetch.error && !payments.length ? (
+            <div className="p-5">
+              <AlertBanner
+                tone="error"
+                title="Unable to load payments"
+                description={paymentsFetch.error.message}
+                action={
+                  <Button variant="secondary" size="sm" onClick={paymentsFetch.refresh}>
+                    <RefreshCw className="h-3.5 w-3.5" /> Try again
+                  </Button>
+                }
+              />
+            </div>
+          ) : filtered.length ? (
             <div className="overflow-x-auto">
               <table className="w-full text-left">
                 <thead>
@@ -403,49 +415,25 @@ export default function PaymentsPage() {
                   })}
                 </tbody>
               </table>
-              {pagination.totalPages > 1 && (
-                <div className="flex items-center justify-between border-t border-[#232529] bg-[#111215] px-5 py-3 text-xs">
-                  <span className="text-[#8E8E93]">
-                    Page <strong className="text-[#F4F4F5]">{pagination.page}</strong> of{" "}
-                    <strong className="text-[#F4F4F5]">{pagination.totalPages}</strong> ({pagination.total} total)
-                  </span>
-                  <div className="flex items-center gap-2">
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      disabled={pagination.page <= 1}
-                      onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    >
-                      Previous
-                    </Button>
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      disabled={pagination.page >= pagination.totalPages}
-                      onClick={() => setPage((p) => p + 1)}
-                    >
-                      Next
-                    </Button>
-                  </div>
-                </div>
-              )}
+              <Pagination
+                page={pagination.page}
+                totalPages={pagination.totalPages}
+                total={pagination.total}
+                onPageChange={setPage}
+                loading={paymentsFetch.loading}
+              />
             </div>
           ) : (
-            <div className="py-12">
-              <div className="mx-auto max-w-sm text-center">
-                <div className="mx-auto mb-3 grid h-10 w-10 place-items-center rounded-lg bg-[#1C1D21] text-[#8E8E93] border border-[#282A30]">
-                  <CreditCard className="h-5 w-5" />
-                </div>
-                <h3 className="text-sm font-semibold text-[#F4F4F5]">
-                  {payments.length ? "No matching payments" : "No payments yet"}
-                </h3>
-                <p className="mt-1 text-xs text-[#8E8E93]">
-                  {payments.length
-                    ? "Try adjusting your search query or payment ID."
-                    : "Create your first test payment above to start recording activity."}
-                </p>
-              </div>
-            </div>
+            <EmptyState
+              icon={CreditCard}
+              title={payments.length ? "No matching payments" : "No payments yet"}
+              description={
+                payments.length
+                  ? "Try adjusting your search query or payment ID."
+                  : "Create your first test payment above to start recording activity."
+              }
+              className="py-14"
+            />
           )}
         </CardBody>
       </Card>

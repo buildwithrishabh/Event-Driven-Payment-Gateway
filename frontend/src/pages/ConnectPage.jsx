@@ -13,32 +13,10 @@ import { registerMerchant } from "../lib/api.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useToast } from "../context/ToastContext.jsx";
 import Button from "../components/ui/Button.jsx";
+import BrandMark from "../components/ui/BrandMark.jsx";
 import Input from "../components/ui/Input.jsx";
 import CopyButton from "../components/ui/CopyButton.jsx";
 import { Card } from "../components/ui/Card.jsx";
-
-function BrandMark({ light = false, size = "md" }) {
-  const tile = size === "lg" ? "h-9 w-9 rounded-lg" : "h-8 w-8 rounded-lg";
-  return (
-    <span
-      className={`grid ${tile} shrink-0 place-items-center bg-indigo-600 text-white`}
-    >
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        width="17"
-        height="17"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        className={light ? "text-white" : ""}
-      >
-        <polygon points="12 2 2 7 12 12 22 7 12 2" />
-        <polyline points="2 17 12 22 22 17" />
-        <polyline points="2 12 12 17 22 12" />
-      </svg>
-    </span>
-  );
-}
 
 function BrandPanel() {
   const capabilities = [
@@ -61,7 +39,7 @@ function BrandPanel() {
       {/* Brand Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <BrandMark />
+          <BrandMark size="md" />
           <span className="text-sm font-semibold tracking-tight text-[#FAFAFA]">ClearLedger</span>
         </div>
         <span className="rounded-md border border-[#26282E] bg-[#16171A] px-2 py-0.5 font-mono text-[11px] text-[#8E8E93]">

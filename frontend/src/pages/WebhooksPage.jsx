@@ -2,6 +2,7 @@ import { ArrowDownToLine, ArrowUpFromLine } from "lucide-react";
 import { API_BASE_URL } from "../lib/api.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import PageHeader from "../components/ui/PageHeader.jsx";
+import Badge from "../components/ui/Badge.jsx";
 import CopyButton from "../components/ui/CopyButton.jsx";
 import { Card, CardBody, CardHeader } from "../components/ui/Card.jsx";
 
@@ -47,20 +48,9 @@ export default function WebhooksPage() {
             description="Where ClearLedger delivers real-time payment notifications."
             icon={ArrowUpFromLine}
             action={
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium border ${
-                  outboundUrl
-                    ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-400"
-                    : "border-[#26282E] bg-[#16171A] text-zinc-400"
-                }`}
-              >
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    outboundUrl ? "bg-emerald-400" : "bg-zinc-500"
-                  }`}
-                />
+              <Badge tone={outboundUrl ? "success" : "neutral"} dot>
                 {outboundUrl ? "Configured" : "Not Set"}
-              </span>
+              </Badge>
             }
           />
           <CardBody className="flex-1 space-y-5 p-6">

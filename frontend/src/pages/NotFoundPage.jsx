@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { Compass, Home } from "lucide-react";
+import { buttonClassName } from "../components/ui/Button.jsx";
 import { Card, CardBody } from "../components/ui/Card.jsx";
 
 export default function NotFoundPage() {
@@ -19,7 +20,7 @@ export default function NotFoundPage() {
           </p>
           <Link
             to="/"
-            className="mt-6 inline-flex h-10 items-center gap-2 rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-500"
+            className={buttonClassName({ variant: "primary", size: "lg", className: "mt-6" })}
           >
             <Home className="h-4 w-4" />
             Back to overview

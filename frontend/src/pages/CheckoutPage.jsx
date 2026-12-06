@@ -26,6 +26,7 @@ import { formatMoney, formatDateTime, shortId } from "../lib/format.js";
 import { PAYMENT_STATUS_STYLES, statusStyle } from "../lib/constants.js";
 import { saveSessionPayment } from "../lib/paymentStore.js";
 import { LoadingBlock } from "../components/ui/Spinner.jsx";
+import BrandMark from "../components/ui/BrandMark.jsx";
 import Button from "../components/ui/Button.jsx";
 import Badge from "../components/ui/Badge.jsx";
 import { Card, CardBody, CardHeader } from "../components/ui/Card.jsx";
@@ -51,28 +52,6 @@ function loadRazorpayScript() {
     script.onerror = () => resolve(false);
     document.body.appendChild(script);
   });
-}
-
-function BrandMark() {
-  return (
-    <span
-      className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-indigo-600 text-white"
-      aria-hidden="true"
-    >
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        width="17"
-        height="17"
-        stroke="currentColor"
-        strokeWidth="2.5"
-      >
-        <polygon points="12 2 2 7 12 12 22 7 12 2" />
-        <polyline points="2 17 12 22 22 17" />
-        <polyline points="2 12 12 17 22 12" />
-      </svg>
-    </span>
-  );
 }
 
 export default function CheckoutPage() {

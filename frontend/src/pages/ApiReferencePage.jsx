@@ -1,5 +1,5 @@
 import { useState, useId } from "react";
-import { Lock, Search } from "lucide-react";
+import { ChevronDown, Lock, Search } from "lucide-react";
 import { API_BASE_URL } from "../lib/api.js";
 import { IMPLEMENTED_ENDPOINTS, PLANNED_ENDPOINTS } from "../lib/constants.js";
 import PageHeader from "../components/ui/PageHeader.jsx";
@@ -46,8 +46,9 @@ function EndpointRow({ endpoint }) {
           <Lock className="h-3 w-3 text-zinc-500" />
           {endpoint.auth}
         </span>
-        <span className="text-xs font-medium text-indigo-400 hover:text-indigo-300 transition-colors">
+        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-400 hover:text-indigo-300 transition-colors">
           {open ? "Hide sample" : "View sample"}
+          <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-150 ${open ? "rotate-180" : ""}`} />
         </span>
       </button>
       <div id={sampleId} className="border-t border-[#232529] bg-[#111215] px-4 py-3.5">

@@ -20,7 +20,8 @@ import { useHealth } from "../hooks/useHealth.js";
 import { useFetch } from "../hooks/useFetch.js";
 import PageHeader from "../components/ui/PageHeader.jsx";
 import StatCard from "../components/ui/StatCard.jsx";
-import Button from "../components/ui/Button.jsx";
+import Button, { buttonClassName } from "../components/ui/Button.jsx";
+import AlertBanner from "../components/ui/AlertBanner.jsx";
 import EmptyState from "../components/ui/EmptyState.jsx";
 import { Card, CardBody, CardHeader } from "../components/ui/Card.jsx";
 import { SkeletonCard } from "../components/ui/Skeleton.jsx";
@@ -70,7 +71,7 @@ export default function DashboardPage() {
             </Button>
             <Link
               to="/payments"
-              className="inline-flex h-9 items-center gap-2 rounded-lg bg-indigo-600 px-3.5 text-xs font-medium text-white shadow-xs hover:bg-indigo-500 active:bg-indigo-700 transition-colors"
+              className={buttonClassName({ variant: "primary", size: "md" })}
             >
               <Plus className="h-4 w-4" />
               Create payment
@@ -87,17 +88,16 @@ export default function DashboardPage() {
           ))}
         </div>
       ) : balance.error ? (
-        <Card>
-          <CardBody className="flex flex-wrap items-center justify-between gap-3 p-5">
-            <div>
-              <p className="text-sm font-semibold text-[#F4F4F5]">Ledger balance unavailable</p>
-              <p className="mt-1 text-xs text-[#8E8E93]">{balance.error.message}</p>
-            </div>
+        <AlertBanner
+          tone="error"
+          title="Ledger balance unavailable"
+          description={balance.error.message}
+          action={
             <Button variant="secondary" size="sm" onClick={balance.refresh}>
               <RefreshCw className="h-3.5 w-3.5" /> Try again
             </Button>
-          </CardBody>
-        </Card>
+          }
+        />
       ) : (
         <div className="grid gap-4 sm:grid-cols-3">
           <StatCard
@@ -192,7 +192,7 @@ export default function DashboardPage() {
                 action={
                   <Link
                     to="/payments"
-                    className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-indigo-500 transition-colors"
+                    className={buttonClassName({ variant: "primary", size: "sm" })}
                   >
                     <Plus className="h-3.5 w-3.5" /> Create payment
                   </Link>
