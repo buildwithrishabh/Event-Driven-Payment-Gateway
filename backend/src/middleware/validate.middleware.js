@@ -14,7 +14,13 @@ export function validate(schema) {
         req.body = parsed.body;
       }
       if (parsed.query !== undefined) {
-        req.query = parsed.query;
+        // Express 5 exposes req.query as a getter-only property on the prototype
+        Object.defineProperty(req, "query", {
+          value: parsed.query,
+          writable: true,
+          enumerable: true,
+          configurable: true,
+        });
       }
       if (parsed.params !== undefined) {
         req.params = parsed.params;
