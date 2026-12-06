@@ -56,7 +56,7 @@ export default function DashboardPage() {
     <div className="space-y-6">
       <PageHeader
         title="Overview"
-        description={`${merchant?.name ? `${merchant.name} · ` : ""}Ledger balance, settlements, and recent gateway activity.`}
+        description={`${merchant?.name ? `${merchant.name} · ` : ""}Your store balance, completed payments, and recent activity.`}
         actions={
           <div className="flex items-center gap-2.5">
             <Button
@@ -105,21 +105,21 @@ export default function DashboardPage() {
             icon={Wallet}
             tone="brand"
             value={formatMoney(balanceData?.availableBalance ?? 0, currency)}
-            sublabel="Settled in double-entry ledger"
+            sublabel="Current store balance after refunds"
           />
           <StatCard
-            label="Successful payments"
+            label="Completed payments"
             icon={CreditCard}
             tone="success"
             value={succeeded}
-            sublabel={`${payments.length} total transactions`}
+            sublabel={`${payments.length} recent payment${payments.length === 1 ? "" : "s"}`}
           />
           <StatCard
-            label="Total credited"
+            label="Total received"
             icon={TrendingUp}
             tone="brand"
             value={formatMoney(balanceData?.totalCredits ?? 0, currency)}
-            sublabel="Cumulative inbound settlement"
+            sublabel="All payments collected so far"
           />
         </div>
       )}
@@ -129,8 +129,8 @@ export default function DashboardPage() {
         {/* Recent Transactions Card */}
         <Card className="flex flex-col">
           <CardHeader
-            title="Recent transactions"
-            description="Latest payment intents and settlement status."
+            title="Recent payments"
+            description="Latest customer payments and their current status."
             action={
               <Link
                 to="/payments"
@@ -221,8 +221,8 @@ export default function DashboardPage() {
             ) : (
               <EmptyState
                 icon={Receipt}
-                title="No recent transactions"
-                description="Payments you process will appear here in real time with ledger status."
+                title="No payments yet"
+                description="Create your first payment link to test checkout and see your balance update here."
                 action={
                   <Link
                     to="/payments"
@@ -240,27 +240,27 @@ export default function DashboardPage() {
         {/* System & Developer Status Card */}
         <div className="space-y-4">
           <Card>
-            <CardHeader title="Gateway status" icon={Activity} />
+            <CardHeader title="System status" icon={Activity} />
             <CardBody className="space-y-4 p-5">
               <div className="space-y-3">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-[#8E8E93]">API Gateway</span>
+                  <span className="text-[#8E8E93]">Payment service</span>
                   <StatusBadge loading={health.loading} ok={health.apiUp} />
                 </div>
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-[#8E8E93]">Queue & Cache (Redis)</span>
+                  <span className="text-[#8E8E93]">Background processing</span>
                   <StatusBadge loading={health.loading} ok={health.redisUp} />
                 </div>
               </div>
 
               <div className="rounded-lg border border-[#222429] bg-[#101114] p-3 text-xs">
                 <div className="flex items-center justify-between text-[#8E8E93]">
-                  <span>Authentication</span>
-                  <span className="font-medium text-[#F4F4F5]">API Key</span>
+                  <span>Sign-in method</span>
+                  <span className="font-medium text-[#F4F4F5]">Store Access Key</span>
                 </div>
                 <div className="mt-1.5 flex items-center justify-between text-[#71717A]">
-                  <span>Settlement</span>
-                  <span className="text-[#A1A1AA] font-medium">Double-Entry Ledger</span>
+                  <span>Balance tracking</span>
+                  <span className="text-[#A1A1AA] font-medium">Automatic Ledger</span>
                 </div>
               </div>
 

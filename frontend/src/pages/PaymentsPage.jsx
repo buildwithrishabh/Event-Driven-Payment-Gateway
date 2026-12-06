@@ -130,13 +130,13 @@ export default function PaymentsPage() {
     <div className="animate-fade-in space-y-6">
       <PageHeader
         title="Payments"
-        description="Create charges, manage customer payments, and view transaction history."
+        description="Create payment links for customers, track payment statuses, and issue refunds."
       />
 
       {receipt && (
         <AlertBanner
           tone="success"
-          title={receipt.replay ? "Existing payment returned (Idempotent)" : "Payment successfully created"}
+          title={receipt.replay ? "Existing payment returned (duplicate prevented)" : "Payment link created"}
           description={`${formatMoney(receipt.payment.amount, receipt.payment.currency)} · ${statusStyle(PAYMENT_STATUS_STYLES, receipt.payment.status).label}`}
           action={
             <>
@@ -146,7 +146,7 @@ export default function PaymentsPage() {
                 rel="noreferrer"
                 className={buttonClassName({ variant: "success", size: "sm" })}
               >
-                <ExternalLink className="h-3.5 w-3.5" /> Open Checkout UI
+                <ExternalLink className="h-3.5 w-3.5" /> Open payment page
               </Link>
               <Link
                 to={`/payments/${receipt.payment.paymentId}`}
@@ -165,8 +165,8 @@ export default function PaymentsPage() {
       {/* Create Payment Card */}
       <Card>
         <CardHeader
-          title="Create a payment"
-          description="Initialize a new transaction with automatic double-entry ledger settlement."
+          title="Create a payment link"
+          description="Enter the amount and customer details to generate a checkout page."
         />
         <CardBody className="p-4 sm:p-6">
           <form onSubmit={handleSubmit} className="max-w-2xl space-y-5">
@@ -220,15 +220,15 @@ export default function PaymentsPage() {
               />
             </div>
 
-            {/* Advanced Idempotency Protection */}
+            {/* Duplicate-charge Protection */}
             <details className="group rounded-lg border border-[#232529] bg-[#111215] p-3.5 transition-colors">
               <summary className="flex cursor-pointer items-center justify-between text-xs font-medium text-[#D4D4D8] select-none">
-                <span>Advanced · Idempotency protection</span>
+                <span>Duplicate-charge protection (Optional)</span>
                 <span className="text-[#71717A] transition group-open:rotate-180">▾</span>
               </summary>
               <div className="mt-3 space-y-2 text-xs text-[#8E8E93]">
                 <p>
-                  Protects against accidental double-charges if the client loses network connectivity.
+                  This unique request ID prevents accidental double-charges if your internet drops while submitting.
                 </p>
                 <div className="flex flex-wrap items-center gap-2 pt-1">
                   <code className="min-w-0 flex-1 break-all rounded border border-[#282A30] bg-[#0E0F11] px-2.5 py-1.5 font-mono text-[11px] text-[#D4D4D8]">
@@ -258,7 +258,7 @@ export default function PaymentsPage() {
       <Card>
         <CardHeader
           title="Payment history"
-          description="Recent transactions synchronized with ClearLedger database."
+          description="All payments created for your store and their current status."
           action={
             <Button
               variant="secondary"

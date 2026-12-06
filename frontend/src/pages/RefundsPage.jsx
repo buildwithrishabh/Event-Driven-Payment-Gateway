@@ -17,6 +17,7 @@ import { useToast } from "../context/ToastContext.jsx";
 import { useFetch } from "../hooks/useFetch.js";
 import PageHeader from "../components/ui/PageHeader.jsx";
 import StatCard from "../components/ui/StatCard.jsx";
+import AlertBanner from "../components/ui/AlertBanner.jsx";
 import Button from "../components/ui/Button.jsx";
 import CopyButton from "../components/ui/CopyButton.jsx";
 import { Card, CardBody, CardHeader } from "../components/ui/Card.jsx";
@@ -209,7 +210,7 @@ export default function RefundsPage() {
     <div className="animate-fade-in space-y-6">
       <PageHeader
         title="Refunds"
-        description="Inspect reversed charges, track upstream processor refund statuses, and issue customer refunds."
+        description="Issue full or partial refunds to customers and track their status."
         actions={
           <div className="flex items-center gap-2">
             {hasInFlightRefund && (
@@ -239,21 +240,13 @@ export default function RefundsPage() {
         }
       />
 
-      {/* Backend Route Notice (if GET /v1/refunds not implemented in backend) */}
+      {/* Helpful lookup notice when full refund listing is unavailable */}
       {isEndpointMissing && (
-        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-300">
-          <div className="flex items-start gap-3">
-            <Info className="h-4 w-4 shrink-0 text-amber-400 mt-0.5" />
-            <div className="flex-1 space-y-1">
-              <p className="font-bold text-white">
-                Notice: Backend endpoint <code>GET /v1/refunds</code> is not yet configured for full listing.
-              </p>
-              <p className="text-amber-200/90 leading-relaxed">
-                Individual refund issuance (<code>POST /v1/refunds</code>) and payment refund queries (<code>GET /v1/refunds/payment/:id</code>) are active! To enable the global list view across all payments, follow the backend steps provided by Antigravity.
-              </p>
-            </div>
-          </div>
-        </div>
+        <AlertBanner
+          tone="info"
+          title="Look up refunds by payment or refund ID"
+          description="Use the search box below to check any refund or payment ID, or click Issue refund to return money to a customer."
+        />
       )}
 
       {/* Metrics Row */}

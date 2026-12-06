@@ -26,15 +26,15 @@ export default function SettingsPage() {
     <div className="animate-fade-in space-y-6">
       <PageHeader
         title="Settings"
-        description="Manage your merchant credentials, account configuration, and console access."
+        description="View your store profile, manage your secret access key, and sign out."
       />
 
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Merchant Profile Card */}
         <Card>
           <CardHeader
-            title="Merchant profile"
-            description="Registered merchant identity in ClearLedger."
+            title="Store profile"
+            description="Your registered business details on ClearLedger."
             icon={Building2}
           />
           <CardBody className="p-6">
@@ -56,8 +56,8 @@ export default function SettingsPage() {
         {/* API Key Access Card */}
         <Card>
           <CardHeader
-            title="Merchant API key"
-            description="Secret credential for authorizing payments and querying the ledger."
+            title="Store access key"
+            description="Your secret key used to authorize payments and connect your store."
             icon={KeyRound}
           />
           <CardBody className="space-y-4 p-6">

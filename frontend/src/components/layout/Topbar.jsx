@@ -7,24 +7,24 @@ export default function Topbar({ onOpenSidebar, onOpenSearch }) {
 
   const statusConfig = loading
     ? {
-        label: "Checking Gateway...",
+        label: "Checking status...",
         dotClass: "bg-zinc-500",
         pillClass: "border-[#26282E] bg-[#16171A] text-zinc-400",
       }
     : apiUp && redisUp
     ? {
-        label: "Live Gateway",
+        label: "Systems Ready",
         dotClass: "bg-emerald-400",
         pillClass: "border-emerald-500/20 bg-emerald-500/10 text-emerald-400",
       }
     : apiUp && !redisUp
     ? {
-        label: "Ledger Degraded",
+        label: "Processing Delayed",
         dotClass: "bg-amber-400",
         pillClass: "border-amber-500/20 bg-amber-500/10 text-amber-400",
       }
     : {
-        label: "Gateway Offline",
+        label: "Connection Issue",
         dotClass: "bg-rose-400",
         pillClass: "border-rose-500/20 bg-rose-500/10 text-rose-400",
       };

@@ -44,8 +44,8 @@ export default function LedgerPage() {
   return (
     <div className="animate-fade-in space-y-6">
       <PageHeader
-        title="Ledger"
-        description="Immutable double-entry balance accounting and ledger journal transactions."
+        title="Balance history"
+        description="A permanent record of every rupee received from payments and deducted for refunds."
         actions={
           <Button
             variant="secondary"
@@ -82,29 +82,29 @@ export default function LedgerPage() {
             icon={Wallet}
             tone="brand"
             value={formatMoney(balanceData?.availableBalance ?? 0, currency)}
-            sublabel="Current settled ledger balance"
+            sublabel="Current store balance"
           />
           <StatCard
-            label="Total credits"
+            label="Money received"
             icon={TrendingUp}
             tone="success"
             value={formatMoney(balanceData?.totalCredits ?? 0, currency)}
-            sublabel="Inbound captured payments"
+            sublabel="Added from completed payments"
           />
           <StatCard
-            label="Total debits"
+            label="Money refunded"
             icon={TrendingDown}
             tone="neutral"
             value={formatMoney(balanceData?.totalDebits ?? 0, currency)}
-            sublabel="Refunds & deductions"
+            sublabel="Deducted for customer refunds"
           />
         </div>
       )}
 
       <Card>
         <CardHeader
-          title="Ledger entries"
-          description="Immutable double-entry journal records from ClearLedger database."
+          title="Balance activity"
+          description="Every credit (payment) and debit (refund) recorded for your store."
           action={
             <Button
               variant="ghost"
@@ -281,8 +281,8 @@ export default function LedgerPage() {
           ) : (
             <EmptyState
               icon={BookText}
-              title="No ledger entries yet"
-              description="Successful payments automatically record ledger credit entries."
+              title="No balance activity yet"
+              description="Once a customer completes a payment, it will appear here automatically."
               action={
                 <Link
                   to="/payments"

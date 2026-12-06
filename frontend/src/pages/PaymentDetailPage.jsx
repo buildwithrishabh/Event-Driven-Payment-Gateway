@@ -81,7 +81,7 @@ export default function PaymentDetailPage() {
     <div className="animate-fade-in space-y-6">
       <PageHeader
         title="Payment details"
-        description={payment ? `Reference ID ${payment._id || id}` : "Inspect transaction ledger details."}
+        description={payment ? `Payment reference ${payment._id || id}` : "View payment status, customer info, and refund history."}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             {(hasInFlightRefund || isInFlightPayment) && (
@@ -106,7 +106,7 @@ export default function PaymentDetailPage() {
               rel="noreferrer"
               className={buttonClassName({ variant: "success", size: "sm" })}
             >
-              <ExternalLink className="h-3.5 w-3.5" /> Open Checkout UI
+              <ExternalLink className="h-3.5 w-3.5" /> Open payment page
             </Link>
             <Button variant="secondary" size="sm" onClick={handleRefreshAll} loading={loading || refundsFetch.loading}>
               <RefreshCw className="h-3.5 w-3.5" /> Refresh

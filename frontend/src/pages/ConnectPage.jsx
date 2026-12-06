@@ -3,12 +3,12 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowRight,
+  CheckCircle2,
   Code2,
   Eye,
   EyeOff,
   KeyRound,
   Lock,
-  ShieldCheck,
   UserPlus,
 } from "lucide-react";
 import { registerMerchant } from "../lib/api.js";
@@ -21,94 +21,6 @@ import Input from "../components/ui/Input.jsx";
 import CopyButton from "../components/ui/CopyButton.jsx";
 import { Card } from "../components/ui/Card.jsx";
 
-function BrandPanel() {
-  const capabilities = [
-    {
-      title: "Idempotent Payment Intents",
-      description:
-        "Per-merchant Idempotency-Key enforcement backed by atomic Redis SET NX locks and 24-hour response replay.",
-    },
-    {
-      title: "Atomic Double-Entry Ledger",
-      description:
-        "Immutable CREDIT and DEBIT journal entries written inside MongoDB transactions for verifiable balances.",
-    },
-    {
-      title: "Signed Webhooks & SSRF Guard",
-      description:
-        "HMAC-SHA256 authenticated event dispatch with private-IP / metadata SSRF protection and BullMQ retries.",
-    },
-  ];
-
-  return (
-    <div className="relative hidden overflow-hidden border-r border-[#222429] bg-[#0E0F12] p-10 text-white lg:flex lg:flex-col lg:justify-between xl:p-14">
-      <div
-        className="pointer-events-none absolute inset-0 bg-grid-pattern bg-grid-32 opacity-40 [mask-image:radial-gradient(ellipse_at_top_left,black_25%,transparent_75%)]"
-        aria-hidden="true"
-      />
-
-      {/* Brand Header */}
-      <div className="relative flex items-center justify-between">
-        <Link to="/landing" className="flex items-center gap-2.5 group">
-          <BrandMark size="md" />
-          <span className="text-sm font-semibold tracking-tight text-[#FAFAFA]">ClearLedger</span>
-          <span className="rounded-md border border-[#282A30] bg-[#16171A] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#8E8E93]">
-            v1.0
-          </span>
-        </Link>
-        <Link
-          to="/docs"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[#26282E] bg-[#16171A] px-2.5 py-1 text-xs font-medium text-[#A1A1AA] hover:border-[#33363D] hover:text-[#FAFAFA] transition-colors"
-        >
-          <Code2 className="h-3.5 w-3.5 text-indigo-400" />
-          API Reference
-        </Link>
-      </div>
-
-      {/* Product Overview */}
-      <div className="relative my-auto max-w-md space-y-7 py-8">
-        <div>
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#282A30] bg-[#131417] px-2.5 py-1 text-[11px] font-medium text-[#A1A1AA]">
-            <span className="h-1.5 w-1.5 rounded-full bg-indigo-400" />
-            Merchant Console
-          </div>
-          <h1 className="text-3xl font-semibold tracking-tight text-[#FAFAFA] leading-[1.15]">
-            Payment gateway and double-entry ledger, built for reliability.
-          </h1>
-          <p className="mt-3 text-sm leading-relaxed text-[#8E8E93]">
-            Manage payment intents, process partial or full refunds, audit ledger entries, and
-            inspect webhook deliveries from one console.
-          </p>
-        </div>
-
-        <div className="divide-y divide-[#1E2025] rounded-xl border border-[#222429] bg-[#131417]">
-          {capabilities.map((item) => (
-            <div key={item.title} className="px-4 py-3.5">
-              <p className="text-xs font-semibold text-[#F4F4F5]">{item.title}</p>
-              <p className="mt-1 text-xs leading-relaxed text-[#8E8E93]">{item.description}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Footer */}
-      <div className="relative flex items-center justify-between border-t border-[#1E2025] pt-4 text-xs text-[#71717A]">
-        <div className="flex items-center gap-2">
-          <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
-          <span>Authenticated via x-api-key header</span>
-        </div>
-        <Link
-          to="/landing"
-          className="inline-flex items-center gap-1 text-[#A1A1AA] hover:text-[#FAFAFA] transition-colors"
-        >
-          <ArrowLeft className="h-3 w-3" />
-          Home
-        </Link>
-      </div>
-    </div>
-  );
-}
-
 function ConnectWithKeyForm({ onSuccess }) {
   const { connect } = useAuth();
   const toast = useToast();
@@ -120,7 +32,7 @@ function ConnectWithKeyForm({ onSuccess }) {
   async function handleSubmit(event) {
     event.preventDefault();
     if (!apiKey.trim()) {
-      setError("Please enter your merchant API key.");
+      setError("Please enter your store access key.");
       return;
     }
     setLoading(true);
@@ -130,7 +42,7 @@ function ConnectWithKeyForm({ onSuccess }) {
       toast.success("Welcome back!", `Signed in to ${profile.name}`);
       onSuccess?.();
     } catch (err) {
-      setError(err.message || "Invalid API key or gateway unavailable.");
+      setError(err.message || "Invalid access key or gateway unavailable.");
       toast.error("Could not sign in", err.message);
     } finally {
       setLoading(false);
@@ -139,10 +51,10 @@ function ConnectWithKeyForm({ onSuccess }) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-      {error && <AlertBanner tone="error" title="Authentication failed" description={error} />}
+      {error && <AlertBanner tone="error" title="Could not sign in" description={error} />}
 
       <Input
-        label="Merchant API key"
+        label="Store access key (API key)"
         type={showKey ? "text" : "password"}
         autoComplete="off"
         spellCheck={false}
@@ -152,15 +64,16 @@ function ConnectWithKeyForm({ onSuccess }) {
           setApiKey(e.target.value);
           if (error) setError("");
         }}
-        hint="Validated against GET /v1/merchants/me and stored in your browser."
+        hint="Paste the secret key you received when creating your store."
         required
+        autoFocus
         suffix={
           <button
             type="button"
             onClick={() => setShowKey((prev) => !prev)}
             className="grid h-8 w-8 place-items-center rounded-md text-zinc-400 hover:bg-white/5 hover:text-zinc-200 transition-colors"
-            aria-label={showKey ? "Hide API key" : "Show API key"}
-            title={showKey ? "Hide API key" : "Show API key"}
+            aria-label={showKey ? "Hide access key" : "Show access key"}
+            title={showKey ? "Hide access key" : "Show access key"}
           >
             {showKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>
@@ -169,7 +82,7 @@ function ConnectWithKeyForm({ onSuccess }) {
 
       <Button type="submit" loading={loading} className="w-full" size="lg">
         <Lock className="h-4 w-4" />
-        Sign in to Console
+        Sign in to store
       </Button>
     </form>
   );
@@ -204,7 +117,7 @@ function RegisterForm() {
       try {
         const parsed = new URL(form.webhookUrl.trim());
         if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
-          next.webhookUrl = "Webhook URL must start with http:// or https://.";
+          next.webhookUrl = "URL must start with http:// or https://.";
         }
       } catch {
         next.webhookUrl = "Enter a valid URL (e.g. https://your-domain.com/webhooks).";
@@ -226,9 +139,9 @@ function RegisterForm() {
         webhookUrl: form.webhookUrl.trim() || undefined,
       });
       setCreated(data);
-      toast.success("Merchant account created", "Copy your secret API key below.");
+      toast.success("Store created", "Copy your secret access key below.");
     } catch (err) {
-      setApiError(err.message || "Could not create merchant account.");
+      setApiError(err.message || "Could not create store account.");
       toast.error("Registration failed", err.message);
     } finally {
       setLoading(false);
@@ -240,7 +153,7 @@ function RegisterForm() {
     setSigningIn(true);
     try {
       await connect(created.apiKey);
-      toast.success("Welcome!", "You are signed in with your new merchant key.");
+      toast.success("Welcome!", "You are signed in to your new store.");
       navigate("/", { replace: true });
     } catch (err) {
       toast.error("Could not sign in", err.message);
@@ -253,15 +166,15 @@ function RegisterForm() {
       <div className="space-y-4">
         <AlertBanner
           tone="success"
-          title="Merchant account created"
-          description="Save your credentials below. The API key is displayed only once and cannot be recovered later."
+          title="Your store is ready!"
+          description="Copy and save your keys below before continuing. For security, your secret access key is only shown once."
         />
 
         <div className="space-y-3">
           <div className="rounded-xl border border-[#232529] bg-[#101114] p-3.5">
             <div className="mb-1.5 flex items-center justify-between gap-2">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8E8E93]">
-                Secret API Key
+                Store Access Key
               </p>
               <CopyButton value={created.apiKey} label="Copy key" showLabel />
             </div>
@@ -285,13 +198,13 @@ function RegisterForm() {
 
         <AlertBanner
           tone="warning"
-          description="Store your API key safely. The backend only persists a one-way cryptographic hash."
+          description="Keep this key somewhere safe—we cannot show it again after you leave this screen."
         />
 
         <div className="flex flex-col gap-2 pt-1 sm:flex-row">
           <Button onClick={useNewKey} loading={signingIn} className="w-full sm:flex-1" size="lg">
             <ArrowRight className="h-4 w-4" />
-            Sign in with this key
+            Continue to Dashboard
           </Button>
           <Button
             variant="secondary"
@@ -312,7 +225,7 @@ function RegisterForm() {
       {apiError && <AlertBanner tone="error" title="Registration failed" description={apiError} />}
 
       <Input
-        label="Store or business name"
+        label="Business or store name"
         placeholder="e.g. Acme Coffee Roasters"
         value={form.name}
         onChange={update("name")}
@@ -330,17 +243,17 @@ function RegisterForm() {
         required
       />
       <Input
-        label="Webhook alert URL (Optional)"
+        label="Store alert URL (Optional)"
         type="url"
         placeholder="https://your-domain.com/webhooks"
         value={form.webhookUrl}
         onChange={update("webhookUrl")}
         error={fieldErrors.webhookUrl}
-        hint="Optional. HTTPS endpoint for signed payment event callbacks."
+        hint="Optional. Receive automatic notifications when payments succeed or fail."
       />
       <Button type="submit" loading={loading} className="w-full" size="lg">
         <UserPlus className="h-4 w-4" />
-        Create account
+        Create store account
       </Button>
     </form>
   );
@@ -353,27 +266,49 @@ export default function ConnectPage() {
   const redirectTo = location.state?.from || "/";
 
   return (
-    <div className="grid min-h-screen bg-[#0B0C0E] lg:grid-cols-2">
-      <BrandPanel />
+    <div className="relative flex min-h-screen flex-col bg-[#0B0C0E] text-[#D4D4D8]">
+      {/* Subtle architectural grid matching LandingPage */}
+      <div
+        className="pointer-events-none absolute inset-0 bg-grid-pattern bg-grid-32 opacity-45 [mask-image:radial-gradient(ellipse_at_top,black_20%,transparent_75%)]"
+        aria-hidden="true"
+      />
 
-      <div className="flex flex-col justify-between bg-[#0B0C0E] p-4 sm:p-8 lg:p-10">
-        {/* Mobile Top Navigation */}
-        <div className="flex items-center justify-between gap-2 pb-6 lg:hidden">
+      {/* Top Navigation matching LandingPage */}
+      <header className="relative z-10 border-b border-[#222429] bg-[#0B0C0E]/90 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
           <Link to="/landing" className="flex items-center gap-2.5">
             <BrandMark size="md" />
             <span className="text-sm font-semibold tracking-tight text-[#FAFAFA]">ClearLedger</span>
           </Link>
+
           <div className="flex items-center gap-2">
             <Link to="/docs" className={buttonClassName({ variant: "ghost", size: "sm" })}>
-              API Docs
+              <Code2 className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">API Reference</span>
+              <span className="sm:hidden">Docs</span>
             </Link>
             <Link to="/landing" className={buttonClassName({ variant: "secondary", size: "sm" })}>
+              <ArrowLeft className="h-3.5 w-3.5" />
               Home
             </Link>
           </div>
         </div>
+      </header>
 
-        <div className="mx-auto my-auto w-full max-w-md">
+      {/* Centered Auth Workspace */}
+      <main className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 py-10 sm:px-6 sm:py-14">
+        <div className="w-full max-w-[440px]">
+          <div className="mb-6 text-center">
+            <h1 className="text-2xl font-semibold tracking-tight text-[#FAFAFA] sm:text-[28px]">
+              {tab === "key" ? "Sign in to your store" : "Create your store account"}
+            </h1>
+            <p className="mt-2 text-xs sm:text-sm text-[#8E8E93]">
+              {tab === "key"
+                ? "Enter your store access key to manage payments, refunds, and your balance."
+                : "Get your store access key in seconds and start accepting test payments."}
+            </p>
+          </div>
+
           <Card className="overflow-hidden rounded-xl border border-[#222429] bg-[#131417] shadow-card">
             <div className="border-b border-[#222429] bg-[#101114] p-2">
               <div
@@ -412,34 +347,58 @@ export default function ConnectPage() {
               </div>
             </div>
 
-            <div className="p-5 sm:p-7">
-              <h2 className="text-xl font-semibold tracking-tight text-[#FAFAFA]">
-                {tab === "key" ? "Sign in to console" : "Create merchant account"}
-              </h2>
-              <p className="mt-1 text-xs text-[#8E8E93] leading-relaxed">
-                {tab === "key"
-                  ? "Enter your merchant secret key to access your dashboard and ledger."
-                  : "Generate your API key and initialize your double-entry ledger."}
-              </p>
+            <div className="p-5 sm:p-6">
+              {tab === "key" ? (
+                <ConnectWithKeyForm onSuccess={() => navigate(redirectTo, { replace: true })} />
+              ) : (
+                <RegisterForm />
+              )}
+            </div>
 
-              <div className="mt-5">
-                {tab === "key" ? (
-                  <ConnectWithKeyForm onSuccess={() => navigate(redirectTo, { replace: true })} />
-                ) : (
-                  <RegisterForm />
-                )}
-              </div>
+            <div className="border-t border-[#222429] bg-[#101114] px-5 py-3 text-center text-xs text-[#8E8E93]">
+              {tab === "key" ? (
+                <>
+                  New to ClearLedger?{" "}
+                  <button
+                    type="button"
+                    onClick={() => setTab("register")}
+                    className="font-medium text-indigo-400 hover:text-indigo-300 hover:underline"
+                  >
+                    Create a store account
+                  </button>
+                </>
+              ) : (
+                <>
+                  Already have an access key?{" "}
+                  <button
+                    type="button"
+                    onClick={() => setTab("key")}
+                    className="font-medium text-indigo-400 hover:text-indigo-300 hover:underline"
+                  >
+                    Sign in instead
+                  </button>
+                </>
+              )}
             </div>
           </Card>
 
-          <p className="mt-5 flex items-center justify-center gap-2 text-center text-[11px] text-[#71717A]">
-            <Lock className="h-3 w-3 shrink-0" />
-            <span>API key stored in browser localStorage · Server stores one-way hash</span>
-          </p>
+          {/* Concise Merchant Trust Strip */}
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[11px] text-[#71717A]">
+            <span className="inline-flex items-center gap-1.5">
+              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+              Hosted checkout links
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+              Automatic balance history
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+              Full &amp; partial refunds
+            </span>
+          </div>
         </div>
-
-        <div className="pt-6 lg:hidden" />
-      </div>
+      </main>
     </div>
   );
 }

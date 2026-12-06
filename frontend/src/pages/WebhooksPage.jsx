@@ -36,16 +36,16 @@ export default function WebhooksPage() {
   return (
     <div className="animate-fade-in space-y-6">
       <PageHeader
-        title="Webhooks"
-        description="Monitor automated payment event delivery endpoints and cryptographic signature verification."
+        title="Store Alerts (Webhooks)"
+        description="Automatically notify your website or app whenever a customer payment succeeds or fails."
       />
 
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Outbound Merchant Webhook Card */}
         <Card className="flex flex-col">
           <CardHeader
-            title="Outbound merchant endpoint"
-            description="Where ClearLedger delivers real-time payment notifications."
+            title="Your store notification URL"
+            description="Where ClearLedger sends real-time payment updates."
             icon={ArrowUpFromLine}
             action={
               <Badge tone={outboundUrl ? "success" : "neutral"} dot>
@@ -73,7 +73,7 @@ export default function WebhooksPage() {
 
             <details className="group rounded-xl border border-[#232529] bg-[#111215] p-4 transition-colors">
               <summary className="flex cursor-pointer items-center justify-between text-xs font-semibold text-zinc-300 select-none">
-                <span>Webhook signature verification & sample payload</span>
+                <span>For developers: verifying alerts &amp; sample payload</span>
                 <span className="text-zinc-500 transition group-open:rotate-180">▾</span>
               </summary>
               <div className="mt-3.5 space-y-3 text-xs text-zinc-400">
@@ -104,8 +104,8 @@ export default function WebhooksPage() {
         {/* Inbound Provider Webhook Card */}
         <Card className="flex flex-col">
           <CardHeader
-            title="Inbound gateway listener"
-            description="Razorpay sends processor payment events directly to this URL."
+            title="Payment provider listener (Razorpay)"
+            description="Razorpay sends payment confirmation updates to this address."
             icon={ArrowDownToLine}
             action={
               <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium border border-emerald-500/20 bg-emerald-500/10 text-emerald-400">

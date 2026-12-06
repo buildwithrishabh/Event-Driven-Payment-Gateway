@@ -3,24 +3,22 @@ import { Link } from "react-router-dom";
 import {
   Activity,
   ArrowRight,
+  Bell,
   BookText,
   CheckCircle2,
   Code2,
-  Cpu,
-  KeyRound,
-  Layers,
+  CreditCard,
   Lock,
   Menu,
   RefreshCw,
   RotateCcw,
   ShieldCheck,
   Terminal,
-  Webhook,
   X,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext.jsx";
 import BrandMark from "../components/ui/BrandMark.jsx";
-import Button, { buttonClassName } from "../components/ui/Button.jsx";
+import { buttonClassName } from "../components/ui/Button.jsx";
 import CopyButton from "../components/ui/CopyButton.jsx";
 
 const SAMPLE_CURL = `curl -X POST https://api.clearledger.dev/v1/payments \\
@@ -36,92 +34,96 @@ const SAMPLE_CURL = `curl -X POST https://api.clearledger.dev/v1/payments \\
 
 const FEATURES = [
   {
-    icon: KeyRound,
-    title: "Idempotent Payment Intents",
+    icon: CreditCard,
+    title: "Hosted Checkout Links",
     description:
-      "Enforces per-merchant Idempotency-Key headers on mutations using atomic Redis SET NX locks and 24-hour response caching.",
-    tag: "Redis SET NX",
+      "Create a payment request in seconds and share a clean checkout page where customers can pay via Razorpay.",
+    tag: "Payments",
+  },
+  {
+    icon: ShieldCheck,
+    title: "No Duplicate Charges",
+    description:
+      "If a customer or app retries a request during a poor connection, your store safely returns the original payment instead of charging twice.",
+    tag: "Safe Retries",
   },
   {
     icon: BookText,
-    title: "Atomic Double-Entry Ledger",
+    title: "Always-Accurate Balance History",
     description:
-      "Records immutable CREDIT entries on capture and DEBIT entries on refunds inside MongoDB transactions with duplicate-entry guards.",
-    tag: "MongoDB Tx",
-  },
-  {
-    icon: Layers,
-    title: "Transactional Outbox & Queues",
-    description:
-      "Persists OutboxEvent records and relays them into deduplicated BullMQ queues for payment, refund, and webhook workers.",
-    tag: "BullMQ + Outbox",
+      "Every completed payment adds to your balance and every refund deducts from it in one permanent, auditable record.",
+    tag: "Ledger",
   },
   {
     icon: RotateCcw,
-    title: "Partial & Full Refunds",
+    title: "Full & Partial Refunds",
     description:
-      "Validates remaining refundable balances, enqueues asynchronous refund jobs, and writes corresponding ledger DEBIT records.",
-    tag: "Async Refunds",
+      "Return all or part of a payment to your customer anytime, with automatic checks so you never refund more than what was paid.",
+    tag: "Refunds",
   },
   {
-    icon: Webhook,
-    title: "Signed Webhooks & SSRF Guard",
+    icon: Bell,
+    title: "Automatic Store Alerts",
     description:
-      "Signs outbound merchant events with HMAC-SHA256 (x-signature) and blocks private IPv4/IPv6 ranges and metadata endpoints.",
-    tag: "HMAC-SHA256",
+      "Get notified on your own website or backend as soon as a payment succeeds or fails, with signed messages you can trust.",
+    tag: "Webhooks",
   },
   {
     icon: RefreshCw,
-    title: "Automated Reconciliation",
+    title: "Automatic Payment Recovery",
     description:
-      "Sweeps PROCESSING payments older than 3 minutes, queries the Razorpay API for captured attempts, and finalizes settled charges.",
-    tag: "Sweep Worker",
+      "If a payment gets stuck waiting for confirmation, ClearLedger automatically checks with Razorpay and updates your records.",
+    tag: "Auto-Sync",
   },
 ];
 
 const PIPELINE_STEPS = [
   {
     step: "01",
-    title: "Request & Idempotency Lock",
+    title: "Create a payment",
     description:
-      "POST /v1/payments validates input with Zod, authenticates x-api-key, and acquires an atomic Redis SET NX lock on Idempotency-Key.",
+      "Enter the amount and customer details in the dashboard—or send a request from your website—to generate a checkout link.",
   },
   {
     step: "02",
-    title: "Outbox & Queue Relay",
+    title: "Customer completes checkout",
     description:
-      "The payment intent and OutboxEvent are saved; outbox.relay.js polls pending events and enqueues deduplicated BullMQ jobs.",
+      "Your customer opens the hosted payment page and pays securely through Razorpay.",
   },
   {
     step: "03",
-    title: "Checkout & Ledger Commit",
+    title: "Your balance updates",
     description:
-      "Razorpay order and checkout HMAC-SHA256 signatures are verified, then finalizePayment writes an atomic CREDIT LedgerEntry.",
+      "Once confirmed, the payment is marked Succeeded and your store balance is credited automatically.",
   },
   {
     step: "04",
-    title: "Webhook & Reconciliation",
+    title: "Track, alert, or refund",
     description:
-      "webhookWorker delivers signed merchant callbacks with SSRF checks while reconciliation.worker.js recovers stuck PROCESSING states.",
+      "Your store receives an automatic alert, and you can inspect details or issue a full or partial refund anytime.",
   },
 ];
 
 const SAFEGUARDS = [
   {
-    title: "Per-Merchant API Key Auth",
-    detail: "Middleware authenticates x-api-key credentials and scopes payments, refunds, and ledger queries to the merchant.",
+    title: "Protected Store Access",
+    detail:
+      "Every store gets its own secret access key. Our server stores only a one-way hash, never your plain-text key.",
   },
   {
-    title: "SSRF & DNS-Rebinding Protection",
-    detail: "validateWebhookUrl blocks loopback, RFC1918 private networks, link-local 169.254.0.0/16 metadata, and non-HTTPS URLs in production.",
+    title: "Verified Payment Confirmations",
+    detail:
+      "Checkout completions and provider updates are checked with cryptographic signatures before your balance is updated.",
   },
   {
-    title: "Cryptographic Signature Verification",
-    detail: "Verifies Razorpay checkout and inbound webhook signatures, and signs outbound webhook payloads with HMAC-SHA256.",
+    title: "Safe Store Notifications",
+    detail:
+      "Outgoing alerts are signed so your server can verify they came from ClearLedger, and unsafe internal URLs are blocked.",
   },
   {
-    title: "Observability & Health Endpoints",
-    detail: "Exposes Prometheus /metrics (including outboxLagGauge and webhookCounter), /health status, Helmet headers, and Winston logs.",
+    title: "Recovery for Interrupted Payments",
+    detail:
+      "Background checks review pending payments that haven't settled and sync their true status from Razorpay.",
   },
 ];
 
@@ -130,7 +132,7 @@ export default function LandingPage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const consolePath = isConnected ? "/" : "/connect";
-  const consoleLabel = isConnected ? "Open Dashboard" : "Connect Console";
+  const consoleLabel = isConnected ? "Open Dashboard" : "Get Started";
 
   return (
     <div className="min-h-screen bg-[#0B0C0E] text-[#D4D4D8] flex flex-col">
@@ -140,29 +142,29 @@ export default function LandingPage() {
           <Link to="/landing" className="flex items-center gap-2.5 shrink-0">
             <BrandMark size="md" />
             <span className="text-sm font-semibold tracking-tight text-[#FAFAFA]">ClearLedger</span>
-            <span className="hidden sm:inline-block rounded-md border border-[#282A30] bg-[#16171A] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#8E8E93]">
-              v1.0
-            </span>
           </Link>
 
-          <nav aria-label="Landing navigation" className="hidden md:flex items-center gap-6 text-xs font-medium text-[#A1A1AA]">
+          <nav
+            aria-label="Landing navigation"
+            className="hidden md:flex items-center gap-6 text-xs font-medium text-[#A1A1AA]"
+          >
             <a href="#features" className="hover:text-[#FAFAFA] transition-colors">
               Features
             </a>
             <a href="#how-it-works" className="hover:text-[#FAFAFA] transition-colors">
-              Architecture
+              How it works
             </a>
             <a href="#security" className="hover:text-[#FAFAFA] transition-colors">
-              Safeguards
+              Trust &amp; Safety
             </a>
             <Link to="/docs" className="hover:text-[#FAFAFA] transition-colors">
-              API Reference
+              For Developers
             </Link>
           </nav>
 
           <div className="hidden md:flex items-center gap-2.5">
-            <Link to="/docs" className={buttonClassName({ variant: "ghost", size: "sm" })}>
-              Docs
+            <Link to="/connect" className={buttonClassName({ variant: "ghost", size: "sm" })}>
+              Sign in
             </Link>
             <Link to={consolePath} className={buttonClassName({ variant: "primary", size: "sm" })}>
               {consoleLabel}
@@ -197,21 +199,21 @@ export default function LandingPage() {
                 onClick={() => setMobileMenuOpen(false)}
                 className="flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium text-[#D4D4D8] hover:bg-[#1A1C21]"
               >
-                Architecture
+                How it works
               </a>
               <a
                 href="#security"
                 onClick={() => setMobileMenuOpen(false)}
                 className="flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium text-[#D4D4D8] hover:bg-[#1A1C21]"
               >
-                Safeguards
+                Trust &amp; Safety
               </a>
               <Link
                 to="/docs"
                 onClick={() => setMobileMenuOpen(false)}
                 className="flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium text-[#D4D4D8] hover:bg-[#1A1C21]"
               >
-                API Reference
+                For Developers (API)
               </Link>
             </nav>
             <div className="mt-3 pt-3 border-t border-[#222429] flex flex-col gap-2">
@@ -240,78 +242,78 @@ export default function LandingPage() {
               <div className="lg:col-span-7 space-y-6">
                 <div className="inline-flex items-center gap-2 rounded-full border border-[#282A30] bg-[#131417] px-3 py-1 text-xs font-medium text-[#A1A1AA]">
                   <span className="h-1.5 w-1.5 rounded-full bg-indigo-400" />
-                  Event-Driven Payment Gateway &amp; Ledger Engine
+                  Payments &amp; Balance Management for Online Businesses
                 </div>
 
-                <h1 className="text-3xl font-semibold tracking-tight text-[#FAFAFA] sm:text-5xl lg:leading-[1.1]">
-                  Payment processing backed by an atomic double-entry ledger.
+                <h1 className="text-3xl font-semibold tracking-tight text-[#FAFAFA] sm:text-5xl lg:leading-[1.12]">
+                  Accept payments, track your balance, and manage refunds in one place.
                 </h1>
 
                 <p className="max-w-xl text-sm leading-relaxed text-[#A1A1AA] sm:text-base">
-                  Built on Node.js, Express, MongoDB transactions, and BullMQ. Process Razorpay
-                  charges with Redis-backed idempotency, transactional outbox delivery, signed
-                  webhooks, and automated reconciliation.
+                  ClearLedger gives merchants a simple dashboard to create checkout links, keep an
+                  accurate record of every rupee received or refunded, and send automatic alerts
+                  when payments complete.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3 pt-1">
-                  <a
-                    href="#features"
+                  <Link
+                    to={consolePath}
                     className={buttonClassName({ variant: "primary", size: "lg" })}
                   >
-                    Explore Features
+                    {consoleLabel}
                     <ArrowRight className="h-4 w-4" />
+                  </Link>
+                  <a
+                    href="#features"
+                    className={buttonClassName({ variant: "secondary", size: "lg" })}
+                  >
+                    Explore Features
                   </a>
                   <Link
                     to="/docs"
-                    className={buttonClassName({ variant: "secondary", size: "lg" })}
-                  >
-                    <Code2 className="h-4 w-4" />
-                    View API Reference
-                  </Link>
-                  <Link
-                    to={consolePath}
                     className={buttonClassName({ variant: "ghost", size: "lg" })}
                   >
-                    {consoleLabel}
+                    <Code2 className="h-4 w-4" />
+                    API Reference
                   </Link>
                 </div>
               </div>
 
-              {/* Architectural Pipeline Card */}
+              {/* Clear Merchant Flow Preview Card */}
               <div className="min-w-0 lg:col-span-5">
                 <div className="rounded-xl border border-[#232529] bg-[#131417] shadow-card overflow-hidden">
                   <div className="flex items-center justify-between border-b border-[#222429] bg-[#101114] px-4 py-3">
                     <div className="flex items-center gap-2 text-xs font-medium text-[#E4E4E7]">
-                      <Terminal className="h-3.5 w-3.5 text-indigo-400" />
-                      <span>Execution Trace</span>
+                      <Activity className="h-3.5 w-3.5 text-indigo-400" />
+                      <span>Payment Lifecycle</span>
                     </div>
-                    <span className="font-mono text-[11px] text-[#71717A]">POST /v1/payments</span>
+                    <span className="font-mono text-[11px] text-[#71717A]">Step by step</span>
                   </div>
 
-                  <div className="divide-y divide-[#1E2024] p-4 space-y-0 font-mono text-xs">
+                  <div className="divide-y divide-[#1E2024] p-4 text-xs">
                     {[
                       {
-                        label: "Idempotency Lock",
-                        detail: "SET NX idempotency:merchant:key (120s)",
-                        badge: "ACQUIRED",
+                        label: "1. Checkout Link Created",
+                        detail: "Safe retry protection prevents duplicate charges",
+                        badge: "READY",
                         color: "text-indigo-300 bg-indigo-500/10 border-indigo-500/20",
                       },
                       {
-                        label: "Outbox Event",
-                        detail: "PAYMENT_CREATED → BullMQ paymentQueue",
-                        badge: "RELAYED",
+                        label: "2. Customer Pays",
+                        detail: "Processed securely via Razorpay checkout",
+                        badge: "VERIFIED",
                         color: "text-sky-300 bg-sky-500/10 border-sky-500/20",
                       },
                       {
-                        label: "Ledger Commit",
-                        detail: "MongoDB Tx → LedgerEntry (CREDIT)",
-                        badge: "COMMITTED",
+                        label: "3. Balance Credited",
+                        detail: "Permanent credit entry added to your store ledger",
+                        badge: "RECORDED",
                         color: "text-emerald-300 bg-emerald-500/10 border-emerald-500/20",
                       },
                       {
-                        label: "Webhook Dispatch",
-                        detail: "SSRF Check + HMAC-SHA256 x-signature",
-                        badge: "SIGNED",
+                        label: "4. Store Notified",
+                        detail: "Automatic alert sent to your website if configured",
+                        badge: "DELIVERED",
                         color: "text-emerald-300 bg-emerald-500/10 border-emerald-500/20",
                       },
                     ].map((row) => (
@@ -320,11 +322,11 @@ export default function LandingPage() {
                         className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-1 last:pb-1"
                       >
                         <div className="min-w-0">
-                          <p className="font-sans text-xs font-semibold text-[#F4F4F5]">{row.label}</p>
-                          <p className="mt-0.5 truncate text-[11px] text-[#8E8E93]">{row.detail}</p>
+                          <p className="text-xs font-semibold text-[#F4F4F5]">{row.label}</p>
+                          <p className="mt-0.5 text-[11px] text-[#8E8E93]">{row.detail}</p>
                         </div>
                         <span
-                          className={`shrink-0 rounded border px-2 py-0.5 text-[10px] font-semibold ${row.color}`}
+                          className={`shrink-0 rounded border px-2 py-0.5 font-mono text-[10px] font-semibold ${row.color}`}
                         >
                           {row.badge}
                         </span>
@@ -341,13 +343,13 @@ export default function LandingPage() {
         <section id="features" className="border-b border-[#222429] py-16 sm:py-20">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="max-w-2xl">
-              <p className="eyebrow text-indigo-400">Core Capabilities</p>
+              <p className="eyebrow text-indigo-400">Built for Merchants</p>
               <h2 className="mt-2 text-2xl font-semibold tracking-tight text-[#FAFAFA] sm:text-3xl">
-                Every primitive built into the engine
+                Everything you need to run payments cleanly
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-[#8E8E93]">
-                Designed around strict state transitions, idempotent retries, and verifiable ledger
-                entries rather than fire-and-forget database updates.
+                From generating a customer payment link to issuing refunds and checking your balance
+                history, every step is tracked clearly.
               </p>
             </div>
 
@@ -364,7 +366,7 @@ export default function LandingPage() {
                         <span className="grid h-9 w-9 place-items-center rounded-lg border border-[#26282E] bg-[#1A1C21] text-indigo-400">
                           <Icon className="h-4 w-4" />
                         </span>
-                        <span className="rounded border border-[#26282E] bg-[#101114] px-2 py-0.5 font-mono text-[10px] text-[#8E8E93]">
+                        <span className="rounded border border-[#26282E] bg-[#101114] px-2 py-0.5 text-[11px] font-medium text-[#8E8E93]">
                           {feature.tag}
                         </span>
                       </div>
@@ -386,11 +388,11 @@ export default function LandingPage() {
             <div className="max-w-2xl">
               <p className="eyebrow text-indigo-400">How It Works</p>
               <h2 className="mt-2 text-2xl font-semibold tracking-tight text-[#FAFAFA] sm:text-3xl">
-                From API request to settled ledger entry
+                From payment link to settled balance in four steps
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-[#8E8E93]">
-                Asynchronous BullMQ workers decouple request acceptance from processor settlement
-                and merchant webhook delivery.
+                Whether you use the web dashboard or connect your own store via API, the workflow
+                stays simple and predictable.
               </p>
             </div>
 
@@ -411,21 +413,21 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* Reliability & Security Safeguards */}
+        {/* Trust & Safety */}
         <section id="security" className="border-b border-[#222429] py-16 sm:py-20">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
               <div className="lg:col-span-5">
                 <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-400">
                   <ShieldCheck className="h-3.5 w-3.5" />
-                  Implemented Safeguards
+                  Built-in Safeguards
                 </div>
                 <h2 className="mt-4 text-2xl font-semibold tracking-tight text-[#FAFAFA] sm:text-3xl">
-                  Defenses verified in the backend middleware and workers
+                  Designed to keep your store records accurate
                 </h2>
                 <p className="mt-3 text-sm leading-relaxed text-[#8E8E93]">
-                  Every safeguard listed here corresponds directly to active backend modules for
-                  authentication, idempotency, SSRF prevention, and signature verification.
+                  ClearLedger verifies payment confirmations, prevents duplicate charges on retries,
+                  and keeps a permanent history of every credit and refund.
                 </p>
               </div>
 
@@ -456,19 +458,19 @@ export default function LandingPage() {
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
               <div className="lg:col-span-5 space-y-4">
-                <p className="eyebrow text-indigo-400">Developer Experience</p>
+                <p className="eyebrow text-indigo-400">For Developers</p>
                 <h2 className="text-2xl font-semibold tracking-tight text-[#FAFAFA] sm:text-3xl">
-                  Predictable REST endpoints and hosted checkout
+                  Ready to connect your own app or website?
                 </h2>
                 <p className="text-sm leading-relaxed text-[#8E8E93]">
-                  Create payment intents with a single authenticated POST request, share the hosted
-                  checkout link (<code className="font-mono text-[#D4D4D8]">/checkout/:id</code>),
-                  and inspect every ledger entry and webhook delivery in the console.
+                  Use our REST API to create charges programmatically, pass an{" "}
+                  <code className="font-mono text-[#D4D4D8]">Idempotency-Key</code> for safe
+                  retries, and redirect customers to the hosted checkout page.
                 </p>
                 <div className="flex flex-wrap items-center gap-3 pt-2">
                   <Link to="/docs" className={buttonClassName({ variant: "secondary", size: "md" })}>
                     <Code2 className="h-4 w-4" />
-                    Browse API Reference
+                    View API Reference
                   </Link>
                   <Link to={consolePath} className={buttonClassName({ variant: "primary", size: "md" })}>
                     {consoleLabel}
@@ -480,8 +482,8 @@ export default function LandingPage() {
                 <div className="relative overflow-hidden rounded-xl border border-[#232529] bg-[#0B0C0E] shadow-card">
                   <div className="flex items-center justify-between border-b border-[#222429] bg-[#131417] px-4 py-2.5">
                     <div className="flex items-center gap-2 text-xs text-[#A1A1AA]">
-                      <Cpu className="h-3.5 w-3.5 text-indigo-400" />
-                      <span className="font-mono">Create Payment Intent</span>
+                      <Terminal className="h-3.5 w-3.5 text-indigo-400" />
+                      <span className="font-mono">POST /v1/payments</span>
                     </div>
                     <CopyButton value={SAMPLE_CURL} showLabel={true} label="Copy" />
                   </div>
@@ -499,19 +501,19 @@ export default function LandingPage() {
           <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
             <div className="rounded-xl border border-[#232529] bg-[#131417] p-6 sm:p-10 text-center">
               <div className="mx-auto mb-4 grid h-10 w-10 place-items-center rounded-lg border border-indigo-500/25 bg-indigo-500/10 text-indigo-400">
-                <Activity className="h-5 w-5" />
+                <Lock className="h-5 w-5" />
               </div>
               <h2 className="text-xl font-semibold tracking-tight text-[#FAFAFA] sm:text-2xl">
-                Explore the console and API reference
+                Start managing your store payments
               </h2>
               <p className="mx-auto mt-2 max-w-lg text-xs sm:text-sm leading-relaxed text-[#8E8E93]">
-                Register a merchant account or sign in with your API key to create test payments,
-                issue refunds, and audit the double-entry ledger.
+                Create a free store account in seconds to get your access key, send a test checkout
+                link, and see your balance update in real time.
               </p>
               <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
                 <Link to={consolePath} className={buttonClassName({ variant: "primary", size: "lg" })}>
-                  <Lock className="h-4 w-4" />
                   {consoleLabel}
+                  <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link to="/docs" className={buttonClassName({ variant: "secondary", size: "lg" })}>
                   <Code2 className="h-4 w-4" />
@@ -529,14 +531,14 @@ export default function LandingPage() {
           <div className="flex items-center gap-2">
             <BrandMark size="sm" />
             <span className="font-medium text-[#D4D4D8]">ClearLedger</span>
-            <span>· Event-Driven Payment Gateway &amp; Ledger Engine</span>
+            <span>· Payments &amp; Balance Console</span>
           </div>
           <div className="flex items-center gap-5">
             <Link to="/docs" className="hover:text-[#D4D4D8] transition-colors">
               API Reference
             </Link>
             <Link to="/connect" className="hover:text-[#D4D4D8] transition-colors">
-              Merchant Console
+              Sign in
             </Link>
           </div>
         </div>
