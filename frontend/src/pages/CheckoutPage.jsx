@@ -1,36 +1,32 @@
-import { useEffect, useState, useMemo } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useParams } from "react-router-dom";
 import {
-  ShieldCheck,
-  Lock,
-  CreditCard,
-  QrCode,
+  Ban,
   Building2,
-  Wallet,
   CheckCircle2,
-  XCircle,
-  Printer,
-  RefreshCw,
-  ArrowRight,
-  AlertCircle,
-  ChevronRight,
+  CreditCard,
   Info,
-  Store,
+  Lock,
+  Printer,
+  QrCode,
+  RefreshCw,
+  ShieldCheck,
+  Wallet,
+  XCircle,
 } from "lucide-react";
 import {
+  ApiError,
   getCheckoutSession,
   verifyCheckoutPayment,
-  ApiError,
 } from "../lib/api.js";
-import { formatMoney, formatDateTime, shortId } from "../lib/format.js";
-import { PAYMENT_STATUS_STYLES, statusStyle } from "../lib/constants.js";
+import { formatDateTime, formatMoney, shortId } from "../lib/format.js";
 import { saveSessionPayment } from "../lib/paymentStore.js";
-import { LoadingBlock } from "../components/ui/Spinner.jsx";
-import BrandMark from "../components/ui/BrandMark.jsx";
-import Button from "../components/ui/Button.jsx";
+import CheckoutLayout from "../components/layout/CheckoutLayout.jsx";
+import AlertBanner from "../components/ui/AlertBanner.jsx";
 import Badge from "../components/ui/Badge.jsx";
-import { Card, CardBody, CardHeader } from "../components/ui/Card.jsx";
-import CopyButton from "../components/ui/CopyButton.jsx";
+import Button from "../components/ui/Button.jsx";
+import { Card } from "../components/ui/Card.jsx";
+import { LoadingBlock } from "../components/ui/Spinner.jsx";
 
 function loadRazorpayScript() {
   return new Promise((resolve) => {
@@ -54,100 +50,117 @@ function loadRazorpayScript() {
   });
 }
 
+const PAYMENT_METHODS = [
+  { icon: QrCode, title: "UPI & QR", subtitle: "GPay, PhonePe, Paytm" },
+  { icon: CreditCard, title: "Cards", subtitle: "Visa, Mastercard, RuPay" },
+  { icon: Building2, title: "NetBanking", subtitle: "Major Indian banks" },
+  { icon: Wallet, title: "Wallets", subtitle: "Supported mobile wallets" },
+];
+
 export default function CheckoutPage() {
   const { id } = useParams();
 
   const [payment, setPayment] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [errorInfo, setErrorInfo] = useState(null); // { kind: "expired" | "network", message: string }
   const [refreshing, setRefreshing] = useState(false);
 
-  // Processing state for submission
   const [submitting, setSubmitting] = useState(false);
+  const [verifying, setVerifying] = useState(false);
   const [submitError, setSubmitError] = useState("");
+  const submittingRef = useRef(false);
 
-  // Fetch session details
-  const fetchSession = async (isBackground = false) => {
-    if (!id) return;
-    if (!isBackground) setLoading(true);
-    else setRefreshing(true);
-    setSubmitError("");
+  const fetchSession = useCallback(
+    async (isBackground = false) => {
+      if (!id) return;
+      if (!isBackground) setLoading(true);
+      else setRefreshing(true);
 
-    try {
-      const res = await getCheckoutSession(id);
-      const data = res?.data || res;
-      setPayment(data);
-      if (data) {
-        saveSessionPayment({ ...data, paymentId: data.paymentId || data._id });
+      try {
+        const res = await getCheckoutSession(id);
+        const data = res?.data || res;
+        setPayment(data);
+        if (data) {
+          saveSessionPayment({ ...data, paymentId: data.paymentId || data._id });
+        }
+        setErrorInfo(null);
+      } catch (err) {
+        if (!isBackground) {
+          const isNotFoundOrInvalid =
+            err instanceof ApiError && (err.status === 404 || err.status === 400);
+          setErrorInfo({
+            kind: isNotFoundOrInvalid ? "expired" : "network",
+            message: isNotFoundOrInvalid
+              ? "This payment link is invalid or no longer available. Please contact the store for a new link."
+              : "We couldn't load this payment right now. Please check your connection and try again.",
+          });
+        }
+      } finally {
+        setLoading(false);
+        setRefreshing(false);
       }
-      setError(null);
-    } catch (err) {
-      console.error("Checkout fetch failed:", err);
-      setError(
-        err.message ||
-          "Unable to load checkout session. Please check if the payment ID is valid or backend is running."
-      );
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  };
+    },
+    [id]
+  );
 
   useEffect(() => {
-    fetchSession();
-  }, [id]);
+    fetchSession(false);
+  }, [fetchSession]);
 
-  // Real-time polling while status is CREATED or PROCESSING
+  // Auto-poll while waiting for the payment order to be prepared or while processing
   useEffect(() => {
-    if (!payment || payment.status === "SUCCEEDED" || payment.status === "FAILED") {
-      return;
-    }
-    const interval = setInterval(() => {
+    const needsOrder =
+      payment &&
+      (payment.status === "CREATED" || payment.status === "PROCESSING") &&
+      !payment.razorpayOrderId;
+
+    if (!needsOrder) return;
+
+    const timer = setInterval(() => {
       fetchSession(true);
-    }, 3500);
-    return () => clearInterval(interval);
-  }, [id, payment?.status]);
+    }, 2000);
 
-  // Real Razorpay Standard Checkout (Official Modal)
-  const handleRealRazorpayPayment = async () => {
+    return () => clearInterval(timer);
+  }, [payment, fetchSession]);
+
+  const keyId = payment?.razorpayKeyId || import.meta.env.VITE_RAZORPAY_KEY_ID || "";
+  const isTestMode = Boolean(keyId && keyId.startsWith("rzp_test_"));
+  const merchantName = payment?.merchant?.name || "Merchant Store";
+  const orderRef = shortId(payment?.paymentId || payment?._id || id);
+
+  const handlePayNow = async () => {
+    if (submittingRef.current || submitting || verifying) return;
     setSubmitError("");
-
-    const isLoaded = await loadRazorpayScript();
-    if (!isLoaded || typeof window === "undefined" || !window.Razorpay) {
-      setSubmitError(
-        "Razorpay checkout SDK failed to load. Please check your internet connection and reload the page."
-      );
-      return;
-    }
 
     const orderId = payment?.razorpayOrderId;
-    const keyId =
-      payment?.razorpayKeyId ||
-      import.meta.env.VITE_RAZORPAY_KEY_ID;
-
     if (!orderId) {
-      setSubmitError(
-        "Razorpay Order is currently being generated by the asynchronous worker. Please wait a moment and click retry."
-      );
+      setSubmitError("Payment is still being prepared. Please wait a moment and try again.");
       fetchSession(true);
       return;
     }
 
     if (!keyId) {
-      setSubmitError(
-        "Razorpay Key ID is missing. Please configure VITE_RAZORPAY_KEY_ID in your environment."
-      );
+      setSubmitError("Payment checkout is temporarily unavailable. Please contact the store.");
       return;
     }
 
+    submittingRef.current = true;
     setSubmitting(true);
+
+    const scriptLoaded = await loadRazorpayScript();
+    if (!scriptLoaded || !window.Razorpay) {
+      setSubmitError("Could not load the payment window. Please check your connection and try again.");
+      submittingRef.current = false;
+      setSubmitting(false);
+      return;
+    }
 
     const options = {
       key: keyId,
       amount: payment.amount,
       currency: payment.currency || "INR",
-      name: payment.merchant?.name || "ClearLedger Merchant",
-      description: `Payment for Order #${shortId(payment.paymentId || payment._id || id)}`,
+      name: merchantName,
+      description: `Order #${orderRef}`,
       order_id: orderId,
       prefill: {
         name: payment.customerName || undefined,
@@ -161,7 +174,7 @@ export default function CheckoutPage() {
         color: "#4f46e5",
       },
       handler: async function (response) {
-        setSubmitting(true);
+        setVerifying(true);
         setSubmitError("");
         try {
           const res = await verifyCheckoutPayment({
@@ -170,30 +183,27 @@ export default function CheckoutPage() {
             razorpayPaymentId: response.razorpay_payment_id,
             razorpaySignature: response.razorpay_signature,
           });
-
           const data = res?.data || res;
-          const updated = {
-            ...payment,
-            ...data,
-            status: "SUCCEEDED",
-            razorpayPaymentId: response.razorpay_payment_id,
-            razorpaySignature: response.razorpay_signature,
-            methodUsed: "Razorpay Standard Checkout",
-          };
-          setPayment(updated);
-          saveSessionPayment(updated);
+
+          // Refresh from backend to use authoritative amount, currency, and status
+          await fetchSession(true);
+          if (data?.status) {
+            setPayment((prev) => (prev ? { ...prev, status: data.status } : prev));
+          }
         } catch (err) {
-          console.error("Signature verification failed:", err);
           setSubmitError(
-            err.message ||
-              "Signature verification failed on the backend. Please check your Razorpay Key Secret."
+            err?.message ||
+              "We could not confirm your payment yet. If funds were deducted, please check your status in a moment."
           );
         } finally {
+          submittingRef.current = false;
           setSubmitting(false);
+          setVerifying(false);
         }
       },
       modal: {
         ondismiss: function () {
+          submittingRef.current = false;
           setSubmitting(false);
         },
       },
@@ -202,499 +212,344 @@ export default function CheckoutPage() {
     try {
       const rzpInstance = new window.Razorpay(options);
       rzpInstance.on("payment.failed", function (response) {
-        console.error("Razorpay payment failed:", response.error);
         setSubmitError(
           response.error?.description ||
-            response.error?.reason ||
-            "Payment was declined or failed at the gateway."
+            "Your payment could not be completed. Please try another method or retry."
         );
+        submittingRef.current = false;
         setSubmitting(false);
       });
       rzpInstance.open();
-    } catch (err) {
-      console.error("Failed to launch Razorpay:", err);
-      setSubmitError(err.message || "Failed to initialize Razorpay modal.");
+    } catch {
+      setSubmitError("Unable to open the payment window. Please try again.");
+      submittingRef.current = false;
       setSubmitting(false);
     }
   };
 
-  const status = statusStyle(PAYMENT_STATUS_STYLES, payment?.status);
-  const paymentId = payment?.paymentId || payment?._id || id;
-  const merchantName = payment?.merchant?.name || "ClearLedger Merchant";
-
-  // Loading Screen
+  // Loading state
   if (loading && !payment) {
     return (
-      <div className="min-h-screen bg-[#0C0D0E] grid place-items-center p-4">
-        <Card className="w-full max-w-md p-8 text-center border-[#222429] bg-[#131417]">
-          <LoadingBlock label="Initializing secure checkout session…" />
+      <CheckoutLayout merchantName="Secure Checkout">
+        <Card className="mx-auto w-full max-w-md p-8 text-center">
+          <LoadingBlock label="Preparing your payment…" />
         </Card>
-      </div>
+      </CheckoutLayout>
     );
   }
 
-  // Error / Not Found Screen
-  if (error && !payment) {
+  // Expired / Invalid / Unreachable state
+  if (errorInfo && !payment) {
+    const isExpired = errorInfo.kind === "expired";
     return (
-      <div className="min-h-screen bg-[#0C0D0E] text-[#D4D4D8] flex flex-col justify-center items-center p-4">
-        <Card className="w-full max-w-lg p-8 border-[#222429] bg-[#131417] text-center">
-          <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-xl bg-rose-500/10 text-rose-400 border border-rose-500/20">
-            <XCircle className="h-7 w-7" />
+      <CheckoutLayout merchantName="Checkout">
+        <Card className="mx-auto w-full max-w-md p-6 sm:p-8 text-center">
+          <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-xl border border-rose-500/20 bg-rose-500/10 text-rose-400">
+            <XCircle className="h-6 w-6" />
           </div>
-          <h2 className="text-xl font-bold tracking-tight text-[#F4F4F5]">
-            Checkout Session Unavailable
-          </h2>
-          <p className="mt-2 text-sm text-zinc-400 leading-relaxed">
-            {error}
+          <h1 className="text-lg font-semibold tracking-tight text-[#FAFAFA]">
+            {isExpired ? "Payment link unavailable" : "Unable to load payment"}
+          </h1>
+          <p className="mt-2 text-xs sm:text-sm leading-relaxed text-[#8E8E93]">
+            {errorInfo.message}
           </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Button variant="secondary" onClick={() => fetchSession()}>
-              <RefreshCw className="h-4 w-4" /> Try Again
-            </Button>
-            <Link
-              to="/payments"
-              className="inline-flex h-9 items-center rounded-lg bg-indigo-600 px-4 text-xs font-semibold text-white shadow-xs hover:bg-indigo-500 transition-colors"
-            >
-              Back to Merchant Console
-            </Link>
-          </div>
+          {!isExpired && (
+            <div className="mt-6 flex justify-center">
+              <Button variant="primary" size="md" onClick={() => fetchSession(false)}>
+                <RefreshCw className="h-4 w-4" /> Try again
+              </Button>
+            </div>
+          )}
         </Card>
-      </div>
+      </CheckoutLayout>
     );
   }
+
+  const isSucceeded = payment.status === "SUCCEEDED";
+  const isFailed = payment.status === "FAILED";
+  const isCancelled = payment.status === "CANCELLED";
+  const isReadyToPay = !isSucceeded && !isFailed && !isCancelled;
 
   return (
-    <div className="min-h-screen bg-[#0C0D0E] text-[#D4D4D8] flex flex-col font-sans selection:bg-indigo-500/20 selection:text-indigo-300">
-      {/* Top Navbar */}
-      <header className="border-b border-[#222429] bg-[#0B0C0E]/90 backdrop-blur-md sticky top-0 z-30 print:hidden">
-        <div className="max-w-5xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-            <BrandMark />
-            <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
-              <span className="font-bold text-sm text-[#F4F4F5] tracking-tight shrink-0">
-                ClearLedger
-              </span>
-              <span className="hidden sm:inline-block text-zinc-600">/</span>
-              <div className="flex min-w-0 items-center gap-1.5">
-                <Store className="hidden sm:block h-3.5 w-3.5 shrink-0 text-zinc-400" />
-                <span className="truncate max-w-[100px] sm:max-w-[200px] font-medium text-xs text-zinc-300">
-                  {merchantName}
+    <CheckoutLayout merchantName={merchantName} isTestMode={isTestMode}>
+      <div className="grid gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
+        {/* LEFT COLUMN: Order Summary (5 cols) */}
+        <div className="min-w-0 lg:col-span-5">
+          <Card className="p-5 sm:p-6 space-y-5">
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-[#8E8E93]">Amount due</span>
+                <Badge
+                  tone={
+                    isSucceeded
+                      ? "success"
+                      : isFailed || isCancelled
+                      ? "danger"
+                      : "neutral"
+                  }
+                  dot
+                >
+                  {isSucceeded
+                    ? "Paid"
+                    : isFailed
+                    ? "Failed"
+                    : isCancelled
+                    ? "Cancelled"
+                    : "Pending"}
+                </Badge>
+              </div>
+              <div className="mt-2 flex items-baseline gap-2">
+                <span className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#FAFAFA] tabular-nums">
+                  {formatMoney(payment.amount, payment.currency)}
                 </span>
-                <span className="hidden sm:inline-flex items-center gap-1 text-[10px] bg-emerald-500/10 text-emerald-400 font-medium px-2 py-0.5 rounded-full border border-emerald-500/20 shrink-0">
-                  <CheckCircle2 className="h-2.5 w-2.5 text-emerald-400" /> Verified
+                <span className="rounded border border-[#26282E] bg-[#101114] px-1.5 py-0.5 font-mono text-[11px] font-medium text-[#A1A1AA]">
+                  {payment.currency || "INR"}
+                </span>
+              </div>
+              <p className="mt-1.5 text-xs text-[#8E8E93]">
+                Pay to <strong className="font-medium text-[#F4F4F5]">{merchantName}</strong>
+              </p>
+            </div>
+
+            {/* Concise Order Breakdown */}
+            <div className="space-y-2.5 rounded-xl border border-[#222429] bg-[#101114] p-4 text-xs">
+              <div className="flex items-center justify-between text-[#8E8E93]">
+                <span>Order subtotal</span>
+                <span className="font-medium text-[#E4E4E7] tabular-nums">
+                  {formatMoney(payment.amount, payment.currency)}
+                </span>
+              </div>
+              <div className="flex items-center justify-between border-t border-[#1E2024] pt-2.5 text-sm font-semibold text-[#FAFAFA]">
+                <span>Total</span>
+                <span className="tabular-nums">
+                  {formatMoney(payment.amount, payment.currency)}
                 </span>
               </div>
             </div>
-          </div>
 
-          <div className="flex shrink-0 items-center gap-2">
-            <div className="hidden md:flex items-center gap-1.5 text-xs text-emerald-400 font-medium bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-full">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              256-bit TLS Encrypted
+            {/* Minimal Customer Verification Details */}
+            <div className="space-y-2.5 border-t border-[#1E2024] pt-4 text-xs">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-[#8E8E93]">Order reference</span>
+                <span className="font-mono text-[#E4E4E7]">#{orderRef}</span>
+              </div>
+              {payment.customerEmail && (
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-[#8E8E93]">Receipt email</span>
+                  <span className="truncate max-w-[200px] text-[#E4E4E7]" title={payment.customerEmail}>
+                    {payment.customerEmail}
+                  </span>
+                </div>
+              )}
             </div>
-            <Link
-              to="/"
-              className="inline-flex min-h-[36px] items-center gap-1 text-xs font-medium text-zinc-300 hover:text-white transition-colors bg-[#16171A] hover:bg-[#1E2024] border border-[#26282E] px-2.5 py-1 rounded-lg whitespace-nowrap"
-            >
-              <span className="hidden sm:inline">Merchant </span>Console
-              <ChevronRight className="h-3 w-3" />
-            </Link>
-          </div>
-        </div>
-      </header>
-
-      {/* Main Checkout Container */}
-      <main className="flex-1 max-w-5xl w-full mx-auto p-4 sm:p-6 lg:p-8 flex flex-col justify-center">
-        {/* Test Mode Banner */}
-        <div className="mb-6 rounded-xl border border-amber-500/20 bg-amber-500/5 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-200 print:hidden">
-          <div className="flex items-center gap-2">
-            <span className="inline-block px-1.5 py-0.5 rounded bg-amber-500/10 text-[10px] font-bold uppercase tracking-wider text-amber-300 border border-amber-500/20">
-              Test Mode
-            </span>
-            <span>
-              This is a sandbox checkout session. No real funds will be deducted from your bank.
-            </span>
-          </div>
-          <button
-            onClick={() => fetchSession(true)}
-            className="flex items-center gap-1 font-semibold text-amber-300 hover:text-amber-100 transition-colors"
-            title="Refresh status"
-          >
-            <RefreshCw className={`h-3 w-3 ${refreshing ? "animate-spin" : ""}`} />
-            Refresh
-          </button>
+          </Card>
         </div>
 
-        <div className="grid lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-          {/* LEFT COLUMN: Order Summary & Ledger Proof (5 cols) */}
-          <div className="min-w-0 lg:col-span-5 space-y-5 print:w-full print:col-span-12">
-            <Card className="p-4 sm:p-6 space-y-5 sm:space-y-6">
-              {/* Merchant Title & Amount Due */}
+        {/* RIGHT COLUMN: Payment Flow / Status (7 cols) */}
+        <div className="min-w-0 lg:col-span-7">
+          {isSucceeded ? (
+            /* SUCCESS RECEIPT */
+            <Card className="border-emerald-500/25 p-6 sm:p-8 text-center space-y-6">
+              <div className="mx-auto grid h-14 w-14 place-items-center rounded-xl border border-emerald-500/25 bg-emerald-500/10 text-emerald-400">
+                <CheckCircle2 className="h-8 w-8" />
+              </div>
+
               <div>
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">
-                    Total Due
-                  </span>
-                  <Badge tone={status.label === "Succeeded" ? "success" : status.label === "Failed" ? "danger" : "neutral"} dot>
-                    {status.label}
-                  </Badge>
-                </div>
-                <div className="mt-1 flex items-baseline gap-2">
-                  <span className="text-3xl sm:text-4xl font-extrabold text-[#F4F4F5] tracking-tight">
-                    {formatMoney(payment.amount, payment.currency)}
-                  </span>
-                  <span className="text-xs font-bold text-zinc-300 uppercase bg-[#111215] border border-[#26282E] px-2 py-0.5 rounded">
-                    {payment.currency || "INR"}
-                  </span>
-                </div>
-                <p className="mt-1 text-xs text-zinc-400">
-                  Pay to <strong className="text-zinc-200">{merchantName}</strong>
+                <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#FAFAFA]">
+                  Payment complete
+                </h1>
+                <p className="mt-1.5 text-xs sm:text-sm text-[#8E8E93]">
+                  Thank you! Your payment to <strong className="text-[#E4E4E7]">{merchantName}</strong> has been confirmed.
                 </p>
               </div>
 
-              {/* Order breakdown */}
-              <div className="rounded-xl border border-[#232529] bg-[#111215] p-4 space-y-2.5 text-xs">
-                <div className="flex justify-between text-zinc-400">
-                  <span>Subtotal</span>
-                  <span className="text-zinc-200 font-medium">
+              <div className="space-y-3 rounded-xl border border-[#222429] bg-[#101114] p-4 sm:p-5 text-left text-xs">
+                <div className="flex items-center justify-between border-b border-[#1E2024] pb-3">
+                  <span className="text-[#8E8E93]">Amount paid</span>
+                  <span className="text-base font-semibold text-[#FAFAFA] tabular-nums">
                     {formatMoney(payment.amount, payment.currency)}
                   </span>
                 </div>
-                <div className="flex justify-between text-zinc-400">
-                  <span>Gateway & Processing Fee</span>
-                  <span className="text-emerald-400 font-medium">₹0.00 (Waived)</span>
+                <div className="flex items-center justify-between">
+                  <span className="text-[#8E8E93]">Order reference</span>
+                  <span className="font-mono text-[#E4E4E7]">#{orderRef}</span>
                 </div>
-                <div className="pt-2 border-t border-[#1E2024] flex justify-between font-bold text-[#F4F4F5] text-sm">
-                  <span>Total Amount</span>
-                  <span className="text-indigo-400 font-bold">
-                    {formatMoney(payment.amount, payment.currency)}
+                {payment.razorpayPaymentId && (
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-[#8E8E93]">Transaction ID</span>
+                    <span className="truncate font-mono text-[#E4E4E7]">
+                      {payment.razorpayPaymentId}
+                    </span>
+                  </div>
+                )}
+                <div className="flex items-center justify-between">
+                  <span className="text-[#8E8E93]">Date</span>
+                  <span className="text-[#E4E4E7]">
+                    {formatDateTime(payment.updatedAt || payment.createdAt)}
                   </span>
                 </div>
               </div>
 
-              {/* Customer & Transaction details */}
-              <div className="space-y-3 text-xs border-t border-[#1E2024] pt-5">
-                {payment.customerName && (
-                  <div className="flex justify-between items-center text-zinc-400">
-                    <span>Customer</span>
-                    <span className="text-zinc-200 font-medium truncate max-w-[200px]" title={payment.customerName}>
-                      {payment.customerName}
-                    </span>
-                  </div>
-                )}
-
-                <div className="flex justify-between items-center text-zinc-400">
-                  <span>Customer Email</span>
-                  <span className="text-zinc-200 font-medium truncate max-w-[200px]" title={payment.customerEmail}>
-                    {payment.customerEmail || "customer@example.com"}
-                  </span>
-                </div>
-
-                {payment.customerPhone && (
-                  <div className="flex justify-between items-center text-zinc-400">
-                    <span>Phone</span>
-                    <span className="text-zinc-200 font-medium">{payment.customerPhone}</span>
-                  </div>
-                )}
-
-                <div className="flex justify-between items-center text-zinc-400">
-                  <span>Payment ID</span>
-                  <CopyButton
-                    value={paymentId}
-                    label={shortId(paymentId)}
-                    title="Click to copy Payment ID"
-                    className="py-1 px-2 font-mono text-[11px]"
-                  />
-                </div>
-
-                {payment.razorpayOrderId && (
-                  <div className="flex justify-between items-center text-zinc-400">
-                    <span>Razorpay Order</span>
-                    <span className="font-mono text-[11px] text-zinc-300 bg-[#111215] border border-[#26282E] px-1.5 py-0.5 rounded">
-                      {payment.razorpayOrderId}
-                    </span>
-                  </div>
-                )}
-              </div>
-
-              {/* Ledger Security Badges */}
-              <div className="pt-3 border-t border-[#1E2024] grid grid-cols-3 gap-2 text-center text-[10px] text-zinc-400">
-                <div className="flex flex-col items-center gap-1 p-2 rounded-xl bg-[#111215] border border-[#232529]">
-                  <Lock className="h-3.5 w-3.5 text-indigo-400" />
-                  <span className="font-medium text-zinc-300">TLS 1.3</span>
-                </div>
-                <div className="flex flex-col items-center gap-1 p-2 rounded-xl bg-[#111215] border border-[#232529]">
-                  <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
-                  <span className="font-medium text-zinc-300">Double-Entry</span>
-                </div>
-                <div className="flex flex-col items-center gap-1 p-2 rounded-lg bg-[#111215] border border-[#222429]">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-indigo-400" />
-                  <span className="font-medium text-zinc-300">Idempotent</span>
-                </div>
+              <div className="flex justify-center pt-1 print:hidden">
+                <Button variant="secondary" size="md" onClick={() => window.print()}>
+                  <Printer className="h-4 w-4" /> Print receipt
+                </Button>
               </div>
             </Card>
-          </div>
+          ) : isCancelled ? (
+            /* CANCELLED STATE */
+            <Card className="p-6 sm:p-8 text-center space-y-5">
+              <div className="mx-auto grid h-12 w-12 place-items-center rounded-xl border border-[#282A30] bg-[#1A1C21] text-[#A1A1AA]">
+                <Ban className="h-6 w-6" />
+              </div>
+              <div>
+                <h1 className="text-xl font-semibold tracking-tight text-[#FAFAFA]">
+                  Payment cancelled
+                </h1>
+                <p className="mt-1.5 text-xs sm:text-sm text-[#8E8E93]">
+                  This payment request was cancelled. Please contact {merchantName} if you still need to complete your order.
+                </p>
+              </div>
+            </Card>
+          ) : isFailed ? (
+            /* FAILED STATE */
+            <Card className="border-rose-500/25 p-6 sm:p-8 text-center space-y-5">
+              <div className="mx-auto grid h-12 w-12 place-items-center rounded-xl border border-rose-500/25 bg-rose-500/10 text-rose-400">
+                <XCircle className="h-6 w-6" />
+              </div>
 
-          {/* RIGHT COLUMN: Payment Processing Area (7 cols) */}
-          <div className="lg:col-span-7">
-            {/* SUCCESS STATE */}
-            {payment.status === "SUCCEEDED" ? (
-              <Card className="p-8 text-center space-y-6 border-emerald-500/20 bg-[#131417]">
-                <div className="relative mx-auto grid h-14 w-14 place-items-center rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                  <CheckCircle2 className="h-9 w-9 text-emerald-400" />
-                </div>
+              <div>
+                <h1 className="text-xl font-semibold tracking-tight text-[#FAFAFA]">
+                  Payment not completed
+                </h1>
+                <p className="mt-1.5 text-xs sm:text-sm text-[#8E8E93]">
+                  {payment.failureReason ||
+                    "Your payment was declined or could not be processed. No charges were finalized."}
+                </p>
+              </div>
 
-                <div>
-                  <Badge tone="success" className="mb-2">
-                    Payment Verified & Settled
-                  </Badge>
-                  <h2 className="text-2xl font-bold tracking-tight text-[#F4F4F5]">
-                    Payment Successful!
-                  </h2>
-                  <p className="mt-1 text-sm text-zinc-400">
-                    Your transaction has been processed and credited to the merchant ledger.
-                  </p>
-                </div>
-
-                {/* Receipt Card */}
-                <div className="rounded-xl border border-[#232529] bg-[#111215] p-5 text-left text-xs space-y-3">
-                  <div className="flex justify-between items-center border-b border-[#1E2024] pb-3">
-                    <span className="text-zinc-400 font-medium">Amount Paid</span>
-                    <span className="text-[#F4F4F5] font-bold text-lg">
-                      {formatMoney(payment.amount, payment.currency)}
-                    </span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-zinc-400">Payment Reference</span>
-                    <span className="font-mono text-zinc-200 font-medium">{paymentId}</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-zinc-400">Payment Method</span>
-                    <span className="text-zinc-200 font-medium">
-                      {payment.methodUsed || "Instant Gateway Capture"}
-                    </span>
-                  </div>
-                  {payment.razorpayPaymentId && (
-                    <div className="flex justify-between items-center">
-                      <span className="text-zinc-400">Processor Reference</span>
-                      <span className="font-mono text-zinc-200">{payment.razorpayPaymentId}</span>
-                    </div>
-                  )}
-                  <div className="flex justify-between items-center">
-                    <span className="text-zinc-400">Timestamp</span>
-                    <span className="text-zinc-300">
-                      {formatDateTime(payment.updatedAt || new Date().toISOString())}
-                    </span>
-                  </div>
-                  <div className="flex justify-between items-center pt-2 border-t border-[#1E2024] text-[11px]">
-                    <span className="text-zinc-400">Ledger Status</span>
-                    <span className="text-emerald-400 font-semibold flex items-center gap-1">
-                      <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" /> Double-entry journal credited
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap justify-center gap-3 pt-2 print:hidden">
-                  <Button
-                    variant="secondary"
-                    onClick={() => window.print()}
-                  >
-                    <Printer className="h-4 w-4" /> Print Receipt
-                  </Button>
-                  <Link
-                    to={`/payments/${paymentId}`}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-indigo-600 px-4 text-xs font-semibold text-white shadow-xs hover:bg-indigo-500 transition-colors"
-                  >
-                    View in Merchant Console
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-                </div>
-              </Card>
-            ) : payment.status === "FAILED" ? (
-              /* FAILED STATE */
-              <Card className="p-8 text-center space-y-6 border-rose-500/20 bg-[#131417]">
-                <div className="mx-auto grid h-14 w-14 place-items-center rounded-xl bg-rose-500/10 text-rose-400 border border-rose-500/20">
-                  <XCircle className="h-9 w-9 text-rose-400" />
-                </div>
-
-                <div>
-                  <Badge tone="danger" className="mb-2">
-                    Payment Failed
-                  </Badge>
-                  <h2 className="text-2xl font-bold tracking-tight text-[#F4F4F5]">
-                    Transaction Declined
-                  </h2>
-                  <p className="mt-1 text-sm text-zinc-400">
-                    {payment.failureReason || "The issuing bank or processor declined this transaction."}
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap justify-center gap-3 pt-2">
-                  <Button
-                    variant="secondary"
-                    onClick={() => fetchSession()}
-                  >
-                    <RefreshCw className="h-4 w-4" /> Check Status
-                  </Button>
-                  <Link
-                    to="/payments"
-                    className="inline-flex h-9 items-center rounded-lg bg-indigo-600 px-4 text-xs font-semibold text-white shadow-xs hover:bg-indigo-500 transition-colors"
-                  >
-                    Return to Payments
-                  </Link>
-                </div>
-              </Card>
-            ) : (
-              /* PAYMENT CONTAINER (CREATED / PROCESSING) */
-              <Card className="overflow-hidden">
-                {/* Gateway Card Header */}
-                <div className="border-b border-[#232529] bg-[#111215] px-5 py-3.5 flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <ShieldCheck className="h-4 w-4 text-indigo-400" />
-                    <span className="font-bold text-xs text-zinc-200 tracking-tight">
-                      Razorpay Checkout
-                    </span>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/10 text-emerald-400 font-bold border border-emerald-500/20">
-                      Live Gateway
-                    </span>
-                  </div>
-                  <span className="text-[11px] text-zinc-400 font-medium">
-                    256-bit TLS Encrypted
+              <div className="flex flex-wrap justify-center gap-3 pt-1">
+                <Button
+                  variant="secondary"
+                  size="md"
+                  loading={refreshing}
+                  onClick={() => fetchSession(true)}
+                >
+                  <RefreshCw className="h-4 w-4" /> Check status
+                </Button>
+              </div>
+            </Card>
+          ) : (
+            /* ACTIVE PAYMENT CARD */
+            <Card className="overflow-hidden">
+              <div className="flex items-center justify-between border-b border-[#222429] bg-[#101114] px-5 py-3.5">
+                <div className="flex items-center gap-2">
+                  <ShieldCheck className="h-4 w-4 text-emerald-400" />
+                  <span className="text-xs font-semibold text-[#F4F4F5]">
+                    Choose a payment method
                   </span>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => fetchSession(true)}
+                  disabled={refreshing}
+                  className="inline-flex items-center gap-1 text-[11px] font-medium text-[#8E8E93] hover:text-[#FAFAFA] transition-colors"
+                >
+                  <RefreshCw className={`h-3 w-3 ${refreshing ? "animate-spin" : ""}`} />
+                  Refresh
+                </button>
+              </div>
 
-                <div className="p-6">
-                  {submitError && (
-                    <div className="mb-5 rounded-xl border border-rose-500/20 bg-rose-500/10 p-3.5 text-xs text-rose-300 flex items-start gap-2.5">
-                      <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-rose-400" />
-                      <div>
-                        <p className="font-semibold text-rose-200">Payment failed</p>
-                        <p className="mt-0.5 text-rose-300/90">{submitError}</p>
-                      </div>
-                    </div>
-                  )}
+              <div className="p-5 sm:p-6 space-y-5">
+                {submitError && (
+                  <AlertBanner
+                    tone="error"
+                    title="Payment could not be completed"
+                    description={submitError}
+                  />
+                )}
 
-                  <div className="space-y-5">
-                    {/* Summary Banner */}
-                    <div className="rounded-xl bg-[#101114] border border-[#222429] p-6 text-white">
-                      <div className="relative z-10 space-y-4">
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-400 border border-emerald-500/20">
-                              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                              Live Gateway Mode
-                            </span>
-                            <span className="rounded-full bg-white/5 border border-white/10 px-2.5 py-0.5 text-[11px] font-medium text-zinc-300">
-                              Sandbox / Test
-                            </span>
-                          </div>
-                          <span className="font-mono text-xs text-zinc-400">
-                            v1 Standard Checkout
-                          </span>
-                        </div>
+                {verifying && (
+                  <AlertBanner
+                    tone="info"
+                    title="Confirming your payment…"
+                    description="Please keep this page open while we verify your payment."
+                  />
+                )}
 
-                        <div>
-                          <h3 className="text-xl font-bold tracking-tight text-[#F4F4F5]">
-                            Razorpay Standard Checkout
-                          </h3>
-                          <p className="mt-1 text-xs text-zinc-400 leading-relaxed max-w-lg">
-                            Complete real test payment using Razorpay's official checkout modal. Supports UPI (Google Pay, PhonePe, Paytm), Debit & Credit Cards, NetBanking, and Wallets.
-                          </p>
-                        </div>
-
-                        {/* Order readiness status */}
-                        <div className="rounded-xl bg-[#0C0D0E] border border-[#232529] p-3 flex items-center justify-between text-xs">
-                          <span className="text-zinc-400">Razorpay Order ID:</span>
-                          {payment.razorpayOrderId ? (
-                            <span className="font-mono font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
-                              {payment.razorpayOrderId}
-                            </span>
-                          ) : (
-                            <span className="flex items-center gap-1.5 text-amber-300 font-medium">
-                              <RefreshCw className="h-3 w-3 animate-spin" />
-                              Worker generating order...
-                            </span>
-                          )}
-                        </div>
+                {/* Supported Payment Methods */}
+                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                  {PAYMENT_METHODS.map((method) => {
+                    const Icon = method.icon;
+                    return (
+                      <div
+                        key={method.title}
+                        className="flex flex-col items-center gap-1 rounded-xl border border-[#222429] bg-[#101114] p-3 text-center"
+                      >
+                        <Icon className="h-4 w-4 text-indigo-400" />
+                        <span className="text-xs font-medium text-[#E4E4E7]">{method.title}</span>
+                        <span className="text-[10px] text-[#71717A]">{method.subtitle}</span>
                       </div>
-                    </div>
-
-                    {/* Payment Methods supported showcase */}
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center text-xs">
-                      <div className="p-3 rounded-xl border border-[#232529] bg-[#111215] flex flex-col items-center gap-1">
-                        <QrCode className="h-4 w-4 text-indigo-400" />
-                        <span className="font-semibold text-zinc-200">UPI & QR</span>
-                        <span className="text-[10px] text-zinc-500">GPay, PhonePe, Paytm</span>
-                      </div>
-                      <div className="p-3 rounded-xl border border-[#232529] bg-[#111215] flex flex-col items-center gap-1">
-                        <CreditCard className="h-4 w-4 text-indigo-400" />
-                        <span className="font-semibold text-zinc-200">All Cards</span>
-                        <span className="text-[10px] text-zinc-500">Visa, RuPay, MC</span>
-                      </div>
-                      <div className="p-3 rounded-xl border border-[#232529] bg-[#111215] flex flex-col items-center gap-1">
-                        <Building2 className="h-4 w-4 text-indigo-400" />
-                        <span className="font-semibold text-zinc-200">NetBanking</span>
-                        <span className="text-[10px] text-zinc-500">50+ Banks</span>
-                      </div>
-                      <div className="p-3 rounded-lg border border-[#222429] bg-[#111215] flex flex-col items-center gap-1">
-                        <Wallet className="h-4 w-4 text-indigo-400" />
-                        <span className="font-semibold text-zinc-200">Wallets</span>
-                        <span className="text-[10px] text-zinc-500">Mobikwik & more</span>
-                      </div>
-                    </div>
-
-                    {/* Main Action Button */}
-                    <Button
-                      size="lg"
-                      className="w-full py-3.5 text-sm font-bold flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg shadow-xs transition-colors"
-                      loading={submitting}
-                      disabled={!payment.razorpayOrderId}
-                      onClick={handleRealRazorpayPayment}
-                    >
-                      <Lock className="h-4 w-4" />
-                      {payment.razorpayOrderId
-                        ? `Pay ${formatMoney(payment.amount, payment.currency)} with Razorpay`
-                        : "Preparing Razorpay Order…"}
-                    </Button>
-
-                    {/* Test Sandbox Credentials Helper */}
-                    <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 text-xs text-amber-200/90 space-y-2">
-                      <div className="flex items-center gap-1.5 font-bold text-amber-300">
-                        <Info className="h-4 w-4 text-amber-400 shrink-0" />
-                        <span>How to test with Razorpay Sandbox:</span>
-                      </div>
-                      <ul className="space-y-1.5 text-amber-200/90 pl-5 list-disc text-[11px] leading-relaxed">
-                        <li>
-                          <strong>UPI Mode:</strong> Select UPI inside popup and enter <code className="bg-amber-500/10 text-amber-300 px-1 py-0.5 rounded font-mono font-bold border border-amber-500/20">success@razorpay</code> for instant test approval.
-                        </li>
-                        <li>
-                          <strong>Card Mode:</strong> Use Card <code className="bg-amber-500/10 text-amber-300 px-1 py-0.5 rounded font-mono font-bold border border-amber-500/20">4111 1111 1111 1111</code>, any future expiry date, CVV <code className="bg-amber-500/10 text-amber-300 px-1 py-0.5 rounded font-mono font-bold border border-amber-500/20">123</code>, and any OTP.
-                        </li>
-                        <li>
-                          <strong>Ledger Verification:</strong> Upon successful capture, the HMAC SHA-256 signature is verified by your backend and automatically credited to the double-entry ledger.
-                        </li>
-                      </ul>
-                    </div>
-                  </div>
+                    );
+                  })}
                 </div>
-              </Card>
-            )}
-          </div>
-        </div>
-      </main>
 
-      {/* Footer */}
-      <footer className="border-t border-[#232529] bg-[#0C0D0E] py-6 mt-12 text-center text-xs text-zinc-400 print:hidden">
-        <div className="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-emerald-400" />
-            <span className="font-medium text-zinc-300">Secured by ClearLedger Gateway</span>
-          </div>
-          <p className="text-[11px] text-zinc-500">
-            Double-Entry Ledger Verified · Idempotent Settlement · TLS 1.3
-          </p>
+                {/* Single Prominent Pay CTA */}
+                <Button
+                  size="xl"
+                  className="w-full"
+                  loading={submitting || verifying}
+                  disabled={!payment.razorpayOrderId || verifying}
+                  onClick={handlePayNow}
+                >
+                  <Lock className="h-4 w-4" />
+                  {verifying
+                    ? "Confirming payment…"
+                    : payment.razorpayOrderId
+                    ? `Pay ${formatMoney(payment.amount, payment.currency)}`
+                    : "Preparing payment…"}
+                </Button>
+
+                {!payment.razorpayOrderId && (
+                  <p className="text-center text-[11px] text-[#8E8E93]">
+                    Setting up your payment session. This usually takes a few seconds.
+                  </p>
+                )}
+
+                {/* Test-Only Sandbox Helper (hidden in live mode) */}
+                {isTestMode && isReadyToPay && (
+                  <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4 text-xs text-amber-200/90 space-y-2">
+                    <div className="flex items-center gap-1.5 font-semibold text-amber-300">
+                      <Info className="h-4 w-4 shrink-0 text-amber-400" />
+                      <span>Test Mode — Sample payment details</span>
+                    </div>
+                    <ul className="list-disc space-y-1 pl-5 text-[11px] leading-relaxed text-amber-200/85">
+                      <li>
+                        <strong>UPI:</strong> Enter{" "}
+                        <code className="rounded border border-amber-500/20 bg-amber-500/10 px-1 py-0.5 font-mono text-amber-300">
+                          success@razorpay
+                        </code>{" "}
+                        for instant test approval.
+                      </li>
+                      <li>
+                        <strong>Card:</strong>{" "}
+                        <code className="rounded border border-amber-500/20 bg-amber-500/10 px-1 py-0.5 font-mono text-amber-300">
+                          4111 1111 1111 1111
+                        </code>
+                        , any future expiry, CVV{" "}
+                        <code className="rounded border border-amber-500/20 bg-amber-500/10 px-1 py-0.5 font-mono text-amber-300">
+                          123
+                        </code>
+                        , and any OTP.
+                      </li>
+                    </ul>
+                  </div>
+                )}
+              </div>
+            </Card>
+          )}
         </div>
-      </footer>
-    </div>
+      </div>
+    </CheckoutLayout>
   );
 }
