@@ -6,7 +6,7 @@ import {
   CreditCard,
   QrCode,
   Building2,
-  Sparkles,
+  Wallet,
   CheckCircle2,
   XCircle,
   Printer,
@@ -247,7 +247,7 @@ export default function CheckoutPage() {
   if (loading && !payment) {
     return (
       <div className="min-h-screen bg-[#0C0D0E] grid place-items-center p-4">
-        <Card className="w-full max-w-md p-8 text-center shadow-card border-[#232529] bg-[#16171A]">
+        <Card className="w-full max-w-md p-8 text-center border-[#222429] bg-[#131417]">
           <LoadingBlock label="Initializing secure checkout session…" />
         </Card>
       </div>
@@ -258,8 +258,8 @@ export default function CheckoutPage() {
   if (error && !payment) {
     return (
       <div className="min-h-screen bg-[#0C0D0E] text-[#D4D4D8] flex flex-col justify-center items-center p-4">
-        <Card className="w-full max-w-lg p-8 shadow-card border-[#232529] bg-[#16171A] text-center">
-          <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-rose-500/10 text-rose-400 border border-rose-500/20">
+        <Card className="w-full max-w-lg p-8 border-[#222429] bg-[#131417] text-center">
+          <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-xl bg-rose-500/10 text-rose-400 border border-rose-500/20">
             <XCircle className="h-7 w-7" />
           </div>
           <h2 className="text-xl font-bold tracking-tight text-[#F4F4F5]">
@@ -287,7 +287,7 @@ export default function CheckoutPage() {
   return (
     <div className="min-h-screen bg-[#0C0D0E] text-[#D4D4D8] flex flex-col font-sans selection:bg-indigo-500/20 selection:text-indigo-300">
       {/* Top Navbar */}
-      <header className="border-b border-[#232529] bg-[#0C0D0E]/90 backdrop-blur-md sticky top-0 z-30 print:hidden">
+      <header className="border-b border-[#222429] bg-[#0B0C0E] sticky top-0 z-30 print:hidden">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <BrandMark />
@@ -448,8 +448,8 @@ export default function CheckoutPage() {
                   <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
                   <span className="font-medium text-zinc-300">Double-Entry</span>
                 </div>
-                <div className="flex flex-col items-center gap-1 p-2 rounded-xl bg-[#111215] border border-[#232529]">
-                  <Sparkles className="h-3.5 w-3.5 text-indigo-400" />
+                <div className="flex flex-col items-center gap-1 p-2 rounded-lg bg-[#111215] border border-[#222429]">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-indigo-400" />
                   <span className="font-medium text-zinc-300">Idempotent</span>
                 </div>
               </div>
@@ -460,8 +460,8 @@ export default function CheckoutPage() {
           <div className="lg:col-span-7">
             {/* SUCCESS STATE */}
             {payment.status === "SUCCEEDED" ? (
-              <Card className="p-8 text-center space-y-6 border-emerald-500/20 bg-[#16171A] shadow-card">
-                <div className="relative mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              <Card className="p-8 text-center space-y-6 border-emerald-500/20 bg-[#131417]">
+                <div className="relative mx-auto grid h-14 w-14 place-items-center rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                   <CheckCircle2 className="h-9 w-9 text-emerald-400" />
                 </div>
 
@@ -533,8 +533,8 @@ export default function CheckoutPage() {
               </Card>
             ) : payment.status === "FAILED" ? (
               /* FAILED STATE */
-              <Card className="p-8 text-center space-y-6 border-rose-500/20 bg-[#16171A] shadow-card">
-                <div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-rose-500/10 text-rose-400 border border-rose-500/20">
+              <Card className="p-8 text-center space-y-6 border-rose-500/20 bg-[#131417]">
+                <div className="mx-auto grid h-14 w-14 place-items-center rounded-xl bg-rose-500/10 text-rose-400 border border-rose-500/20">
                   <XCircle className="h-9 w-9 text-rose-400" />
                 </div>
 
@@ -567,7 +567,7 @@ export default function CheckoutPage() {
               </Card>
             ) : (
               /* PAYMENT CONTAINER (CREATED / PROCESSING) */
-              <Card className="overflow-hidden shadow-card">
+              <Card className="overflow-hidden">
                 {/* Gateway Card Header */}
                 <div className="border-b border-[#232529] bg-[#111215] px-5 py-3.5 flex items-center justify-between">
                   <div className="flex items-center gap-2">
@@ -595,9 +595,9 @@ export default function CheckoutPage() {
                     </div>
                   )}
 
-                  <div className="space-y-5 animate-fade-in">
-                    {/* Hero Banner */}
-                    <div className="relative overflow-hidden rounded-2xl bg-[#111215] border border-[#232529] p-6 text-white shadow-card">
+                  <div className="space-y-5">
+                    {/* Summary Banner */}
+                    <div className="rounded-xl bg-[#101114] border border-[#222429] p-6 text-white">
                       <div className="relative z-10 space-y-4">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
@@ -657,8 +657,8 @@ export default function CheckoutPage() {
                         <span className="font-semibold text-zinc-200">NetBanking</span>
                         <span className="text-[10px] text-zinc-500">50+ Banks</span>
                       </div>
-                      <div className="p-3 rounded-xl border border-[#232529] bg-[#111215] flex flex-col items-center gap-1">
-                        <Sparkles className="h-4 w-4 text-indigo-400" />
+                      <div className="p-3 rounded-lg border border-[#222429] bg-[#111215] flex flex-col items-center gap-1">
+                        <Wallet className="h-4 w-4 text-indigo-400" />
                         <span className="font-semibold text-zinc-200">Wallets</span>
                         <span className="text-[10px] text-zinc-500">Mobikwik & more</span>
                       </div>

@@ -8,16 +8,16 @@ export default function PageHeader({
   children,
 }) {
   return (
-    <header className="flex flex-col gap-4 border-b border-[#232529] pb-5 sm:flex-row sm:items-center sm:justify-between">
+    <header className="flex flex-col gap-4 border-b border-[#222429] pb-5 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 items-center gap-3.5">
         {Icon && (
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
-            <Icon className="h-5 w-5" />
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#1A1C21] text-[#A1A1AA] border border-[#26282E]">
+            <Icon className="h-4 w-4" />
           </span>
         )}
         <div className="min-w-0">
           {breadcrumb && <p className="mb-0.5 text-xs font-medium text-[#71717A]">{breadcrumb}</p>}
-          <h1 className="text-xl font-bold tracking-tight text-[#F4F4F5] sm:text-2xl">{title}</h1>
+          <h1 className="text-xl font-semibold tracking-tight text-[#FAFAFA] sm:text-2xl">{title}</h1>
           {description && <p className="mt-1 max-w-2xl text-xs leading-relaxed text-[#8E8E93]">{description}</p>}
           {children}
         </div>

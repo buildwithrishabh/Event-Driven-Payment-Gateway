@@ -13,8 +13,8 @@ export function CardHeader({ title, description, action, icon: Icon, className =
     >
       <div className="flex items-center gap-3">
         {Icon && (
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
-            <Icon className="h-4 w-4" />
+          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-[#1A1C21] text-[#A1A1AA] border border-[#26282E]">
+            <Icon className="h-3.5 w-3.5" />
           </span>
         )}
         <div>

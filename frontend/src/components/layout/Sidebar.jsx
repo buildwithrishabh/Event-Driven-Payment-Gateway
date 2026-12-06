@@ -14,24 +14,21 @@ function NavItem({ item, onNavigate }) {
       end={item.end}
       onClick={onNavigate}
       className={({ isActive }) =>
-        `group relative flex items-center gap-3 rounded-lg px-3 py-2 text-xs font-medium transition-colors ${
+        `group flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13px] font-medium transition-colors ${
           isActive
-            ? "bg-[#1B1D22] text-[#F4F4F5] border border-[#2A2C33] shadow-xs"
-            : "text-[#8E8E93] hover:bg-[#16171A] hover:text-[#EDEDEE] border border-transparent"
+            ? "bg-[#1B1D22] text-[#FAFAFA]"
+            : "text-[#8E8E93] hover:bg-[#16171A] hover:text-[#E4E4E7]"
         }`
       }
     >
       {({ isActive }) => (
         <>
           <Icon
-            className={`h-4 w-4 transition-colors ${
-              isActive ? "text-indigo-400" : "text-[#71717A] group-hover:text-[#A1A1AA]"
+            className={`h-4 w-4 shrink-0 transition-colors ${
+              isActive ? "text-[#FAFAFA]" : "text-[#71717A] group-hover:text-[#A1A1AA]"
             }`}
           />
           <span>{item.label}</span>
-          {isActive && (
-            <span className="absolute right-2.5 h-1.5 w-1.5 rounded-full bg-indigo-400" />
-          )}
         </>
       )}
     </NavLink>

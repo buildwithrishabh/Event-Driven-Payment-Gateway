@@ -11,10 +11,10 @@ const ICONS = {
 };
 
 const STYLES = {
-  success: "border border-[#282A30] bg-[#16171A]/95 backdrop-blur-md text-[#F4F4F5] shadow-pop",
-  error: "border border-[#282A30] bg-[#16171A]/95 backdrop-blur-md text-[#F4F4F5] shadow-pop",
-  warning: "border border-[#282A30] bg-[#16171A]/95 backdrop-blur-md text-[#F4F4F5] shadow-pop",
-  info: "border border-[#282A30] bg-[#16171A]/95 backdrop-blur-md text-[#F4F4F5] shadow-pop",
+  success: "border border-[#26282E] bg-[#16171A] text-[#F4F4F5]",
+  error: "border border-[#26282E] bg-[#16171A] text-[#F4F4F5]",
+  warning: "border border-[#26282E] bg-[#16171A] text-[#F4F4F5]",
+  info: "border border-[#26282E] bg-[#16171A] text-[#F4F4F5]",
 };
 
 const ICON_WRAP = {
@@ -70,12 +70,12 @@ export function ToastProvider({ children }) {
             <div
               key={toast.id}
               role="status"
-              className={`pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-2xl border p-3.5 shadow-pop animate-fade-up ${
+              className={`pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-lg border p-3.5 ${
                 STYLES[toast.type] || STYLES.info
               }`}
             >
               <span
-                className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl ${
+                className={`grid h-7 w-7 shrink-0 place-items-center rounded-md ${
                   ICON_WRAP[toast.type] || ICON_WRAP.info
                 }`}
               >

@@ -25,7 +25,7 @@ export default {
         ],
       },
       colors: {
-        // Primary product accent — refined indigo/violet SaaS palette
+        // Primary product accent — restrained SaaS indigo
         brand: {
           50: "rgba(99, 102, 241, 0.08)",
           100: "rgba(99, 102, 241, 0.14)",
@@ -38,19 +38,6 @@ export default {
           800: "#3730a3",
           900: "#312e81",
           950: "#1e1b4b",
-        },
-        // Secondary accent for gradients + highlights
-        accent: {
-          50: "rgba(168, 85, 247, 0.08)",
-          100: "rgba(168, 85, 247, 0.15)",
-          200: "rgba(168, 85, 247, 0.25)",
-          300: "#d8b4fe",
-          400: "#c084fc",
-          500: "#a855f7",
-          600: "#9333ea",
-          700: "#7e22ce",
-          800: "#6b21a8",
-          900: "#581c87",
         },
         // Premium Neutral Charcoal Palette (Linear / Stripe / Vercel dark theme)
         ink: {

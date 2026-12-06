@@ -18,16 +18,16 @@ import CopyButton from "../components/ui/CopyButton.jsx";
 import { Card } from "../components/ui/Card.jsx";
 
 function BrandMark({ light = false, size = "md" }) {
-  const tile = size === "lg" ? "h-10 w-10 rounded-xl" : "h-9 w-9 rounded-lg";
+  const tile = size === "lg" ? "h-9 w-9 rounded-lg" : "h-8 w-8 rounded-lg";
   return (
     <span
-      className={`grid ${tile} shrink-0 place-items-center bg-gradient-to-br from-indigo-500 to-indigo-700 text-white shadow-[0_2px_8px_rgba(79,70,229,0.35),inset_0_1px_0_rgba(255,255,255,0.25)] border border-indigo-400/30`}
+      className={`grid ${tile} shrink-0 place-items-center bg-indigo-600 text-white`}
     >
       <svg
         viewBox="0 0 24 24"
         fill="none"
-        width="18"
-        height="18"
+        width="17"
+        height="17"
         stroke="currentColor"
         strokeWidth="2.5"
         className={light ? "text-white" : ""}
@@ -41,124 +41,62 @@ function BrandMark({ light = false, size = "md" }) {
 }
 
 function BrandPanel() {
-  return (
-    <div className="relative hidden overflow-hidden bg-[#0C0D0E] p-10 lg:p-14 text-white lg:flex lg:flex-col lg:justify-between border-r border-[#232529]">
-      {/* Background Architectural Grid Pattern */}
-      <div
-        className="pointer-events-none absolute inset-0 opacity-40"
-        style={{
-          backgroundImage: "radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px)",
-          backgroundSize: "24px 24px",
-        }}
-      />
-      {/* Ambient Top Glow */}
-      <div className="pointer-events-none absolute -top-32 left-1/4 h-96 w-96 rounded-full bg-indigo-500/10 blur-3xl" />
+  const capabilities = [
+    {
+      title: "Idempotent Payment Intents",
+      description: "Safe retries with per-merchant Idempotency-Key enforcement and transactional outbox delivery.",
+    },
+    {
+      title: "Immutable Double-Entry Ledger",
+      description: "Atomic credit and debit entries inside MongoDB transactions for verifiable merchant balances.",
+    },
+    {
+      title: "Signed Webhook Delivery",
+      description: "HMAC-SHA256 authenticated event dispatch with SSRF validation and exponential backoff.",
+    },
+  ];
 
+  return (
+    <div className="hidden bg-[#0E0F12] p-10 lg:p-14 text-white lg:flex lg:flex-col lg:justify-between border-r border-[#222429]">
       {/* Brand Header */}
-      <div className="relative z-10 flex items-center justify-between">
-        <div className="flex items-center gap-3">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2.5">
           <BrandMark />
-          <div>
-            <span className="text-base font-bold tracking-tight text-[#F4F4F5]">ClearLedger</span>
-            <span className="ml-2 text-[11px] font-mono font-medium text-zinc-500">ENGINE</span>
-          </div>
+          <span className="text-sm font-semibold tracking-tight text-[#FAFAFA]">ClearLedger</span>
         </div>
-        <div className="flex items-center gap-2 rounded-full border border-[#232529] bg-[#16171A] px-3 py-1 shadow-xs">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-          <span className="text-[11px] font-medium text-zinc-300">v1.2 • Engine Live</span>
-        </div>
+        <span className="rounded-md border border-[#26282E] bg-[#16171A] px-2 py-0.5 font-mono text-[11px] text-[#8E8E93]">
+          Merchant Console
+        </span>
       </div>
 
-      {/* Hero & Fintech Visual */}
-      <div className="relative z-10 my-auto max-w-lg space-y-7 py-6">
+      {/* Product Overview */}
+      <div className="my-auto max-w-md space-y-8 py-6">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-white xl:text-4xl leading-tight">
-            Payments and ledger balances, <span className="text-indigo-400">unified.</span>
+          <h1 className="text-3xl font-semibold tracking-tight text-[#FAFAFA] leading-snug">
+            Payment gateway and double-entry ledger, built for reliability.
           </h1>
-          <p className="mt-3 text-sm leading-relaxed text-zinc-400">
-            Process payments with idempotent safety, guarantee double-entry balance consistency, and dispatch cryptographic webhooks in real time.
+          <p className="mt-3 text-sm leading-relaxed text-[#8E8E93]">
+            Manage payment intents, process partial or full refunds, audit ledger entries, and inspect webhook deliveries from one console.
           </p>
         </div>
 
-        {/* Live Ledger Terminal Showcase Card */}
-        <div className="rounded-2xl border border-[#232529] bg-[#141518]/90 p-5 shadow-[0_12px_36px_rgba(0,0,0,0.6),inset_0_1px_0_0_rgba(255,255,255,0.06)] backdrop-blur-md">
-          {/* Terminal Window Header */}
-          <div className="flex items-center justify-between border-b border-[#232529] pb-3 text-xs">
-            <div className="flex items-center gap-2">
-              <div className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-zinc-700/80" />
-                <span className="h-2.5 w-2.5 rounded-full bg-zinc-700/80" />
-                <span className="h-2.5 w-2.5 rounded-full bg-zinc-700/80" />
-              </div>
-              <span className="ml-1 font-mono text-[11px] text-zinc-400">ledger.stream // node-01</span>
+        <div className="divide-y divide-[#1E2025] rounded-lg border border-[#222429] bg-[#131417]">
+          {capabilities.map((item) => (
+            <div key={item.title} className="px-4 py-3.5">
+              <p className="text-xs font-semibold text-[#F4F4F5]">{item.title}</p>
+              <p className="mt-1 text-xs leading-relaxed text-[#8E8E93]">{item.description}</p>
             </div>
-            <span className="inline-flex items-center gap-1 font-mono text-[10px] text-emerald-400 font-semibold bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              LIVE FEED
-            </span>
-          </div>
-
-          {/* Account Balance Widget */}
-          <div className="mt-3.5 mb-3 flex items-center justify-between rounded-xl bg-[#0C0D0E] border border-[#232529] px-4 py-2.5">
-            <div>
-              <p className="text-[10px] uppercase font-mono tracking-wider text-zinc-500">Settled Ledger Balance</p>
-              <p className="font-mono text-base font-bold text-[#F4F4F5]">₹ 2,45,800.00</p>
-            </div>
-            <span className="text-[11px] font-mono font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-md">
-              +14.2% Today
-            </span>
-          </div>
-
-          {/* Simulated Real-Time Transactions Feed */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between rounded-lg bg-[#0C0D0E]/80 border border-[#1E2024] px-3.5 py-2 text-xs">
-              <div className="flex items-center gap-2.5">
-                <div className="grid h-6 w-6 place-items-center rounded-md bg-emerald-500/10 text-emerald-400">
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-[11px] font-semibold text-zinc-200">PAY_8f921</span>
-                    <span className="text-[11px] text-zinc-500">• Captured via UPI</span>
-                  </div>
-                  <p className="text-[10px] text-zinc-500">Idempotency-Key validated (0 dups)</p>
-                </div>
-              </div>
-              <div className="text-right">
-                <span className="font-mono text-xs font-bold text-emerald-400">+₹4,500.00</span>
-                <span className="block text-[10px] text-zinc-500 font-mono">0.12s ago</span>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between rounded-lg bg-[#0C0D0E]/80 border border-[#1E2024] px-3.5 py-2 text-xs">
-              <div className="flex items-center gap-2.5">
-                <div className="grid h-6 w-6 place-items-center rounded-md bg-indigo-500/10 text-indigo-400">
-                  <KeyRound className="h-3.5 w-3.5" />
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-[11px] font-semibold text-zinc-200">WHK_DISPATCH</span>
-                    <span className="text-[11px] text-zinc-500">• payment.succeeded</span>
-                  </div>
-                  <p className="text-[10px] text-zinc-500">HMAC-SHA256 signature verified</p>
-                </div>
-              </div>
-              <div className="text-right">
-                <span className="font-mono text-[11px] font-semibold text-indigo-400">200 OK</span>
-                <span className="block text-[10px] text-zinc-500 font-mono">0.08s ago</span>
-              </div>
-            </div>
-          </div>
+          ))}
         </div>
       </div>
 
-      {/* Security Footer */}
-      <div className="relative z-10 flex items-center justify-between border-t border-[#1E2024] pt-4 text-xs text-zinc-500">
+      {/* Footer */}
+      <div className="flex items-center justify-between border-t border-[#1E2025] pt-4 text-xs text-[#71717A]">
         <div className="flex items-center gap-2">
-          <Lock className="h-3.5 w-3.5 text-zinc-400" />
-          <span>TLS 1.3 · Isolated Browser Session</span>
+          <Lock className="h-3.5 w-3.5" />
+          <span>API key stays in your browser session</span>
         </div>
-        <span className="font-mono text-[11px] text-zinc-600">ClearLedger v1.0</span>
+        <span className="font-mono text-[11px]">v1.0</span>
       </div>
     </div>
   );
@@ -370,28 +308,19 @@ export default function ConnectPage() {
     <div className="grid min-h-screen lg:grid-cols-2">
       <BrandPanel />
 
-      <div className="relative flex items-center justify-center bg-[#0C0D0E] p-6 sm:p-10 border-l border-[#232529]">
-        {/* Subtle dot matrix texture on right panel */}
-        <div
-          className="pointer-events-none absolute inset-0 opacity-25"
-          style={{
-            backgroundImage: "radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px)",
-            backgroundSize: "24px 24px",
-          }}
-        />
-
-        <div className="relative w-full max-w-md animate-fade-up">
+      <div className="flex items-center justify-center bg-[#0B0C0E] p-6 sm:p-10">
+        <div className="w-full max-w-md">
           <div className="mb-6 flex items-center gap-3 lg:hidden">
             <BrandMark size="lg" />
             <div>
-              <p className="text-base font-bold text-[#F4F4F5]">ClearLedger</p>
-              <p className="text-xs text-zinc-400">Merchant Console</p>
+              <p className="text-base font-semibold text-[#FAFAFA]">ClearLedger</p>
+              <p className="text-xs text-[#8E8E93]">Merchant Console</p>
             </div>
           </div>
 
-          <Card className="overflow-hidden rounded-2xl border border-[#26282E] bg-[#151619] shadow-[0_20px_50px_rgba(0,0,0,0.7),inset_0_1px_0_0_rgba(255,255,255,0.08)]">
-            <div className="border-b border-[#232529] bg-[#111215] p-2">
-              <div className="grid grid-cols-2 gap-1 rounded-xl bg-[#0C0D0E] p-1 border border-[#232529]">
+          <Card className="overflow-hidden rounded-xl border border-[#222429] bg-[#131417]">
+            <div className="border-b border-[#222429] bg-[#101114] p-2">
+              <div className="grid grid-cols-2 gap-1 rounded-lg bg-[#0B0C0E] p-1 border border-[#222429]">
                 <button
                   type="button"
                   onClick={() => setTab("key")}

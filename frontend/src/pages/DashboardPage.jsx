@@ -52,10 +52,10 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="animate-fade-in space-y-6">
+    <div className="space-y-6">
       <PageHeader
         title="Overview"
-        description={`Welcome back${merchant?.name ? `, ${merchant.name}` : ""}. Monitor your live ledger balance, settlements, and recent gateway charges.`}
+        description={`${merchant?.name ? `${merchant.name} · ` : ""}Ledger balance, settlements, and recent gateway activity.`}
         actions={
           <div className="flex items-center gap-2.5">
             <Button
@@ -130,7 +130,7 @@ export default function DashboardPage() {
         <Card className="flex flex-col">
           <CardHeader
             title="Recent transactions"
-            description="Latest transactions synchronized from ClearLedger database."
+            description="Latest payment intents and settlement status."
             action={
               <Link
                 to="/payments"
@@ -214,19 +214,19 @@ export default function DashboardPage() {
                   <StatusBadge loading={health.loading} ok={health.apiUp} />
                 </div>
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-[#8E8E93]">Ledger Engine (Redis)</span>
+                  <span className="text-[#8E8E93]">Queue & Cache (Redis)</span>
                   <StatusBadge loading={health.loading} ok={health.redisUp} />
                 </div>
               </div>
 
-              <div className="rounded-lg border border-[#232529] bg-[#111215] p-3 text-xs">
+              <div className="rounded-lg border border-[#222429] bg-[#101114] p-3 text-xs">
                 <div className="flex items-center justify-between text-[#8E8E93]">
-                  <span>Merchant Mode</span>
-                  <span className="font-medium text-[#F4F4F5]">Live Gateway</span>
+                  <span>Authentication</span>
+                  <span className="font-medium text-[#F4F4F5]">API Key</span>
                 </div>
                 <div className="mt-1.5 flex items-center justify-between text-[#71717A]">
                   <span>Settlement</span>
-                  <span className="text-[#A1A1AA] font-medium">Instant Double-Entry</span>
+                  <span className="text-[#A1A1AA] font-medium">Double-Entry Ledger</span>
                 </div>
               </div>
 
@@ -250,7 +250,7 @@ export default function DashboardPage() {
                 className="flex items-center justify-between rounded-lg p-2.5 text-xs text-[#D4D4D8] transition-colors hover:bg-[#1C1D21] hover:text-[#FFFFFF]"
               >
                 <div className="flex items-center gap-2.5">
-                  <RotateCcw className="h-3.5 w-3.5 text-rose-400" />
+                  <RotateCcw className="h-3.5 w-3.5 text-[#71717A]" />
                   <span>Refunds & Reversals</span>
                 </div>
                 <ArrowRight className="h-3 w-3 text-[#71717A]" />
@@ -260,7 +260,7 @@ export default function DashboardPage() {
                 className="flex items-center justify-between rounded-lg p-2.5 text-xs text-[#D4D4D8] transition-colors hover:bg-[#1C1D21] hover:text-[#FFFFFF]"
               >
                 <div className="flex items-center gap-2.5">
-                  <Code2 className="h-3.5 w-3.5 text-indigo-400" />
+                  <Code2 className="h-3.5 w-3.5 text-[#71717A]" />
                   <span>API Reference</span>
                 </div>
                 <ArrowRight className="h-3 w-3 text-[#71717A]" />
@@ -270,7 +270,7 @@ export default function DashboardPage() {
                 className="flex items-center justify-between rounded-lg p-2.5 text-xs text-[#D4D4D8] transition-colors hover:bg-[#1C1D21] hover:text-[#FFFFFF]"
               >
                 <div className="flex items-center gap-2.5">
-                  <Webhook className="h-3.5 w-3.5 text-indigo-400" />
+                  <Webhook className="h-3.5 w-3.5 text-[#71717A]" />
                   <span>Webhook Endpoints</span>
                 </div>
                 <ArrowRight className="h-3 w-3 text-[#71717A]" />

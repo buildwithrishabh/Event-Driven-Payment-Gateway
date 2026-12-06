@@ -14,34 +14,34 @@ export default function StatCard({
   children,
 }) {
   const tones = {
-    brand: "bg-indigo-500/10 text-indigo-400 border border-indigo-500/20",
+    brand: "bg-[#1A1C21] text-[#A1A1AA] border border-[#26282E]",
     success: "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20",
     warning: "bg-amber-500/10 text-amber-400 border border-amber-500/20",
     danger: "bg-rose-500/10 text-rose-400 border border-rose-500/20",
-    neutral: "bg-[#232529] text-[#D4D4D8] border border-[#2D3037]",
+    neutral: "bg-[#1A1C21] text-[#A1A1AA] border border-[#26282E]",
   };
 
   const trendUp = trend != null && trend >= 0;
 
   return (
-    <div className="stat-tile animate-fade-in">
-      <div className="flex items-start justify-between gap-3">
-        <p className="eyebrow">{label}</p>
+    <div className="stat-tile">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-xs font-medium text-[#8E8E93]">{label}</p>
         {Icon && (
           <span
-            className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${
-              tones[tone] || tones.brand
+            className={`grid h-7 w-7 shrink-0 place-items-center rounded-md ${
+              tones[tone] || tones.neutral
             }`}
           >
-            <Icon className="h-4 w-4" />
+            <Icon className="h-3.5 w-3.5" />
           </span>
         )}
       </div>
-      <div className="mt-3.5">
+      <div className="mt-2.5">
         {children || (
           <>
             <div className="flex items-baseline gap-2.5">
-              <p className="text-2xl font-bold tracking-tight text-[#F4F4F5]">{value}</p>
+              <p className="text-2xl font-semibold tracking-tight text-[#FAFAFA] tabular-nums">{value}</p>
               {trend != null && (
                 <span
                   className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[11px] font-medium border ${
