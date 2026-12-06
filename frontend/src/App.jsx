@@ -1,11 +1,14 @@
 import { Suspense, lazy, useEffect } from "react";
-import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import AppShell from "./components/layout/AppShell.jsx";
 import ProtectedRoute from "./components/layout/ProtectedRoute.jsx";
+import BrandMark from "./components/ui/BrandMark.jsx";
+import { buttonClassName } from "./components/ui/Button.jsx";
 import ErrorBoundary from "./components/ui/ErrorBoundary.jsx";
 import { LoadingBlock } from "./components/ui/Spinner.jsx";
 import { useAuth } from "./context/AuthContext.jsx";
 
+const LandingPage = lazy(() => import("./pages/LandingPage.jsx"));
 const ConnectPage = lazy(() => import("./pages/ConnectPage.jsx"));
 const DashboardPage = lazy(() => import("./pages/DashboardPage.jsx"));
 const PaymentsPage = lazy(() => import("./pages/PaymentsPage.jsx"));
@@ -51,15 +54,75 @@ function ConnectRoute() {
   return <ConnectPage />;
 }
 
+/** Public wrapper so visitors can browse API Reference from the landing page without signing in. */
+function PublicDocsLayout() {
+  const { isConnected } = useAuth();
+  return (
+    <div className="min-h-screen bg-[#0B0C0E] text-[#D4D4D8] flex flex-col">
+      <header className="sticky top-0 z-30 border-b border-[#222429] bg-[#0B0C0E]/90 backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+          <Link to="/landing" className="flex items-center gap-2.5">
+            <BrandMark size="sm" />
+            <span className="text-sm font-semibold tracking-tight text-[#FAFAFA]">ClearLedger</span>
+            <span className="rounded border border-[#282A30] bg-[#16171A] px-1.5 py-0.5 font-mono text-[10px] text-[#8E8E93]">
+              API Docs
+            </span>
+          </Link>
+          <div className="flex items-center gap-2">
+            <Link to="/landing" className={buttonClassName({ variant: "ghost", size: "sm" })}>
+              Home
+            </Link>
+            <Link
+              to={isConnected ? "/" : "/connect"}
+              className={buttonClassName({ variant: "primary", size: "sm" })}
+            >
+              {isConnected ? "Dashboard" : "Connect Console"}
+            </Link>
+          </div>
+        </div>
+      </header>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <ApiReferencePage />
+      </main>
+    </div>
+  );
+}
+
+/** Shows the public landing page when disconnected, or the authenticated dashboard when connected. */
+function HomeRoute() {
+  const { isConnected, status, apiKey } = useAuth();
+  if (status === "checking" && apiKey) {
+    return (
+      <div className="grid min-h-screen place-items-center bg-[#0C0D0E]">
+        <LoadingBlock label="Restoring your session…" />
+      </div>
+    );
+  }
+  if (status === "connected" && isConnected) {
+    return (
+      <ProtectedRoute>
+        <AppShell />
+      </ProtectedRoute>
+    );
+  }
+  return <LandingPage />;
+}
+
 export default function App() {
   return (
     <ErrorBoundary>
       <ScrollToTop />
       <Suspense fallback={<PageSuspenseFallback />}>
         <Routes>
+          <Route path="/landing" element={<LandingPage />} />
+          <Route path="/docs" element={<PublicDocsLayout />} />
           <Route path="/connect" element={<ConnectRoute />} />
           <Route path="/checkout/:id" element={<CheckoutPage />} />
           <Route path="/pay/:id" element={<CheckoutPage />} />
+
+          <Route path="/" element={<HomeRoute />}>
+            <Route index element={<DashboardPage />} />
+          </Route>
 
           <Route
             element={
@@ -68,7 +131,6 @@ export default function App() {
               </ProtectedRoute>
             }
           >
-            <Route index element={<DashboardPage />} />
             <Route path="payments" element={<PaymentsPage />} />
             <Route path="payments/:id" element={<PaymentDetailPage />} />
             <Route path="refunds" element={<RefundsPage />} />
