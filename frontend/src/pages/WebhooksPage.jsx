@@ -53,7 +53,7 @@ export default function WebhooksPage() {
               </Badge>
             }
           />
-          <CardBody className="flex-1 space-y-5 p-6">
+          <CardBody className="flex-1 space-y-5 p-4 sm:p-6">
             <Endpoint
               label="Merchant Destination URL"
               value={outboundUrl || "No webhook URL configured"}
@@ -114,7 +114,7 @@ export default function WebhooksPage() {
               </span>
             }
           />
-          <CardBody className="flex-1 space-y-5 p-6">
+          <CardBody className="flex-1 space-y-5 p-4 sm:p-6">
             <Endpoint label="Gateway Inbound Webhook URL" value={inboundUrl} />
 
             <div className="rounded-xl border border-[#232529] bg-[#111215] p-4 text-xs text-zinc-400 space-y-2">

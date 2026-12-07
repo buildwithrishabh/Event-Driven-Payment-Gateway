@@ -58,7 +58,7 @@ export default function DashboardPage() {
         title="Overview"
         description={`${merchant?.name ? `${merchant.name} · ` : ""}Your store balance, completed payments, and recent activity.`}
         actions={
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             <Button
               variant="secondary"
               size="sm"

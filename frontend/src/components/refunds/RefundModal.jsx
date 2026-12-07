@@ -269,7 +269,7 @@ export default function RefundModal({
                     )}
                   </div>
                 </div>
-                <div className="grid grid-cols-3 gap-2 border-t border-[#1E2024] pt-2.5 text-xs">
+                <div className="grid grid-cols-1 gap-2.5 border-t border-[#1E2024] pt-2.5 text-xs sm:grid-cols-3">
                   <div>
                     <p className="text-[11px] text-zinc-500 uppercase font-mono tracking-wider">Total Charged</p>
                     <p className="font-bold text-[#F4F4F5]">
@@ -330,7 +330,7 @@ export default function RefundModal({
               <label className="block text-xs font-semibold text-zinc-300">
                 Refund Amount
               </label>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <button
                   type="button"
                   onClick={() => {
@@ -386,7 +386,7 @@ export default function RefundModal({
                 />
 
                 {activePayment && remainingRefundable > 0 && (
-                  <div className="flex items-center gap-1.5 pt-1">
+                  <div className="flex flex-wrap items-center gap-1.5 pt-1">
                     <span className="text-[11px] font-medium text-zinc-500 mr-1">Presets:</span>
                     {[25, 50, 75, 100].map((pct) => (
                       <button
@@ -464,10 +464,11 @@ export default function RefundModal({
           </div>
 
           {/* Sticky Modal Actions Footer */}
-          <div className="shrink-0 flex items-center justify-end gap-2.5 px-6 py-4 border-t border-[#232529] bg-[#16171A]">
+          <div className="flex shrink-0 flex-col-reverse gap-2.5 border-t border-[#232529] bg-[#16171A] px-4 py-3.5 sm:flex-row sm:items-center sm:justify-end sm:px-6 sm:py-4">
             <Button
               type="button"
               variant="secondary"
+              className="w-full sm:w-auto"
               onClick={onClose}
               disabled={submitting}
             >
@@ -476,6 +477,7 @@ export default function RefundModal({
             <Button
               type="submit"
               variant="danger"
+              className="w-full sm:w-auto"
               loading={submitting}
               disabled={Boolean(activePayment && remainingRefundable <= 0)}
             >

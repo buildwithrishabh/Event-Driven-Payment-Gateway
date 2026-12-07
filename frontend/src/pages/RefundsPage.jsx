@@ -212,7 +212,7 @@ export default function RefundsPage() {
         title="Refunds"
         description="Issue full or partial refunds to customers and track their status."
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {hasInFlightRefund && (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-amber-400 border border-amber-500/20 animate-pulse">
                 <RefreshCw className="h-3 w-3 animate-spin text-amber-400" />
@@ -332,7 +332,7 @@ export default function RefundsPage() {
                 <div className="grid sm:grid-cols-4 gap-3 text-xs">
                   <div>
                     <span className="text-zinc-500 text-[11px] block uppercase font-mono tracking-wider">Refund ID</span>
-                    <span className="font-mono font-semibold text-indigo-400">
+                    <span className="font-mono font-semibold text-indigo-400 break-all">
                       {directResult.item._id}
                     </span>
                   </div>
@@ -367,9 +367,9 @@ export default function RefundsPage() {
                   {directResult.list.map((rfn) => (
                     <div
                       key={rfn._id}
-                      className="flex items-center justify-between bg-[#111215] rounded-lg p-2.5 border border-[#232529] text-xs"
+                      className="flex flex-wrap items-center justify-between gap-2 bg-[#111215] rounded-lg p-2.5 border border-[#232529] text-xs"
                     >
-                      <div className="flex items-center gap-3">
+                      <div className="flex flex-wrap items-center gap-2.5">
                         <span className="font-mono font-semibold text-indigo-400">
                           {shortId(rfn._id)}
                         </span>
@@ -402,9 +402,9 @@ export default function RefundsPage() {
           title="Refund Records"
           description="Detailed log of all customer refund requests and upstream processor synchronizations."
           action={
-            <div className="flex items-center gap-2">
+            <div className="flex w-full items-center gap-2 sm:w-auto">
               <select
-                className="input text-xs h-8 py-0 px-2.5 rounded-lg border-[#26282E] bg-[#111215] text-[#F4F4F5]"
+                className="input h-10 w-full rounded-lg border-[#26282E] bg-[#111215] px-2.5 py-0 text-xs text-[#F4F4F5] sm:h-8 sm:w-auto sm:min-h-0"
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
               >
@@ -433,7 +433,53 @@ export default function RefundsPage() {
 
         <CardBody className="p-0">
           {filteredRefunds.length > 0 ? (
-            <div className="overflow-x-auto">
+            <>
+              {/* Mobile Card List (320px - 767px) */}
+              <div className="divide-y divide-[#1E2024] md:hidden">
+                {filteredRefunds.map((refund) => {
+                  const st = statusStyle(REFUND_STATUS_STYLES, refund.status);
+                  return (
+                    <div key={refund._id} className="space-y-2.5 p-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="font-mono text-xs font-semibold text-indigo-400">
+                              {shortId(refund._id)}
+                            </span>
+                            <CopyButton value={refund._id} showLabel={false} label="Copy refund ID" />
+                            <span className={`chip text-[10px] ${st.className}`}>{st.label}</span>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-zinc-400">
+                            <span>Payment:</span>
+                            <Link
+                              to={`/payments/${refund.paymentId}`}
+                              className="font-mono font-medium text-indigo-400 hover:underline"
+                            >
+                              {shortId(refund.paymentId)}
+                            </Link>
+                            <CopyButton value={refund.paymentId} showLabel={false} label="Copy payment ID" />
+                          </div>
+                          {refund.processorRefundId && (
+                            <p className="truncate font-mono text-[11px] text-zinc-400">
+                              Ref: {refund.processorRefundId}
+                            </p>
+                          )}
+                        </div>
+                        <span className="shrink-0 text-sm font-bold text-[#F4F4F5] tabular-nums">
+                          {formatMoney(refund.amount, refund.currency || "INR")}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-500">
+                        <span className="truncate max-w-[200px]">{refund.reason || "requested_by_customer"}</span>
+                        <span>{formatDateTime(refund.createdAt)}</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Desktop Table (768px+) */}
+              <div className="hidden overflow-x-auto md:block">
               <table className="w-full text-left text-xs">
                 <thead>
                   <tr className="border-b border-[#232529] bg-[#111215] text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
@@ -508,11 +554,12 @@ export default function RefundsPage() {
                       </tr>
                     );
                   })}
-                </tbody>
-              </table>
-            </div>
+                  </tbody>
+                </table>
+              </div>
+            </>
           ) : (
-            <div className="py-14 text-center">
+            <div className="px-4 py-14 text-center">
               <div className="mx-auto mb-3 grid h-10 w-10 place-items-center rounded-xl bg-[#1C1D21] text-zinc-400 border border-[#282A30]">
                 <RotateCcw className="h-5 w-5" />
               </div>
@@ -524,7 +571,7 @@ export default function RefundsPage() {
                   ? "Use the direct lookup above to check any refund by ID or payment ID, or click Issue Refund."
                   : "Issue full or partial refunds for any succeeded transaction at any time."}
               </p>
-              <div className="mt-4 flex justify-center gap-2">
+              <div className="mt-4 flex flex-wrap justify-center gap-2">
                 <Button
                   variant="primary"
                   size="sm"

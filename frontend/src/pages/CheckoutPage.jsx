@@ -336,7 +336,7 @@ export default function CheckoutPage() {
               {payment.customerEmail && (
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-[#8E8E93]">Receipt email</span>
-                  <span className="truncate max-w-[200px] text-[#E4E4E7]" title={payment.customerEmail}>
+                  <span className="min-w-0 truncate max-w-[165px] sm:max-w-[200px] text-[#E4E4E7]" title={payment.customerEmail}>
                     {payment.customerEmail}
                   </span>
                 </div>
@@ -442,7 +442,7 @@ export default function CheckoutPage() {
           ) : (
             /* ACTIVE PAYMENT CARD */
             <Card className="overflow-hidden">
-              <div className="flex items-center justify-between border-b border-[#222429] bg-[#101114] px-5 py-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#222429] bg-[#101114] px-4 py-3.5 sm:px-5">
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="h-4 w-4 text-emerald-400" />
                   <span className="text-xs font-semibold text-[#F4F4F5]">
@@ -460,7 +460,7 @@ export default function CheckoutPage() {
                 </button>
               </div>
 
-              <div className="p-5 sm:p-6 space-y-5">
+              <div className="p-4 sm:p-6 space-y-5">
                 {submitError && (
                   <AlertBanner
                     tone="error"

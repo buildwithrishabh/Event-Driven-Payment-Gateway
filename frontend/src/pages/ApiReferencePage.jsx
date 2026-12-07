@@ -119,7 +119,7 @@ export default function ApiReferencePage() {
 
       {/* Available Endpoints */}
       <section aria-labelledby="implemented-endpoints" className="space-y-3">
-        <div className="flex items-center justify-between px-1">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1">
           <h2 id="implemented-endpoints" className="text-sm font-semibold text-zinc-200">
             Available Endpoints ({filteredImplemented.length})
           </h2>

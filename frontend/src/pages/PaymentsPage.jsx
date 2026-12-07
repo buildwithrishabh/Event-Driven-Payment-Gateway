@@ -246,7 +246,7 @@ export default function PaymentsPage() {
             </details>
 
             <div className="flex justify-end pt-2">
-              <Button type="submit" loading={submitting} size="lg">
+              <Button type="submit" loading={submitting} size="lg" className="w-full sm:w-auto">
                 <Send className="h-4 w-4" /> Create payment
               </Button>
             </div>

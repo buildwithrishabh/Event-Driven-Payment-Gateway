@@ -156,10 +156,10 @@ export default function PaymentDetailPage() {
           {/* Main Transaction Card */}
           <div className="space-y-6">
             <Card>
-              <div className="flex flex-wrap items-center justify-between border-b border-[#232529] p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#232529] p-4 sm:p-6">
                 <div>
                   <p className="text-xs font-medium uppercase tracking-wider text-[#71717A]">Transaction amount</p>
-                  <p className="mt-1 text-3xl font-extrabold tracking-tight text-[#F4F4F5]">
+                  <p className="mt-1 text-2xl font-extrabold tracking-tight text-[#F4F4F5] sm:text-3xl">
                     {formatMoney(payment.amount, payment.currency)}
                   </p>
                   {refundedAmount > 0 && (
@@ -168,7 +168,7 @@ export default function PaymentDetailPage() {
                     </p>
                   )}
                 </div>
-                <div className="flex flex-col items-end gap-1.5">
+                <div className="flex flex-col items-start gap-1.5 sm:items-end">
                   <div className="flex items-center gap-1.5">
                     <span className={`chip text-xs ${status.className}`}>{status.label}</span>
                     {payment.refundStatus && payment.refundStatus !== "NONE" && (
@@ -183,7 +183,7 @@ export default function PaymentDetailPage() {
                 </div>
               </div>
 
-              <CardBody className="p-6">
+              <CardBody className="p-4 sm:p-6">
                 <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-[#71717A]">
                   Payment Information
                 </h3>
@@ -197,14 +197,14 @@ export default function PaymentDetailPage() {
                     </span>
                   </InfoRow>
                   <InfoRow label="Checkout URL">
-                    <span className="flex items-center gap-2">
+                    <span className="flex min-w-0 items-center gap-2">
                       <a
                         href={`/checkout/${payment._id}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="truncate font-mono text-xs font-medium text-indigo-400 hover:text-indigo-300 hover:underline max-w-[240px] inline-flex items-center gap-1"
+                        className="inline-flex min-w-0 max-w-[175px] sm:max-w-[240px] items-center gap-1 font-mono text-xs font-medium text-indigo-400 hover:text-indigo-300 hover:underline"
                       >
-                        <span>/checkout/{payment._id}</span>
+                        <span className="truncate">/checkout/{payment._id}</span>
                         <ExternalLink className="h-3 w-3 shrink-0" />
                       </a>
                       <CopyButton
@@ -247,7 +247,7 @@ export default function PaymentDetailPage() {
 
             {/* Refund History Table */}
             <Card>
-              <div className="flex flex-wrap items-center justify-between border-b border-[#232529] px-6 py-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#232529] px-4 py-3.5 sm:px-6 sm:py-4">
                 <div className="flex items-center gap-2.5">
                   <span className="grid h-8 w-8 place-items-center rounded-lg bg-rose-500/10 text-rose-400 border border-rose-500/20">
                     <RotateCcw className="h-4 w-4" />
@@ -354,7 +354,7 @@ export default function PaymentDetailPage() {
             {/* Processor & Integration Details */}
             {(payment.failureReason || payment.razorpayOrderId || payment.razorpayPaymentId) && (
               <Card>
-                <CardBody className="p-6">
+                <CardBody className="p-4 sm:p-6">
                   <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-[#71717A]">
                     Processor & Gateway Info
                   </h3>

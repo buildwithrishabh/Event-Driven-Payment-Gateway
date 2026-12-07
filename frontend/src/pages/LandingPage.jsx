@@ -528,7 +528,7 @@ export default function LandingPage() {
       {/* Footer */}
       <footer className="border-t border-[#222429] bg-[#0B0C0E] py-8 pb-[max(2rem,env(safe-area-inset-bottom))]">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 text-xs text-[#71717A] sm:flex-row sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-2 text-center">
             <BrandMark size="sm" />
             <span className="font-medium text-[#D4D4D8]">ClearLedger</span>
             <span>· Payments &amp; Balance Console</span>

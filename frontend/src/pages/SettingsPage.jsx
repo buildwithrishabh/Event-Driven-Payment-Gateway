@@ -37,7 +37,7 @@ export default function SettingsPage() {
             description="Your registered business details on ClearLedger."
             icon={Building2}
           />
-          <CardBody className="p-6">
+          <CardBody className="p-4 sm:p-6">
             <dl className="divide-y divide-[#1E2024]">
               <InfoRow label="Business Name" value={merchant?.name || "—"} />
               <InfoRow label="Contact Email" value={merchant?.email || "—"} />
@@ -60,7 +60,7 @@ export default function SettingsPage() {
             description="Your secret key used to authorize payments and connect your store."
             icon={KeyRound}
           />
-          <CardBody className="space-y-4 p-6">
+          <CardBody className="space-y-4 p-4 sm:p-6">
             <div className="flex items-center gap-2 rounded-xl border border-[#232529] bg-[#111215] p-3.5">
               <code className="min-w-0 flex-1 break-all font-mono text-xs font-medium text-zinc-200">
                 {revealKey ? apiKey : maskSecret(apiKey)}
@@ -68,7 +68,7 @@ export default function SettingsPage() {
               <CopyButton value={apiKey} showLabel={false} label="Copy API key" />
             </div>
 
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <Button
                 variant="secondary"
                 size="sm"
@@ -93,7 +93,7 @@ export default function SettingsPage() {
             </p>
           </div>
           {confirmSignOut ? (
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs text-rose-400 font-medium">Are you sure?</span>
               <Button variant="danger" size="sm" onClick={handleDisconnect}>
                 <LogOut className="h-3.5 w-3.5" /> Yes, sign out

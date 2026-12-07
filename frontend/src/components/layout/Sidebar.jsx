@@ -41,8 +41,8 @@ function SidebarInner({ onNavigate, showVersion = true }) {
   const initial = merchant?.name ? merchant.name.charAt(0).toUpperCase() : "M";
 
   return (
-    <div className="flex h-full flex-col border-r border-[#232529] bg-[#111215]">
-      <div className="flex h-14 items-center justify-between border-b border-[#222429] px-4">
+    <div className="flex h-full flex-col overflow-hidden border-r border-[#232529] bg-[#111215]">
+      <div className="flex h-14 shrink-0 items-center justify-between border-b border-[#222429] px-4 pr-14 lg:pr-4">
         <div className="flex items-center gap-2.5">
           <BrandMark size="md" />
           <span className="text-sm font-semibold tracking-tight text-[#F4F4F5]">ClearLedger</span>
@@ -96,11 +96,16 @@ export function Sidebar() {
 export function MobileSidebar({ open, onClose }) {
   useEffect(() => {
     if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     function handleKeyDown(e) {
       if (e.key === "Escape") onClose();
     }
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, [open, onClose]);
 
   if (!open) return null;
@@ -117,11 +122,11 @@ export function MobileSidebar({ open, onClose }) {
         onClick={onClose}
         aria-label="Close navigation"
       />
-      <div className="animate-slide-in absolute inset-y-0 left-0 w-72 max-w-[85%] pb-[env(safe-area-inset-bottom)] shadow-pop">
+      <div className="animate-slide-in absolute inset-y-0 left-0 flex h-[100dvh] max-h-[100dvh] w-72 max-w-[85vw] flex-col overflow-hidden pb-[env(safe-area-inset-bottom)] shadow-pop">
         <button
           type="button"
           onClick={onClose}
-          className="absolute right-2.5 top-2 grid h-10 w-10 place-items-center z-10 rounded-lg text-zinc-400 hover:bg-white/10 hover:text-white transition-colors"
+          className="absolute right-2 top-1.5 z-10 grid h-11 w-11 place-items-center rounded-lg text-zinc-400 transition-colors hover:bg-white/10 hover:text-white"
           aria-label="Close navigation"
         >
           <X className="h-5 w-5" />
