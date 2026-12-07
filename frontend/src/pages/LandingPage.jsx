@@ -2,125 +2,114 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
+  CheckCircle2,
   Code2,
+  CreditCard,
+  Lock,
   Menu,
+  ShieldCheck,
+  Smartphone,
+  Wallet,
   X,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext.jsx";
 import BrandMark from "../components/ui/BrandMark.jsx";
 import { buttonClassName } from "../components/ui/Button.jsx";
-import CopyButton from "../components/ui/CopyButton.jsx";
+import { PAYMENT_STATUS_STYLES, statusStyle } from "../lib/constants.js";
+import { formatMoney } from "../lib/format.js";
 
-const CREATE_PAYMENT_CURL = `curl -X POST /v1/payments \\
-  -H "x-api-key: sk_live_merchant_secret" \\
-  -H "Idempotency-Key: pay_01J9X8K2M4N7P3Q5" \\
-  -H "Content-Type: application/json" \\
-  -d '{
-    "amount": 25000,
-    "currency": "INR",
-    "customerName": "Aarav Mehta",
-    "customerEmail": "aarav@example.com"
-  }'`;
-
-const CREATE_PAYMENT_RESPONSE = `{
-  "paymentId": "671146869b8fa588ca752f92",
-  "amount": 25000,
-  "currency": "INR",
-  "status": "CREATED",
-  "createdAt": "2026-12-07T14:20:00.000Z"
-}`;
-
-const WEBHOOK_SAMPLE = `{
-  "event": "payment.succeeded",
-  "data": {
-    "paymentId": "671146869b8fa588ca752f92",
-    "razorpayOrderId": "order_P9xK2mN8qR1vT",
-    "razorpayPaymentId": "pay_P9xLA4sW9zM2b",
-    "amount": 25000,
-    "currency": "INR",
-    "status": "SUCCEEDED"
-  }
-}`;
-
-const LIFECYCLE_STAGES = [
+const WORKFLOW_STEPS = [
   {
     step: "01",
-    id: "created",
-    label: "Payment Created",
-    status: "CREATED",
-    endpoint: "POST /v1/payments",
-    summary:
-      "Redis SET NX acquires an idempotency lock while a MongoDB transaction writes the Payment and OutboxEvent atomically.",
-    detail: "Duplicate retries with the same Idempotency-Key replay the original 201 response; mismatched payloads are rejected.",
+    title: "Connect your store",
+    description:
+      "Create your store account in seconds and receive your private access key to sign in.",
   },
   {
     step: "02",
-    id: "verified",
-    label: "Checkout & Verification",
-    status: "PROCESSING",
-    endpoint: "POST /v1/checkout/verify",
-    summary:
-      "The customer completes payment via Razorpay. ClearLedger verifies the order match and HMAC-SHA256 signature before finalizing.",
-    detail: "Terminal FAILED payments cannot be resurrected through verification endpoints.",
+    title: "Accept a payment",
+    description:
+      "Generate a checkout link from your dashboard or website and let customers pay via Razorpay.",
   },
   {
     step: "03",
-    id: "ledger",
-    label: "Ledger Updated",
-    status: "SUCCEEDED",
-    endpoint: "LedgerEntry (CREDIT)",
-    summary:
-      "Within a single MongoDB transaction, the payment transitions to SUCCEEDED and an append-only CREDIT record is inserted.",
-    detail: "Unique partial indexes guarantee at most one CREDIT per payment and one DEBIT per refund.",
+    title: "Track & refund",
+    description:
+      "Watch payments move from pending to paid, and issue full or partial refunds whenever needed.",
   },
   {
     step: "04",
-    id: "webhook",
-    label: "Webhook Delivered",
-    status: "DELIVERED",
-    endpoint: "BullMQ · x-signature",
-    summary:
-      "After commit, the webhook queue signs the event payload with HMAC-SHA256 and dispatches it to your merchant URL.",
-    detail: "Private, loopback, and link-local destinations are blocked via SSRF validation before dispatch.",
+    title: "Review your balance",
+    description:
+      "See every payment collected and every refund deducted in one clear, permanent balance history.",
   },
 ];
 
-const SAFEGUARDS = [
+const SAMPLE_PAYMENTS = [
   {
-    label: "API Key Storage",
-    detail:
-      "Merchant keys are hashed with SHA-256 and cached in Redis for fast lookups; plain-text keys are never persisted.",
+    id: "pay_67114686",
+    customerName: "Aarav Mehta",
+    customerEmail: "aarav@example.com",
+    amount: 249900,
+    currency: "INR",
+    status: "SUCCEEDED",
+    time: "2m ago",
   },
   {
-    label: "Transactional Outbox",
-    detail:
-      "Payments and refunds commit their domain record and OutboxEvent in one MongoDB transaction so background jobs are never lost.",
+    id: "pay_67114592",
+    customerName: "Priya Nair",
+    customerEmail: "priya@store.in",
+    amount: 89900,
+    currency: "INR",
+    status: "PROCESSING",
+    time: "9m ago",
   },
   {
-    label: "Atomic Over-Refund Guard",
+    id: "pay_67114410",
+    customerName: "Rohan Kapoor",
+    customerEmail: "rohan@kapoor.co",
+    amount: 145000,
+    currency: "INR",
+    status: "SUCCEEDED",
+    time: "1h ago",
+    refundedAmount: 50000,
+  },
+];
+
+const MERCHANT_SAFEGUARDS = [
+  {
+    title: "No duplicate charges on retries",
     detail:
-      "Conditional MongoDB updates verify refundedAmount + requestedAmount <= amount inside a retrying transaction.",
+      "If a customer or app retries the same payment request during a slow connection, ClearLedger returns the original payment instead of charging twice.",
   },
   {
-    label: "Background Reconciliation",
+    title: "Confirmed before your balance updates",
     detail:
-      "A scheduled worker inspects stale PROCESSING payments and syncs their authoritative status from Razorpay.",
+      "Every payment confirmation is verified before a transaction is marked paid and added to your store balance.",
+  },
+  {
+    title: "Protected store access",
+    detail:
+      "Each store gets its own access key. ClearLedger stores only a one-way hash of your key, never the plain secret.",
+  },
+  {
+    title: "Recovery for interrupted payments",
+    detail:
+      "If a customer closes checkout mid-way or a confirmation is delayed, background checks sync the latest status from Razorpay.",
   },
 ];
 
 export default function LandingPage() {
   const { isConnected } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [heroTab, setHeroTab] = useState("request"); // request | webhook
-  const [activeStage, setActiveStage] = useState(0);
+  const [previewTab, setPreviewTab] = useState("payments"); // payments | balance
 
   const consolePath = isConnected ? "/" : "/connect";
   const consoleLabel = isConnected ? "Open Console" : "Connect Store";
-  const currentStage = LIFECYCLE_STAGES[activeStage];
 
   return (
     <div className="min-h-screen bg-[#0B0C0E] text-[#D4D4D8] flex flex-col">
-      {/* Top Bar */}
+      {/* Navigation */}
       <header className="sticky top-0 z-40 border-b border-[#222429] bg-[#0B0C0E]/90 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <Link to="/landing" className="flex items-center gap-2.5 shrink-0">
@@ -132,17 +121,17 @@ export default function LandingPage() {
             aria-label="Primary"
             className="hidden md:flex items-center gap-6 text-xs font-medium text-[#8E8E93]"
           >
-            <a href="#lifecycle" className="hover:text-[#FAFAFA] transition-colors">
-              Lifecycle
+            <a href="#workflow" className="hover:text-[#FAFAFA] transition-colors">
+              How it works
             </a>
-            <a href="#capabilities" className="hover:text-[#FAFAFA] transition-colors">
-              Capabilities
+            <a href="#features" className="hover:text-[#FAFAFA] transition-colors">
+              Features
             </a>
-            <a href="#safeguards" className="hover:text-[#FAFAFA] transition-colors">
-              Safeguards
+            <a href="#trust" className="hover:text-[#FAFAFA] transition-colors">
+              Trust
             </a>
             <Link to="/docs" className="hover:text-[#FAFAFA] transition-colors">
-              API Reference
+              For Developers
             </Link>
           </nav>
 
@@ -174,32 +163,32 @@ export default function LandingPage() {
           <div className="border-t border-[#222429] bg-[#111215] px-4 py-4 md:hidden animate-fade-in">
             <nav className="flex flex-col space-y-1">
               <a
-                href="#lifecycle"
+                href="#workflow"
                 onClick={() => setMobileMenuOpen(false)}
                 className="flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium text-[#D4D4D8] hover:bg-[#1A1C21]"
               >
-                Lifecycle
+                How it works
               </a>
               <a
-                href="#capabilities"
+                href="#features"
                 onClick={() => setMobileMenuOpen(false)}
                 className="flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium text-[#D4D4D8] hover:bg-[#1A1C21]"
               >
-                Capabilities
+                Features
               </a>
               <a
-                href="#safeguards"
+                href="#trust"
                 onClick={() => setMobileMenuOpen(false)}
                 className="flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium text-[#D4D4D8] hover:bg-[#1A1C21]"
               >
-                Safeguards
+                Trust
               </a>
               <Link
                 to="/docs"
                 onClick={() => setMobileMenuOpen(false)}
                 className="flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium text-[#D4D4D8] hover:bg-[#1A1C21]"
               >
-                API Reference
+                For Developers
               </Link>
             </nav>
             <div className="mt-3 pt-3 border-t border-[#222429] flex flex-col gap-2">
@@ -217,23 +206,22 @@ export default function LandingPage() {
       </header>
 
       <main className="flex-1">
-        {/* 1. Hero Section: Direct Infrastructure Positioning + Real API Workbench */}
+        {/* 1. Hero: Merchant Benefit + Realistic Console Preview */}
         <section className="border-b border-[#222429]">
           <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
-            <div className="grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
-              <div className="lg:col-span-6 space-y-6 lg:pt-2">
-                <p className="font-mono text-xs uppercase tracking-widest text-indigo-400">
-                  Payment Gateway &amp; Ledger Engine
+            <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
+              <div className="lg:col-span-6 space-y-6">
+                <p className="text-xs font-medium text-indigo-400">
+                  Merchant Payments &amp; Balance Console
                 </p>
 
                 <h1 className="text-3xl font-semibold tracking-tight text-[#FAFAFA] sm:text-4xl lg:text-[2.65rem] lg:leading-[1.12]">
-                  Idempotent payments backed by an append-only ledger.
+                  Accept payments, issue refunds, and track your balance in one place.
                 </h1>
 
                 <p className="max-w-lg text-sm leading-relaxed text-[#A1A1AA] sm:text-base">
-                  Create Razorpay-backed checkout sessions over REST, guard every write with
-                  Redis idempotency locks and transactional outbox events, and track every rupee
-                  across immutable credit and debit entries.
+                  Create hosted Razorpay checkout links in seconds, follow every customer payment
+                  from pending to paid, and keep a clear record of every rupee received or refunded.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -244,95 +232,128 @@ export default function LandingPage() {
                     {consoleLabel}
                     <ArrowRight className="h-4 w-4" />
                   </Link>
-                  <Link
-                    to="/docs"
+                  <a
+                    href="#workflow"
                     className={buttonClassName({ variant: "secondary", size: "lg" })}
                   >
-                    <Code2 className="h-4 w-4" />
-                    API Reference
-                  </Link>
+                    See how it works
+                  </a>
                 </div>
-
-                {/* Grounded Architectural Summary Row */}
-                <dl className="grid grid-cols-3 gap-4 border-t border-[#1E2024] pt-6 text-xs">
-                  <div>
-                    <dt className="text-[#71717A]">Currency</dt>
-                    <dd className="mt-1 font-mono font-medium text-[#E4E4E7]">INR (paise)</dd>
-                  </div>
-                  <div>
-                    <dt className="text-[#71717A]">Auth Header</dt>
-                    <dd className="mt-1 font-mono font-medium text-[#E4E4E7]">x-api-key</dd>
-                  </div>
-                  <div>
-                    <dt className="text-[#71717A]">Queue &amp; Store</dt>
-                    <dd className="mt-1 font-mono font-medium text-[#E4E4E7]">BullMQ · Mongo</dd>
-                  </div>
-                </dl>
               </div>
 
-              {/* Right: Real API Request / Webhook Inspector */}
+              {/* Right: Realistic Merchant Console Preview */}
               <div className="min-w-0 lg:col-span-6">
-                <div className="overflow-hidden rounded-lg border border-[#232529] bg-[#101114]">
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#222429] bg-[#141519] px-3 py-2">
-                    <div className="flex items-center gap-1" role="tablist" aria-label="API examples">
+                <div className="overflow-hidden rounded-lg border border-[#232529] bg-[#131417]">
+                  {/* Preview Topbar */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#222429] bg-[#101114] px-4 py-2.5">
+                    <div className="flex items-center gap-1" role="tablist" aria-label="Console preview">
                       <button
                         type="button"
                         role="tab"
-                        aria-selected={heroTab === "request"}
-                        onClick={() => setHeroTab("request")}
-                        className={`rounded-md px-2.5 py-1 font-mono text-xs transition-colors ${
-                          heroTab === "request"
-                            ? "bg-[#22242C] text-[#FAFAFA]"
+                        aria-selected={previewTab === "payments"}
+                        onClick={() => setPreviewTab("payments")}
+                        className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                          previewTab === "payments"
+                            ? "bg-[#1E2026] text-[#FAFAFA]"
                             : "text-[#8E8E93] hover:text-[#D4D4D8]"
                         }`}
                       >
-                        POST /v1/payments
+                        Payments
                       </button>
                       <button
                         type="button"
                         role="tab"
-                        aria-selected={heroTab === "webhook"}
-                        onClick={() => setHeroTab("webhook")}
-                        className={`rounded-md px-2.5 py-1 font-mono text-xs transition-colors ${
-                          heroTab === "webhook"
-                            ? "bg-[#22242C] text-[#FAFAFA]"
+                        aria-selected={previewTab === "balance"}
+                        onClick={() => setPreviewTab("balance")}
+                        className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                          previewTab === "balance"
+                            ? "bg-[#1E2026] text-[#FAFAFA]"
                             : "text-[#8E8E93] hover:text-[#D4D4D8]"
                         }`}
                       >
-                        payment.succeeded
+                        Balance History
                       </button>
                     </div>
-                    <CopyButton
-                      value={heroTab === "request" ? CREATE_PAYMENT_CURL : WEBHOOK_SAMPLE}
-                      showLabel={false}
-                      label="Copy code sample"
-                    />
+                    <span className="text-[11px] text-[#71717A]">Sample console view</span>
                   </div>
 
-                  {heroTab === "request" ? (
+                  {/* Summary Strip */}
+                  <div className="grid grid-cols-2 divide-x divide-[#1E2024] border-b border-[#222429] bg-[#111215]">
+                    <div className="p-4">
+                      <p className="text-[11px] text-[#8E8E93]">Available balance</p>
+                      <p className="mt-1 text-lg font-semibold text-[#FAFAFA] tabular-nums">
+                        {formatMoney(344900, "INR")}
+                      </p>
+                    </div>
+                    <div className="p-4">
+                      <p className="text-[11px] text-[#8E8E93]">Total collected</p>
+                      <p className="mt-1 text-lg font-semibold text-emerald-400 tabular-nums">
+                        {formatMoney(394900, "INR")}
+                      </p>
+                    </div>
+                  </div>
+
+                  {previewTab === "payments" ? (
                     <div className="divide-y divide-[#1E2024]">
-                      <pre className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-[#D4D4D8]">
-                        <code>{CREATE_PAYMENT_CURL}</code>
-                      </pre>
-                      <div className="bg-[#0C0D0F] p-4">
-                        <div className="mb-2 flex items-center justify-between text-[11px] font-mono">
-                          <span className="text-emerald-400">201 Created</span>
-                          <span className="text-[#71717A]">Atomic Payment + OutboxEvent</span>
-                        </div>
-                        <pre className="overflow-x-auto font-mono text-xs leading-relaxed text-[#A1A1AA]">
-                          <code>{CREATE_PAYMENT_RESPONSE}</code>
-                        </pre>
-                      </div>
+                      {SAMPLE_PAYMENTS.map((p) => {
+                        const st = statusStyle(PAYMENT_STATUS_STYLES, p.status);
+                        return (
+                          <div
+                            key={p.id}
+                            className="flex items-center justify-between gap-3 px-4 py-3 text-xs"
+                          >
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="font-medium text-[#F4F4F5]">{p.customerName}</span>
+                                <span className={`chip text-[10px] ${st.className}`}>{st.label}</span>
+                              </div>
+                              <p className="mt-0.5 truncate text-[11px] text-[#71717A]">
+                                {p.customerEmail} · {p.time}
+                              </p>
+                            </div>
+                            <div className="shrink-0 text-right tabular-nums">
+                              <p className="font-semibold text-[#F4F4F5]">
+                                {formatMoney(p.amount, p.currency)}
+                              </p>
+                              {p.refundedAmount && (
+                                <p className="text-[10px] text-rose-400">
+                                  -{formatMoney(p.refundedAmount, p.currency)} refunded
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
                   ) : (
-                    <div className="divide-y divide-[#1E2024]">
-                      <div className="flex flex-wrap items-center justify-between gap-2 bg-[#111215] px-4 py-2.5 font-mono text-[11px] text-[#8E8E93]">
-                        <span>Header: <code className="text-indigo-400">x-signature</code> (HMAC-SHA256)</span>
-                        <span>Delivered by BullMQ worker</span>
+                    <div className="divide-y divide-[#1E2024] text-xs">
+                      <div className="flex items-center justify-between gap-3 px-4 py-3">
+                        <div>
+                          <p className="font-medium text-[#F4F4F5]">Payment collected · Aarav Mehta</p>
+                          <p className="mt-0.5 text-[11px] text-[#71717A]">Credit · 2m ago</p>
+                        </div>
+                        <span className="font-semibold text-emerald-400 tabular-nums">
+                          +{formatMoney(249900, "INR")}
+                        </span>
                       </div>
-                      <pre className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-[#D4D4D8]">
-                        <code>{WEBHOOK_SAMPLE}</code>
-                      </pre>
+                      <div className="flex items-center justify-between gap-3 px-4 py-3">
+                        <div>
+                          <p className="font-medium text-[#F4F4F5]">Partial refund · Rohan Kapoor</p>
+                          <p className="mt-0.5 text-[11px] text-[#71717A]">Debit · 35m ago</p>
+                        </div>
+                        <span className="font-semibold text-rose-400 tabular-nums">
+                          -{formatMoney(50000, "INR")}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-3 px-4 py-3">
+                        <div>
+                          <p className="font-medium text-[#F4F4F5]">Payment collected · Rohan Kapoor</p>
+                          <p className="mt-0.5 text-[11px] text-[#71717A]">Credit · 1h ago</p>
+                        </div>
+                        <span className="font-semibold text-emerald-400 tabular-nums">
+                          +{formatMoney(145000, "INR")}
+                        </span>
+                      </div>
                     </div>
                   )}
                 </div>
@@ -341,231 +362,165 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* 2. Payment Lifecycle: Connected Interactive Sequence */}
-        <section id="lifecycle" className="border-b border-[#222429] bg-[#0D0E11] py-14 sm:py-18">
+        {/* 2. Merchant Workflow: Plain-Language 4-Step Journey */}
+        <section id="workflow" className="border-b border-[#222429] bg-[#0D0E11] py-14 sm:py-16">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="max-w-2xl">
-              <p className="font-mono text-xs uppercase tracking-widest text-indigo-400">
-                Payment Lifecycle
-              </p>
-              <h2 className="mt-2 text-2xl font-semibold tracking-tight text-[#FAFAFA] sm:text-3xl">
-                One payment, four verifiable state transitions
+              <p className="text-xs font-medium text-indigo-400">How it works</p>
+              <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-[#FAFAFA] sm:text-3xl">
+                From store setup to settled balance in four steps
               </h2>
-              <p className="mt-2.5 text-sm leading-relaxed text-[#8E8E93]">
-                Select any stage below to inspect how ClearLedger coordinates MongoDB transactions,
-                Razorpay verification, ledger accounting, and webhook delivery.
-              </p>
             </div>
 
-            {/* Connected Stepper */}
-            <div className="mt-8 grid gap-0 border border-[#222429] rounded-lg overflow-hidden md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-[#222429] bg-[#111215]">
-              {LIFECYCLE_STAGES.map((stage, idx) => {
-                const isSelected = idx === activeStage;
-                return (
-                  <button
-                    key={stage.id}
-                    type="button"
-                    onClick={() => setActiveStage(idx)}
-                    className={`flex flex-col items-start p-4 text-left transition-colors ${
-                      isSelected
-                        ? "bg-[#181A20]"
-                        : "hover:bg-[#15161A]"
-                    }`}
-                  >
-                    <div className="flex w-full items-center justify-between gap-2">
-                      <span
-                        className={`font-mono text-xs font-semibold ${
-                          isSelected ? "text-indigo-400" : "text-[#71717A]"
-                        }`}
-                      >
-                        {stage.step}
-                      </span>
-                      <span
-                        className={`font-mono text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded border ${
-                          isSelected
-                            ? "border-indigo-500/30 bg-indigo-500/10 text-indigo-300"
-                            : "border-[#26282E] bg-[#141519] text-[#8E8E93]"
-                        }`}
-                      >
-                        {stage.status}
-                      </span>
-                    </div>
-                    <span className="mt-3 text-sm font-semibold text-[#F4F4F5]">
-                      {stage.label}
-                    </span>
-                    <span className="mt-1 font-mono text-[11px] text-[#71717A]">
-                      {stage.endpoint}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Active Stage Detail Bar */}
-            <div className="mt-3 rounded-lg border border-[#222429] bg-[#131417] p-5 sm:p-6">
-              <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-                <div className="max-w-2xl space-y-1.5">
-                  <div className="flex items-center gap-2 font-mono text-xs text-indigo-400">
-                    <span>Step {currentStage.step}</span>
-                    <span className="text-[#52525B]">/</span>
-                    <span>{currentStage.endpoint}</span>
-                  </div>
-                  <p className="text-sm font-medium text-[#F4F4F5] leading-relaxed">
-                    {currentStage.summary}
-                  </p>
-                  <p className="text-xs text-[#8E8E93] leading-relaxed">
-                    {currentStage.detail}
-                  </p>
+            <div className="mt-8 grid divide-y divide-[#222429] overflow-hidden rounded-lg border border-[#222429] bg-[#111215] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+              {WORKFLOW_STEPS.map((item) => (
+                <div key={item.step} className="p-5 sm:p-6 space-y-2 border-b border-[#222429] sm:border-b-0">
+                  <span className="font-mono text-xs font-semibold text-indigo-400">
+                    {item.step}
+                  </span>
+                  <h3 className="text-sm font-semibold text-[#F4F4F5]">{item.title}</h3>
+                  <p className="text-xs leading-relaxed text-[#8E8E93]">{item.description}</p>
                 </div>
-                <div className="shrink-0 font-mono text-xs text-[#71717A]">
-                  Ref: <span className="text-[#D4D4D8]">pay_671146869b</span>
-                </div>
-              </div>
+              ))}
             </div>
           </div>
         </section>
 
-        {/* 3. Product Capabilities: Substantial Alternating Sections */}
-        <section id="capabilities" className="border-b border-[#222429] py-14 sm:py-20">
+        {/* 3. Product Features: Merchant-Visible Benefits with Real UI Previews */}
+        <section id="features" className="border-b border-[#222429] py-14 sm:py-20">
           <div className="mx-auto max-w-6xl space-y-16 px-4 sm:px-6 lg:px-8">
-            {/* Capability A: Immutable Double-Entry Ledger */}
+            {/* Feature 1: Hosted Checkout & Payment Tracking */}
             <div className="grid gap-8 lg:grid-cols-12 lg:items-center lg:gap-12">
               <div className="lg:col-span-5 space-y-3">
-                <p className="font-mono text-xs uppercase tracking-widest text-indigo-400">
-                  01 · Append-Only Ledger
-                </p>
+                <p className="text-xs font-medium text-indigo-400">Payment Tracking</p>
                 <h2 className="text-2xl font-semibold tracking-tight text-[#FAFAFA]">
-                  Every rupee tracked as immutable credits and debits
+                  Share a checkout link and follow every payment live
                 </h2>
                 <p className="text-sm leading-relaxed text-[#8E8E93]">
-                  Balances are derived directly via MongoDB aggregation from{" "}
-                  <code className="font-mono text-xs text-[#D4D4D8]">LedgerEntry</code>{" "}
-                  documents—never from mutable balance counters. Mongoose middleware blocks{" "}
-                  <code className="font-mono text-xs text-[#D4D4D8]">updateOne</code>,{" "}
-                  <code className="font-mono text-xs text-[#D4D4D8]">findOneAndUpdate</code>,
-                  and delete operations at the model layer.
+                  Create a payment request with your customer&apos;s name, email, and amount.
+                  ClearLedger hosts the checkout page with UPI, Cards, NetBanking, and Wallets via
+                  Razorpay, and updates the payment status automatically.
                 </p>
-                <div className="pt-1">
-                  <Link
-                    to="/docs"
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-400 hover:text-indigo-300"
-                  >
-                    Inspect ledger endpoints <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-                </div>
               </div>
 
               <div className="min-w-0 lg:col-span-7">
-                <div className="overflow-x-auto rounded-lg border border-[#222429] bg-[#111215]">
-                  <table className="w-full text-left text-xs">
-                    <thead>
-                      <tr>
-                        <th className="px-4 py-2.5">Entry</th>
-                        <th className="px-4 py-2.5">Type</th>
-                        <th className="px-4 py-2.5">Reference</th>
-                        <th className="px-4 py-2.5 text-right">Amount</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#1E2024] font-mono">
-                      <tr>
-                        <td className="px-4 py-3 text-[#D4D4D8]">Payment collected</td>
-                        <td className="px-4 py-3 text-emerald-400">CREDIT</td>
-                        <td className="px-4 py-3 text-[#8E8E93]">pay_67114686</td>
-                        <td className="px-4 py-3 text-right font-semibold text-emerald-400">+₹250.00</td>
-                      </tr>
-                      <tr>
-                        <td className="px-4 py-3 text-[#D4D4D8]">Partial refund</td>
-                        <td className="px-4 py-3 text-rose-400">DEBIT</td>
-                        <td className="px-4 py-3 text-[#8E8E93]">rfn_9a2c4410</td>
-                        <td className="px-4 py-3 text-right font-semibold text-rose-400">-₹100.00</td>
-                      </tr>
-                      <tr className="bg-[#0E0F12]">
-                        <td colSpan={3} className="px-4 py-2.5 font-sans text-xs font-medium text-[#8E8E93]">
-                          Derived Available Balance (<code className="font-mono">SUM(CREDIT) - SUM(DEBIT)</code>)
-                        </td>
-                        <td className="px-4 py-2.5 text-right font-semibold text-[#FAFAFA]">₹150.00</td>
-                      </tr>
-                    </tbody>
-                  </table>
+                <div className="rounded-lg border border-[#222429] bg-[#131417] p-5 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1E2024] pb-3.5">
+                    <div>
+                      <p className="text-[11px] text-[#8E8E93]">Hosted checkout preview</p>
+                      <p className="mt-0.5 text-xl font-semibold text-[#FAFAFA] tabular-nums">
+                        {formatMoney(249900, "INR")}
+                      </p>
+                    </div>
+                    <span className="chip border-amber-500/20 bg-amber-500/10 text-amber-400 text-[11px]">
+                      Awaiting customer
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 text-center text-xs">
+                    {[
+                      { icon: Smartphone, label: "UPI" },
+                      { icon: CreditCard, label: "Cards" },
+                      { icon: ShieldCheck, label: "NetBanking" },
+                      { icon: Wallet, label: "Wallets" },
+                    ].map((m) => {
+                      const Icon = m.icon;
+                      return (
+                        <div
+                          key={m.label}
+                          className="flex flex-col items-center gap-1.5 rounded-lg border border-[#222429] bg-[#101114] p-3"
+                        >
+                          <Icon className="h-4 w-4 text-indigo-400" />
+                          <span className="font-medium text-[#E4E4E7]">{m.label}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <div className="flex items-center justify-center gap-2 rounded-lg bg-indigo-600 py-2.5 text-xs font-medium text-white">
+                    <Lock className="h-3.5 w-3.5" />
+                    Pay ₹2,499.00
+                  </div>
                 </div>
               </div>
             </div>
 
-            {/* Capability B: Atomic Partial & Full Refunds */}
+            {/* Feature 2: Full & Partial Refunds */}
             <div className="grid gap-8 border-t border-[#1E2024] pt-14 lg:grid-cols-12 lg:items-center lg:gap-12">
               <div className="min-w-0 order-2 lg:order-1 lg:col-span-7">
-                <div className="divide-y divide-[#1E2024] rounded-lg border border-[#222429] bg-[#111215] font-mono text-xs">
-                  <div className="flex items-center justify-between px-4 py-3 text-[#8E8E93]">
-                    <span>POST /v1/refunds</span>
-                    <span className="text-emerald-400">202 Accepted</span>
+                <div className="rounded-lg border border-[#222429] bg-[#131417] p-5 space-y-4">
+                  <div className="flex items-center justify-between border-b border-[#1E2024] pb-3 text-xs">
+                    <span className="font-medium text-[#F4F4F5]">Refund summary · Rohan Kapoor</span>
+                    <span className="chip border-amber-500/20 bg-amber-500/10 text-amber-400 text-[10px]">
+                      Partially Refunded
+                    </span>
                   </div>
-                  <div className="grid grid-cols-2 gap-4 p-4 sm:grid-cols-3">
-                    <div>
-                      <p className="font-sans text-[11px] text-[#71717A]">Original Payment</p>
-                      <p className="mt-1 text-sm font-semibold text-[#FAFAFA]">₹250.00</p>
+                  <div className="grid grid-cols-3 gap-3 text-xs tabular-nums">
+                    <div className="rounded-lg border border-[#222429] bg-[#101114] p-3">
+                      <p className="text-[11px] text-[#71717A]">Paid</p>
+                      <p className="mt-1 text-sm font-semibold text-[#FAFAFA]">₹1,450.00</p>
                     </div>
-                    <div>
-                      <p className="font-sans text-[11px] text-[#71717A]">Refunded</p>
-                      <p className="mt-1 text-sm font-semibold text-rose-400">₹100.00</p>
+                    <div className="rounded-lg border border-[#222429] bg-[#101114] p-3">
+                      <p className="text-[11px] text-[#71717A]">Refunded</p>
+                      <p className="mt-1 text-sm font-semibold text-rose-400">₹500.00</p>
                     </div>
-                    <div>
-                      <p className="font-sans text-[11px] text-[#71717A]">Remaining</p>
-                      <p className="mt-1 text-sm font-semibold text-emerald-400">₹150.00</p>
+                    <div className="rounded-lg border border-[#222429] bg-[#101114] p-3">
+                      <p className="text-[11px] text-[#71717A]">Remaining</p>
+                      <p className="mt-1 text-sm font-semibold text-emerald-400">₹950.00</p>
                     </div>
-                  </div>
-                  <div className="bg-[#0C0D0F] px-4 py-3 text-[11px] text-[#8E8E93]">
-                    Guard: <code className="text-[#D4D4D8]">$lte: [&#123; $add: ["$refundedAmount", refundAmount] &#125;, "$amount"]</code>
                   </div>
                 </div>
               </div>
 
               <div className="order-1 lg:order-2 lg:col-span-5 space-y-3">
-                <p className="font-mono text-xs uppercase tracking-widest text-indigo-400">
-                  02 · Refunds &amp; Concurrency Safety
-                </p>
+                <p className="text-xs font-medium text-indigo-400">Refund Visibility</p>
                 <h2 className="text-2xl font-semibold tracking-tight text-[#FAFAFA]">
-                  Full and partial refunds without over-refund races
+                  Issue full or partial refunds without guesswork
                 </h2>
                 <p className="text-sm leading-relaxed text-[#8E8E93]">
-                  Concurrent refund requests execute inside retrying MongoDB transactions with an
-                  atomic conditional balance check. If an upstream Razorpay refund fails, a
-                  compensating rollback restores the refundable amount.
+                  Return the full amount or any partial balance directly from a payment&apos;s
+                  detail page. ClearLedger tracks what has already been refunded so you never
+                  accidentally refund more than the customer paid.
                 </p>
               </div>
             </div>
 
-            {/* Capability C: Signed Webhooks & Reconciliation */}
+            {/* Feature 3: Balance History & Store Alerts */}
             <div className="grid gap-8 border-t border-[#1E2024] pt-14 lg:grid-cols-12 lg:items-center lg:gap-12">
               <div className="lg:col-span-5 space-y-3">
-                <p className="font-mono text-xs uppercase tracking-widest text-indigo-400">
-                  03 · Webhooks &amp; Reconciliation
-                </p>
+                <p className="text-xs font-medium text-indigo-400">Ledger &amp; Alerts</p>
                 <h2 className="text-2xl font-semibold tracking-tight text-[#FAFAFA]">
-                  Verified delivery and automatic status recovery
+                  Every rupee accounted for, plus instant store alerts
                 </h2>
                 <p className="text-sm leading-relaxed text-[#8E8E93]">
-                  Inbound Razorpay webhooks require a configured{" "}
-                  <code className="font-mono text-xs text-[#D4D4D8]">x-razorpay-signature</code>,
-                  and outbound merchant webhooks are signed with HMAC-SHA256. A background
-                  reconciliation worker checks stalled{" "}
-                  <code className="font-mono text-xs text-[#D4D4D8]">PROCESSING</code> payments so
-                  confirmed charges never stay stuck.
+                  Your store balance is always calculated from your complete credit and debit
+                  history, and your analytics page breaks down gross volume, success rate, and
+                  refund rate over 7, 30, or 90 days. Configure a store URL to get notified whenever
+                  a payment succeeds or fails.
                 </p>
               </div>
 
               <div className="min-w-0 lg:col-span-7">
-                <div className="divide-y divide-[#1E2024] rounded-lg border border-[#222429] bg-[#111215] text-xs">
-                  <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-                    <span className="font-mono text-[#D4D4D8]">Inbound · /v1/webhooks/razorpay</span>
-                    <span className="font-mono text-emerald-400">x-razorpay-signature</span>
+                <div className="divide-y divide-[#1E2024] rounded-lg border border-[#222429] bg-[#131417] text-xs">
+                  <div className="flex items-center justify-between px-4 py-3">
+                    <span className="font-medium text-[#F4F4F5]">Balance history</span>
+                    <span className="text-[#71717A]">Credits &amp; debits</span>
                   </div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-                    <span className="font-mono text-[#D4D4D8]">Outbound · Merchant webhookUrl</span>
-                    <span className="font-mono text-indigo-400">SSRF-checked · x-signature</span>
+                  <div className="flex items-center justify-between px-4 py-3">
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+                      <span className="text-[#D4D4D8]">Payment collected</span>
+                    </div>
+                    <span className="font-semibold text-emerald-400 tabular-nums">+₹2,499.00</span>
                   </div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-                    <span className="font-mono text-[#D4D4D8]">Reconciliation Worker</span>
-                    <span className="font-mono text-[#8E8E93]">Syncs stale PROCESSING intents</span>
+                  <div className="flex items-center justify-between px-4 py-3">
+                    <div className="flex items-center gap-2">
+                      <span className="h-2 w-2 rounded-full bg-rose-400 ml-0.5 mr-1" />
+                      <span className="text-[#D4D4D8]">Partial refund issued</span>
+                    </div>
+                    <span className="font-semibold text-rose-400 tabular-nums">-₹500.00</span>
+                  </div>
+                  <div className="flex items-center justify-between bg-[#101114] px-4 py-3">
+                    <span className="font-medium text-[#A1A1AA]">Net store balance</span>
+                    <span className="font-semibold text-[#FAFAFA] tabular-nums">₹1,999.00</span>
                   </div>
                 </div>
               </div>
@@ -573,32 +528,30 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* 4. Trust & Technical Safeguards: Clean Hairline Specification List */}
-        <section id="safeguards" className="border-b border-[#222429] bg-[#0D0E11] py-14 sm:py-18">
+        {/* 4. Trust Section: Plain-Language Merchant Safeguards */}
+        <section id="trust" className="border-b border-[#222429] bg-[#0D0E11] py-14 sm:py-16">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
               <div className="lg:col-span-4 space-y-2">
-                <p className="font-mono text-xs uppercase tracking-widest text-indigo-400">
-                  Architecture &amp; Safeguards
-                </p>
+                <p className="text-xs font-medium text-indigo-400">Built-in Safeguards</p>
                 <h2 className="text-2xl font-semibold tracking-tight text-[#FAFAFA]">
-                  Built around verifiable invariants
+                  Designed to keep your store records accurate
                 </h2>
                 <p className="text-xs leading-relaxed text-[#8E8E93]">
-                  Implemented directly in the Express API, Mongoose schemas, and BullMQ workers.
+                  Practical protections built directly into the payment and ledger flow.
                 </p>
               </div>
 
               <dl className="lg:col-span-8 divide-y divide-[#1E2024] border-y border-[#1E2024]">
-                {SAFEGUARDS.map((item) => (
+                {MERCHANT_SAFEGUARDS.map((item) => (
                   <div
-                    key={item.label}
-                    className="grid gap-2 py-4 sm:grid-cols-12 sm:items-baseline sm:gap-6"
+                    key={item.title}
+                    className="grid gap-1.5 py-4 sm:grid-cols-12 sm:items-baseline sm:gap-6"
                   >
-                    <dt className="sm:col-span-4 text-sm font-medium text-[#F4F4F5]">
-                      {item.label}
+                    <dt className="sm:col-span-5 text-sm font-medium text-[#F4F4F5]">
+                      {item.title}
                     </dt>
-                    <dd className="sm:col-span-8 text-xs leading-relaxed text-[#8E8E93]">
+                    <dd className="sm:col-span-7 text-xs leading-relaxed text-[#8E8E93]">
                       {item.detail}
                     </dd>
                   </div>
@@ -608,25 +561,49 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* 5. Final CTA */}
-        <section className="py-14 sm:py-18">
+        {/* 5. Compact Secondary Section: For Developers */}
+        <section className="border-b border-[#222429] py-10 sm:py-12">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col items-start justify-between gap-6 border border-[#222429] rounded-lg bg-[#111215] p-6 sm:flex-row sm:items-center sm:p-8">
-              <div className="max-w-xl space-y-1.5">
-                <h2 className="text-xl font-semibold tracking-tight text-[#FAFAFA]">
-                  Inspect the console or test the API
+            <div className="flex flex-col justify-between gap-5 rounded-lg border border-[#222429] bg-[#111215] p-5 sm:flex-row sm:items-center sm:p-6">
+              <div className="max-w-2xl space-y-1">
+                <p className="font-mono text-[11px] uppercase tracking-wider text-[#8E8E93]">
+                  For Developers
+                </p>
+                <h2 className="text-base font-semibold text-[#FAFAFA]">
+                  Integrating ClearLedger into your own app or backend?
                 </h2>
-                <p className="text-xs sm:text-sm leading-relaxed text-[#8E8E93]">
-                  Register a merchant account to generate your API key, create a checkout link,
-                  and watch ledger entries and analytics update in real time.
+                <p className="text-xs leading-relaxed text-[#8E8E93]">
+                  Use the REST API with <code className="font-mono text-[#D4D4D8]">x-api-key</code>{" "}
+                  authentication, <code className="font-mono text-[#D4D4D8]">Idempotency-Key</code>{" "}
+                  headers, and HMAC-signed webhooks.
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-                <Link to="/docs" className={buttonClassName({ variant: "secondary", size: "md" })}>
-                  <Code2 className="h-4 w-4" />
-                  API Docs
-                </Link>
-                <Link to={consolePath} className={buttonClassName({ variant: "primary", size: "md" })}>
+              <Link
+                to="/docs"
+                className={buttonClassName({ variant: "secondary", size: "md", className: "shrink-0" })}
+              >
+                <Code2 className="h-4 w-4" />
+                Read API Reference
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* 6. Final Merchant CTA */}
+        <section className="py-14 sm:py-18">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
+              <div className="max-w-xl space-y-1.5">
+                <h2 className="text-2xl font-semibold tracking-tight text-[#FAFAFA]">
+                  Start managing your store payments
+                </h2>
+                <p className="text-sm leading-relaxed text-[#8E8E93]">
+                  Connect your store or create a new merchant account to start accepting payments
+                  and tracking your balance.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
+                <Link to={consolePath} className={buttonClassName({ variant: "primary", size: "lg" })}>
                   {consoleLabel}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
@@ -642,7 +619,7 @@ export default function LandingPage() {
           <div className="flex flex-wrap items-center justify-center gap-2 text-center">
             <BrandMark size="sm" />
             <span className="font-medium text-[#D4D4D8]">ClearLedger</span>
-            <span>· Event-Driven Payment Gateway &amp; Ledger Engine</span>
+            <span>· Payments &amp; Balance Console</span>
           </div>
           <div className="flex items-center gap-5">
             <Link to="/docs" className="hover:text-[#D4D4D8] transition-colors">
