@@ -9,6 +9,7 @@ import {
   Code2,
   Settings,
   LayoutDashboard,
+  BarChart3,
   ArrowRight,
   X,
 } from "lucide-react";
@@ -19,6 +20,7 @@ import { useAuth } from "../../context/AuthContext.jsx";
 
 const QUICK_PAGES = [
   { title: "Overview", path: "/", icon: LayoutDashboard },
+  { title: "Analytics", path: "/analytics", icon: BarChart3 },
   { title: "Payments", path: "/payments", icon: CreditCard },
   { title: "Refunds", path: "/refunds", icon: RotateCcw },
   { title: "Ledger", path: "/ledger", icon: BookText },

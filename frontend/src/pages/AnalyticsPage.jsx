@@ -1,0 +1,565 @@
+import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import {
+  ArrowRight,
+  BarChart3,
+  CheckCircle2,
+  CreditCard,
+  IndianRupee,
+  RefreshCw,
+  RotateCcw,
+  TrendingUp,
+} from "lucide-react";
+import { ApiError, getAnalytics, getLedgerEntries, getPayments } from "../lib/api.js";
+import { formatMoney } from "../lib/format.js";
+import { PAYMENT_STATUS_STYLES, statusStyle } from "../lib/constants.js";
+import { useAuth } from "../context/AuthContext.jsx";
+import { useFetch } from "../hooks/useFetch.js";
+import PageHeader from "../components/ui/PageHeader.jsx";
+import StatCard from "../components/ui/StatCard.jsx";
+import Button, { buttonClassName } from "../components/ui/Button.jsx";
+import AlertBanner from "../components/ui/AlertBanner.jsx";
+import EmptyState from "../components/ui/EmptyState.jsx";
+import { Card, CardBody, CardHeader } from "../components/ui/Card.jsx";
+import { SkeletonCard } from "../components/ui/Skeleton.jsx";
+
+const RANGES = [
+  { id: "7d", label: "7D", days: 7 },
+  { id: "30d", label: "30D", days: 30 },
+  { id: "90d", label: "90D", days: 90 },
+];
+
+const STATUS_BAR_COLORS = {
+  SUCCEEDED: "bg-emerald-500",
+  PROCESSING: "bg-amber-400",
+  CREATED: "bg-indigo-400",
+  FAILED: "bg-rose-500",
+  CANCELLED: "bg-zinc-500",
+};
+
+function toDateKey(date) {
+  return date.toISOString().slice(0, 10);
+}
+
+function formatShortDate(dateKey) {
+  const [y, m, d] = dateKey.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.toLocaleDateString("en-IN", { month: "short", day: "numeric", timeZone: "UTC" });
+}
+
+function buildFallbackFromLists(payments, entries, days) {
+  const sinceMs = Date.now() - days * 24 * 60 * 60 * 1000;
+  const statusMap = new Map();
+
+  for (const p of payments) {
+    if (new Date(p.createdAt).getTime() < sinceMs) continue;
+    const key = p.status || "CREATED";
+    const cur = statusMap.get(key) || { _id: key, count: 0, volume: 0, refunded: 0 };
+    cur.count += 1;
+    cur.volume += p.amount || 0;
+    cur.refunded += p.refundedAmount || 0;
+    statusMap.set(key, cur);
+  }
+
+  const ledgerMap = new Map();
+  for (const entry of entries) {
+    const dt = new Date(entry.createdAt);
+    if (dt.getTime() < sinceMs) continue;
+    const dateKey = toDateKey(dt);
+    const type = entry.type || "CREDIT";
+    const mapKey = `${dateKey}:${type}`;
+    const cur = ledgerMap.get(mapKey) || {
+      _id: { date: dateKey, type },
+      total: 0,
+      count: 0,
+    };
+    cur.total += entry.amount || 0;
+    cur.count += 1;
+    ledgerMap.set(mapKey, cur);
+  }
+
+  return {
+    days,
+    fallback: true,
+    paymentStats: Array.from(statusMap.values()),
+    dailyLedger: Array.from(ledgerMap.values()).sort((a, b) =>
+      a._id.date.localeCompare(b._id.date),
+    ),
+  };
+}
+
+export default function AnalyticsPage() {
+  const { apiKey, isConnected } = useAuth();
+  const [range, setRange] = useState("30d");
+  const [seriesFilter, setSeriesFilter] = useState("all"); // all | credits | debits
+  const [activeIndex, setActiveIndex] = useState(null);
+
+  const days = RANGES.find((r) => r.id === range)?.days || 30;
+
+  const analyticsFetch = useFetch(
+    async () => {
+      try {
+        return await getAnalytics(apiKey, range);
+      } catch (err) {
+        // Fallback to recent payments + ledger entries if /v1/ledger/analytics is not mounted yet
+        if (err instanceof ApiError && (err.status === 404 || err.status === 501)) {
+          const [paymentsRes, entriesRes] = await Promise.all([
+            getPayments(apiKey, { page: 1, limit: 50 }),
+            getLedgerEntries(apiKey, { page: 1, limit: 50 }),
+          ]);
+          return buildFallbackFromLists(
+            paymentsRes?.data || [],
+            entriesRes?.data || [],
+            days,
+          );
+        }
+        throw err;
+      }
+    },
+    [apiKey, range],
+    { enabled: isConnected },
+  );
+
+  const payload = analyticsFetch.data;
+  const isFallback = Boolean(payload?.fallback);
+
+  const { kpis, statusBreakdown, timeline, maxVal } = useMemo(() => {
+    const stats = payload?.paymentStats || [];
+    const daily = payload?.dailyLedger || [];
+
+    let totalAttempts = 0;
+    let totalVolume = 0;
+    let succeededCount = 0;
+    let succeededVolume = 0;
+    let totalRefunded = 0;
+
+    for (const row of stats) {
+      totalAttempts += row.count || 0;
+      totalVolume += row.volume || 0;
+      totalRefunded += row.refunded || 0;
+      if (row._id === "SUCCEEDED") {
+        succeededCount += row.count || 0;
+        succeededVolume += row.volume || 0;
+      }
+    }
+
+    const successRate =
+      totalAttempts > 0 ? Math.round((succeededCount / totalAttempts) * 1000) / 10 : 0;
+    const avgTicket = succeededCount > 0 ? Math.round(succeededVolume / succeededCount) : 0;
+    const refundRate =
+      succeededVolume > 0 ? Math.round((totalRefunded / succeededVolume) * 1000) / 10 : 0;
+
+    const statusOrder = ["SUCCEEDED", "PROCESSING", "CREATED", "FAILED", "CANCELLED"];
+    const breakdown = statusOrder
+      .map((statusKey) => {
+        const match = stats.find((s) => s._id === statusKey);
+        const count = match?.count || 0;
+        const volume = match?.volume || 0;
+        const pct = totalAttempts > 0 ? Math.round((count / totalAttempts) * 100) : 0;
+        return { status: statusKey, count, volume, pct };
+      })
+      .filter((item) => item.count > 0 || item.status === "SUCCEEDED" || item.status === "FAILED");
+
+    // Build continuous daily timeline
+    const byDate = new Map();
+    for (const entry of daily) {
+      const dateKey = entry?._id?.date;
+      const type = entry?._id?.type;
+      if (!dateKey) continue;
+      const rec = byDate.get(dateKey) || { date: dateKey, credits: 0, debits: 0, count: 0 };
+      if (type === "CREDIT") rec.credits += entry.total || 0;
+      if (type === "DEBIT") rec.debits += entry.total || 0;
+      rec.count += entry.count || 0;
+      byDate.set(dateKey, rec);
+    }
+
+    const series = [];
+    const today = new Date();
+    for (let i = days - 1; i >= 0; i--) {
+      const dt = new Date(today.getTime() - i * 24 * 60 * 60 * 1000);
+      const key = toDateKey(dt);
+      const found = byDate.get(key) || { date: key, credits: 0, debits: 0, count: 0 };
+      series.push(found);
+    }
+
+    let peak = 0;
+    for (const pt of series) {
+      if (seriesFilter !== "debits") peak = Math.max(peak, pt.credits);
+      if (seriesFilter !== "credits") peak = Math.max(peak, pt.debits);
+    }
+
+    return {
+      kpis: {
+        totalAttempts,
+        totalVolume,
+        succeededCount,
+        succeededVolume,
+        totalRefunded,
+        successRate,
+        avgTicket,
+        refundRate,
+      },
+      statusBreakdown: breakdown,
+      timeline: series,
+      maxVal: peak || 100,
+    };
+  }, [payload, days, seriesFilter]);
+
+  const activePoint =
+    activeIndex != null && timeline[activeIndex]
+      ? timeline[activeIndex]
+      : timeline[timeline.length - 1] || null;
+
+  const hasChartActivity = timeline.some((d) => d.credits > 0 || d.debits > 0);
+
+  return (
+    <div className="animate-fade-in space-y-6">
+      <PageHeader
+        title="Analytics"
+        description="Interactive revenue trends, conversion rates, and refund activity."
+        icon={BarChart3}
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <div
+              role="group"
+              aria-label="Time range"
+              className="inline-flex rounded-lg border border-[#26282E] bg-[#111215] p-0.5"
+            >
+              {RANGES.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setRange(item.id);
+                    setActiveIndex(null);
+                  }}
+                  className={`min-h-[34px] rounded-md px-2.5 text-xs font-medium transition-colors sm:min-h-0 sm:py-1 ${
+                    range === item.id
+                      ? "bg-indigo-600 text-white shadow-2xs"
+                      : "text-[#8E8E93] hover:text-[#F4F4F5]"
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={analyticsFetch.refresh}
+              loading={analyticsFetch.loading}
+            >
+              <RefreshCw className="h-3.5 w-3.5" /> Refresh
+            </Button>
+          </div>
+        }
+      />
+
+      {isFallback && (
+        <AlertBanner
+          tone="info"
+          title="Showing recent activity preview"
+          description="Mount GET /v1/ledger/analytics on the backend for full historical aggregation across all pages."
+        />
+      )}
+
+      {/* KPI Metrics Row */}
+      {analyticsFetch.loading && !payload ? (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[0, 1, 2, 3].map((i) => (
+            <SkeletonCard key={i} />
+          ))}
+        </div>
+      ) : analyticsFetch.error ? (
+        <AlertBanner
+          tone="error"
+          title="Unable to load analytics"
+          description={analyticsFetch.error.message}
+          action={
+            <Button variant="secondary" size="sm" onClick={analyticsFetch.refresh}>
+              <RefreshCw className="h-3.5 w-3.5" /> Try again
+            </Button>
+          }
+        />
+      ) : (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <StatCard
+              label={`Gross Volume (${range.toUpperCase()})`}
+              icon={IndianRupee}
+              tone="brand"
+              value={formatMoney(kpis.succeededVolume, "INR")}
+              sublabel={`${kpis.succeededCount} succeeded payment${kpis.succeededCount === 1 ? "" : "s"}`}
+            />
+            <StatCard
+              label="Success Rate"
+              icon={CheckCircle2}
+              tone="success"
+              value={`${kpis.successRate}%`}
+              sublabel={`${kpis.succeededCount} of ${kpis.totalAttempts} attempts`}
+            />
+            <StatCard
+              label="Avg. Ticket Size"
+              icon={TrendingUp}
+              tone="brand"
+              value={formatMoney(kpis.avgTicket, "INR")}
+              sublabel="Average settled payment"
+            />
+            <StatCard
+              label="Refund Rate"
+              icon={RotateCcw}
+              tone={kpis.refundRate > 10 ? "warning" : "neutral"}
+              value={`${kpis.refundRate}%`}
+              sublabel={`${formatMoney(kpis.totalRefunded, "INR")} refunded`}
+            />
+          </div>
+
+          {/* Interactive Charts & Status Breakdown */}
+          <div className="grid gap-5 lg:grid-cols-12">
+            {/* Revenue vs Refunds Interactive SVG Chart */}
+            <Card className="min-w-0 lg:col-span-8">
+              <CardHeader
+                title="Revenue vs. Refunds"
+                description={`Daily ledger credits and debits over the last ${days} days. Hover or tap any bar to inspect.`}
+                action={
+                  <div className="inline-flex rounded-lg border border-[#26282E] bg-[#111215] p-0.5 text-[11px]">
+                    {[
+                      { id: "all", label: "All" },
+                      { id: "credits", label: "Credits" },
+                      { id: "debits", label: "Debits" },
+                    ].map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setSeriesFilter(opt.id)}
+                        className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
+                          seriesFilter === opt.id
+                            ? "bg-[#1E2026] text-[#FAFAFA]"
+                            : "text-[#8E8E93] hover:text-[#E4E4E7]"
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                }
+              />
+              <CardBody className="space-y-4">
+                {/* Interactive Inspector Strip */}
+                {activePoint && (
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#232529] bg-[#101114] px-3.5 py-2.5 text-xs">
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono font-semibold text-[#FAFAFA]">
+                        {formatShortDate(activePoint.date)}
+                      </span>
+                      <span className="text-[#71717A]">
+                        · {activePoint.count} ledger {activePoint.count === 1 ? "entry" : "entries"}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-4 tabular-nums">
+                      {seriesFilter !== "debits" && (
+                        <span className="flex items-center gap-1.5 text-emerald-400 font-semibold">
+                          <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                          +{formatMoney(activePoint.credits, "INR")}
+                        </span>
+                      )}
+                      {seriesFilter !== "credits" && (
+                        <span className="flex items-center gap-1.5 text-rose-400 font-semibold">
+                          <span className="h-2 w-2 rounded-full bg-rose-400" />
+                          -{formatMoney(activePoint.debits, "INR")}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {hasChartActivity ? (
+                  <div className="w-full overflow-x-auto">
+                    <svg
+                      viewBox="0 0 720 220"
+                      className="h-52 w-full min-w-[300px] select-none"
+                      role="img"
+                      aria-label="Daily revenue and refunds bar chart"
+                    >
+                      {/* Horizontal grid lines */}
+                      {[0.25, 0.5, 0.75, 1].map((ratio) => {
+                        const y = 185 - ratio * 155;
+                        return (
+                          <line
+                            key={ratio}
+                            x1="8"
+                            x2="712"
+                            y1={y}
+                            y2={y}
+                            stroke="#222429"
+                            strokeDasharray="3 3"
+                          />
+                        );
+                      })}
+                      <line x1="8" x2="712" y1="185" y2="185" stroke="#2A2D35" />
+
+                      {timeline.map((pt, idx) => {
+                        const slotW = 704 / timeline.length;
+                        const xCenter = 8 + idx * slotW + slotW / 2;
+                        const barW = Math.max(2, Math.min(14, slotW * 0.34));
+                        const creditH = (pt.credits / maxVal) * 155;
+                        const debitH = (pt.debits / maxVal) * 155;
+                        const isActive =
+                          activeIndex === idx ||
+                          (activeIndex == null && idx === timeline.length - 1);
+
+                        return (
+                          <g
+                            key={pt.date}
+                            className="cursor-pointer"
+                            onMouseEnter={() => setActiveIndex(idx)}
+                            onClick={() => setActiveIndex(idx)}
+                          >
+                            <rect
+                              x={8 + idx * slotW}
+                              y={16}
+                              width={slotW}
+                              height={172}
+                              fill={isActive ? "rgba(99, 102, 241, 0.08)" : "transparent"}
+                              rx="4"
+                            />
+                            {seriesFilter !== "debits" && pt.credits > 0 && (
+                              <rect
+                                x={
+                                  seriesFilter === "all"
+                                    ? xCenter - barW - 1
+                                    : xCenter - barW / 2
+                                }
+                                y={185 - Math.max(3, creditH)}
+                                width={barW}
+                                height={Math.max(3, creditH)}
+                                rx="2"
+                                fill={isActive ? "#34d399" : "#10b981"}
+                                opacity={isActive ? 1 : 0.82}
+                              />
+                            )}
+                            {seriesFilter !== "credits" && pt.debits > 0 && (
+                              <rect
+                                x={
+                                  seriesFilter === "all"
+                                    ? xCenter + 1
+                                    : xCenter - barW / 2
+                                }
+                                y={185 - Math.max(3, debitH)}
+                                width={barW}
+                                height={Math.max(3, debitH)}
+                                rx="2"
+                                fill={isActive ? "#fb7185" : "#f43f5e"}
+                                opacity={isActive ? 1 : 0.82}
+                              />
+                            )}
+                          </g>
+                        );
+                      })}
+
+                      {/* Sparse X-axis labels */}
+                      {timeline
+                        .filter(
+                          (_, i) =>
+                            i === 0 ||
+                            i === Math.floor(timeline.length / 2) ||
+                            i === timeline.length - 1,
+                        )
+                        .map((pt) => {
+                          const idx = timeline.findIndex((t) => t.date === pt.date);
+                          const slotW = 704 / timeline.length;
+                          const x = 8 + idx * slotW + slotW / 2;
+                          const anchor =
+                            idx === 0
+                              ? "start"
+                              : idx === timeline.length - 1
+                                ? "end"
+                                : "middle";
+                          return (
+                            <text
+                              key={pt.date}
+                              x={x}
+                              y="206"
+                              textAnchor={anchor}
+                              fill="#71717A"
+                              fontSize="10"
+                              fontFamily="JetBrains Mono, monospace"
+                            >
+                              {formatShortDate(pt.date)}
+                            </text>
+                          );
+                        })}
+                    </svg>
+                  </div>
+                ) : (
+                  <EmptyState
+                    icon={BarChart3}
+                    title="No ledger activity in this range"
+                    description="Complete a payment or issue a refund to see daily revenue and reversal bars."
+                    action={
+                      <Link
+                        to="/payments"
+                        className={buttonClassName({ variant: "primary", size: "sm" })}
+                      >
+                        <CreditCard className="h-3.5 w-3.5" /> Create payment
+                      </Link>
+                    }
+                    className="py-10"
+                  />
+                )}
+              </CardBody>
+            </Card>
+
+            {/* Payment Status Breakdown */}
+            <Card className="min-w-0 lg:col-span-4">
+              <CardHeader
+                title="Status breakdown"
+                description={`Distribution across ${kpis.totalAttempts} payment${kpis.totalAttempts === 1 ? "" : "s"}.`}
+                action={
+                  <Link
+                    to="/payments"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-indigo-400 hover:text-indigo-300"
+                  >
+                    Payments <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                }
+              />
+              <CardBody className="space-y-4">
+                {statusBreakdown.length > 0 ? (
+                  statusBreakdown.map((item) => {
+                    const st = statusStyle(PAYMENT_STATUS_STYLES, item.status);
+                    const barColor = STATUS_BAR_COLORS[item.status] || "bg-zinc-500";
+                    return (
+                      <div key={item.status} className="space-y-1.5">
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <span className={`chip ${st.className}`}>{st.label}</span>
+                          <div className="text-right tabular-nums">
+                            <span className="font-semibold text-[#F4F4F5]">{item.count}</span>
+                            <span className="ml-1.5 text-[#71717A]">({item.pct}%)</span>
+                          </div>
+                        </div>
+                        <div className="h-2 w-full overflow-hidden rounded-full bg-[#1C1E23]">
+                          <div
+                            className={`h-full rounded-full transition-all duration-300 ${barColor}`}
+                            style={{ width: `${Math.max(item.count > 0 ? 4 : 0, item.pct)}%` }}
+                          />
+                        </div>
+                        <p className="text-[11px] text-[#71717A] tabular-nums">
+                          Volume: {formatMoney(item.volume, "INR")}
+                        </p>
+                      </div>
+                    );
+                  })
+                ) : (
+                  <p className="py-8 text-center text-xs text-[#8E8E93]">
+                    No payments recorded in this period.
+                  </p>
+                )}
+              </CardBody>
+            </Card>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

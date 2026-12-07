@@ -75,6 +75,7 @@ export const CURRENCIES = ["INR"];
 /* -------------------------------------------------------------------------- */
 export const NAV_ITEMS = [
   { to: "/", label: "Overview", icon: "LayoutDashboard", end: true },
+  { to: "/analytics", label: "Analytics", icon: "BarChart3" },
   { to: "/payments", label: "Payments", icon: "CreditCard" },
   { to: "/refunds", label: "Refunds", icon: "RotateCcw" },
   { to: "/ledger", label: "Ledger", icon: "BookText" },

@@ -257,6 +257,10 @@ export function getRefunds(apiKey, params = {}) {
   return request(`/v1/refunds${query}`, { apiKey });
 }
 
+export function getAnalytics(apiKey, range = "30d") {
+  return request(`/v1/ledger/analytics?range=${encodeURIComponent(range)}`, { apiKey });
+}
+
 /* -------------------------------------------------------------------------- */
 /* Public Checkout Session Endpoints (Customer-Facing / No API Key required)  */
 /* -------------------------------------------------------------------------- */

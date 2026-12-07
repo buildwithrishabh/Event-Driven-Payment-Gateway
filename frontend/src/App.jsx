@@ -11,6 +11,7 @@ import { useAuth } from "./context/AuthContext.jsx";
 const LandingPage = lazy(() => import("./pages/LandingPage.jsx"));
 const ConnectPage = lazy(() => import("./pages/ConnectPage.jsx"));
 const DashboardPage = lazy(() => import("./pages/DashboardPage.jsx"));
+const AnalyticsPage = lazy(() => import("./pages/AnalyticsPage.jsx"));
 const PaymentsPage = lazy(() => import("./pages/PaymentsPage.jsx"));
 const PaymentDetailPage = lazy(() => import("./pages/PaymentDetailPage.jsx"));
 const RefundsPage = lazy(() => import("./pages/RefundsPage.jsx"));
@@ -131,6 +132,7 @@ export default function App() {
               </ProtectedRoute>
             }
           >
+            <Route path="analytics" element={<AnalyticsPage />} />
             <Route path="payments" element={<PaymentsPage />} />
             <Route path="payments/:id" element={<PaymentDetailPage />} />
             <Route path="refunds" element={<RefundsPage />} />
