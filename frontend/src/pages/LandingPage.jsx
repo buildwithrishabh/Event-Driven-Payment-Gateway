@@ -24,24 +24,28 @@ const WORKFLOW_STEPS = [
     title: "Connect your store",
     description:
       "Create your store account in seconds and receive your private access key to sign in.",
+    outcome: "Store profile active · Ready to create checkout links",
   },
   {
     step: "02",
     title: "Accept a payment",
     description:
       "Generate a checkout link from your dashboard or website and let customers pay via Razorpay.",
+    outcome: "Hosted checkout · UPI, Cards, NetBanking, Wallets",
   },
   {
     step: "03",
     title: "Track & refund",
     description:
       "Watch payments move from pending to paid, and issue full or partial refunds whenever needed.",
+    outcome: "Real-time status · Full or partial refund tracking",
   },
   {
     step: "04",
     title: "Review your balance",
     description:
       "See every payment collected and every refund deducted in one clear, permanent balance history.",
+    outcome: "Derived balance · Credits minus debits",
   },
 ];
 
@@ -143,9 +147,36 @@ export default function LandingPage() {
   const { isConnected } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [previewTab, setPreviewTab] = useState("payments"); // payments | balance
+  const [selectedSampleId, setSelectedSampleId] = useState(SAMPLE_PAYMENTS[0].id);
+  const [activeWorkflowIdx, setActiveWorkflowIdx] = useState(0);
+  const [tilt, setTilt] = useState({ x: 0, y: 0, px: 0, py: 0, active: false });
 
   const consolePath = isConnected ? "/" : "/connect";
   const consoleLabel = isConnected ? "Open Console" : "Connect Store";
+  const selectedSample =
+    SAMPLE_PAYMENTS.find((p) => p.id === selectedSampleId) || SAMPLE_PAYMENTS[0];
+
+  function handlePreviewPointerMove(e) {
+    if (typeof window === "undefined") return;
+    const canHover = window.matchMedia?.("(hover: hover) and (pointer: fine)")?.matches;
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    if (!canHover || reduced) return;
+
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width - 0.5; // -0.5 to 0.5
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    setTilt({
+      x: Number((-ny * 5).toFixed(2)), // max ±2.5deg
+      y: Number((nx * 6).toFixed(2)),  // max ±3deg
+      px: nx,
+      py: ny,
+      active: true,
+    });
+  }
+
+  function handlePreviewPointerLeave() {
+    setTilt({ x: 0, y: 0, px: 0, py: 0, active: false });
+  }
 
   return (
     <div className="min-h-screen bg-[#0B0C0E] text-[#D4D4D8] flex flex-col">
@@ -290,9 +321,28 @@ export default function LandingPage() {
                 </div>
               </div>
 
-              {/* Right: Realistic Merchant Console Preview */}
-              <div className="hero-enter min-w-0 lg:col-span-6" style={{ animationDelay: "140ms" }}>
-                <div className="overflow-hidden rounded-lg border border-[#232529] bg-[#131417] shadow-card transition-colors duration-200 hover:border-[#2F3239]">
+              {/* Right: Layered 3D Merchant Console Preview */}
+              <div
+                className="hero-enter perspective-1200 min-w-0 lg:col-span-6"
+                style={{ animationDelay: "140ms" }}
+                onPointerMove={handlePreviewPointerMove}
+                onPointerLeave={handlePreviewPointerLeave}
+              >
+                <div
+                  className="preserve-3d relative overflow-hidden rounded-lg border border-[#282B33] bg-[#131417] shadow-[0_24px_56px_-18px_rgba(0,0,0,0.85),0_0_0_1px_rgba(255,255,255,0.05)]"
+                  style={{
+                    transform: `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
+                    transition: tilt.active
+                      ? "transform 90ms ease-out, border-color 200ms ease"
+                      : "transform 320ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease",
+                  }}
+                >
+                  {/* Subtle top hairline specular highlight */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-indigo-400/40 to-transparent"
+                  />
+
                   {/* Preview Topbar */}
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#222429] bg-[#101114] px-4 py-2.5">
                     <div className="flex items-center gap-1" role="tablist" aria-label="Console preview">
@@ -326,8 +376,16 @@ export default function LandingPage() {
                     <span className="text-[11px] text-[#71717A]">Sample console view</span>
                   </div>
 
-                  {/* Summary Strip */}
-                  <div className="grid grid-cols-2 divide-x divide-[#1E2024] border-b border-[#222429] bg-[#111215]">
+                  {/* Summary Strip (gentle parallax layer) */}
+                  <div
+                    className="grid grid-cols-2 divide-x divide-[#1E2024] border-b border-[#222429] bg-[#111215]"
+                    style={{
+                      transform: `translate3d(${(tilt.px * 4).toFixed(1)}px, ${(tilt.py * 3).toFixed(1)}px, 8px)`,
+                      transition: tilt.active
+                        ? "transform 90ms ease-out"
+                        : "transform 320ms cubic-bezier(0.22, 1, 0.36, 1)",
+                    }}
+                  >
                     <div className="p-4">
                       <p className="text-[11px] text-[#8E8E93]">Available balance</p>
                       <p className="mt-1 text-lg font-semibold text-[#FAFAFA] tabular-nums">
@@ -343,36 +401,60 @@ export default function LandingPage() {
                   </div>
 
                   {previewTab === "payments" ? (
-                    <div key="payments" className="animate-fade-in divide-y divide-[#1E2024]">
-                      {SAMPLE_PAYMENTS.map((p) => {
-                        const st = statusStyle(PAYMENT_STATUS_STYLES, p.status);
-                        return (
-                          <div
-                            key={p.id}
-                            className="flex items-center justify-between gap-3 px-4 py-3 text-xs transition-colors duration-150 hover:bg-[#17181C]"
-                          >
-                            <div className="min-w-0">
-                              <div className="flex flex-wrap items-center gap-2">
-                                <span className="font-medium text-[#F4F4F5]">{p.customerName}</span>
-                                <span className={`chip text-[10px] ${st.className}`}>{st.label}</span>
-                              </div>
-                              <p className="mt-0.5 truncate text-[11px] text-[#71717A]">
-                                {p.customerEmail} · {p.time}
-                              </p>
-                            </div>
-                            <div className="shrink-0 text-right tabular-nums">
-                              <p className="font-semibold text-[#F4F4F5]">
-                                {formatMoney(p.amount, p.currency)}
-                              </p>
-                              {p.refundedAmount && (
-                                <p className="text-[10px] text-rose-400">
-                                  -{formatMoney(p.refundedAmount, p.currency)} refunded
+                    <div key="payments" className="animate-fade-in">
+                      <div className="divide-y divide-[#1E2024]">
+                        {SAMPLE_PAYMENTS.map((p) => {
+                          const st = statusStyle(PAYMENT_STATUS_STYLES, p.status);
+                          const isSelected = p.id === selectedSample.id;
+                          return (
+                            <button
+                              key={p.id}
+                              type="button"
+                              onClick={() => setSelectedSampleId(p.id)}
+                              aria-pressed={isSelected}
+                              className={`flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-xs transition-colors duration-150 ${
+                                isSelected
+                                  ? "bg-[#191B22]"
+                                  : "hover:bg-[#17181C]"
+                              }`}
+                            >
+                              <div className="min-w-0">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <span className="font-medium text-[#F4F4F5]">{p.customerName}</span>
+                                  <span className={`chip text-[10px] ${st.className}`}>{st.label}</span>
+                                </div>
+                                <p className="mt-0.5 truncate text-[11px] text-[#71717A]">
+                                  {p.customerEmail} · {p.time}
                                 </p>
-                              )}
-                            </div>
-                          </div>
-                        );
-                      })}
+                              </div>
+                              <div className="shrink-0 text-right tabular-nums">
+                                <p className="font-semibold text-[#F4F4F5]">
+                                  {formatMoney(p.amount, p.currency)}
+                                </p>
+                                {p.refundedAmount && (
+                                  <p className="text-[10px] text-rose-400">
+                                    -{formatMoney(p.refundedAmount, p.currency)} refunded
+                                  </p>
+                                )}
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#222429] bg-[#0F1013] px-4 py-2.5 text-[11px] text-[#8E8E93]">
+                        <span>
+                          Selected: <code className="font-mono text-indigo-400">{selectedSample.id}</code>
+                        </span>
+                        <span className="tabular-nums">
+                          Net settled:{" "}
+                          <strong className="font-medium text-[#E4E4E7]">
+                            {formatMoney(
+                              selectedSample.amount - (selectedSample.refundedAmount || 0),
+                              selectedSample.currency,
+                            )}
+                          </strong>
+                        </span>
+                      </div>
                     </div>
                   ) : (
                     <div key="balance" className="animate-fade-in divide-y divide-[#1E2024] text-xs">
@@ -422,18 +504,38 @@ export default function LandingPage() {
             </div>
 
             <div className="mt-8 grid divide-y divide-[#222429] overflow-hidden rounded-lg border border-[#222429] bg-[#111215] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
-              {WORKFLOW_STEPS.map((item) => (
-                <div
-                  key={item.step}
-                  className="p-5 sm:p-6 space-y-2 border-b border-[#222429] sm:border-b-0 transition-colors duration-150 hover:bg-[#15161B]"
-                >
-                  <span className="font-mono text-xs font-semibold text-indigo-400">
-                    {item.step}
-                  </span>
-                  <h3 className="text-sm font-semibold text-[#F4F4F5]">{item.title}</h3>
-                  <p className="text-xs leading-relaxed text-[#8E8E93]">{item.description}</p>
-                </div>
-              ))}
+              {WORKFLOW_STEPS.map((item, idx) => {
+                const isActive = idx === activeWorkflowIdx;
+                return (
+                  <button
+                    key={item.step}
+                    type="button"
+                    onClick={() => setActiveWorkflowIdx(idx)}
+                    aria-pressed={isActive}
+                    className={`flex flex-col items-start p-5 sm:p-6 text-left space-y-2 border-b border-[#222429] sm:border-b-0 transition-colors duration-150 ${
+                      isActive
+                        ? "bg-[#171922]"
+                        : "hover:bg-[#15161B]"
+                    }`}
+                  >
+                    <span
+                      className={`font-mono text-xs font-semibold transition-colors ${
+                        isActive ? "text-indigo-400" : "text-[#71717A]"
+                      }`}
+                    >
+                      {item.step}
+                    </span>
+                    <h3 className="text-sm font-semibold text-[#F4F4F5]">{item.title}</h3>
+                    <p className="text-xs leading-relaxed text-[#8E8E93]">{item.description}</p>
+                  </button>
+                );
+              })}
+            </div>
+            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#222429] bg-[#111215] px-4 py-2.5 text-xs">
+              <span className="font-mono text-indigo-400">
+                Step {WORKFLOW_STEPS[activeWorkflowIdx].step}
+              </span>
+              <span className="text-[#A1A1AA]">{WORKFLOW_STEPS[activeWorkflowIdx].outcome}</span>
             </div>
           </Reveal>
         </section>
@@ -456,7 +558,7 @@ export default function LandingPage() {
               </div>
 
               <div className="min-w-0 lg:col-span-7">
-                <div className="rounded-lg border border-[#222429] bg-[#131417] p-5 space-y-4">
+                <div className="hover-lift rounded-lg border border-[#222429] bg-[#131417] p-5 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1E2024] pb-3.5">
                     <div>
                       <p className="text-[11px] text-[#8E8E93]">Hosted checkout preview</p>
@@ -498,7 +600,7 @@ export default function LandingPage() {
             {/* Feature 2: Full & Partial Refunds */}
             <Reveal className="grid gap-8 border-t border-[#1E2024] pt-14 lg:grid-cols-12 lg:items-center lg:gap-12">
               <div className="min-w-0 order-2 lg:order-1 lg:col-span-7">
-                <div className="rounded-lg border border-[#222429] bg-[#131417] p-5 space-y-4">
+                <div className="hover-lift rounded-lg border border-[#222429] bg-[#131417] p-5 space-y-4">
                   <div className="flex items-center justify-between border-b border-[#1E2024] pb-3 text-xs">
                     <span className="font-medium text-[#F4F4F5]">Refund summary · Rohan Kapoor</span>
                     <span className="chip border-amber-500/20 bg-amber-500/10 text-amber-400 text-[10px]">
@@ -551,7 +653,7 @@ export default function LandingPage() {
               </div>
 
               <div className="min-w-0 lg:col-span-7">
-                <div className="divide-y divide-[#1E2024] rounded-lg border border-[#222429] bg-[#131417] text-xs">
+                <div className="hover-lift divide-y divide-[#1E2024] rounded-lg border border-[#222429] bg-[#131417] text-xs">
                   <div className="flex items-center justify-between px-4 py-3">
                     <span className="font-medium text-[#F4F4F5]">Balance history</span>
                     <span className="text-[#71717A]">Credits &amp; debits</span>
