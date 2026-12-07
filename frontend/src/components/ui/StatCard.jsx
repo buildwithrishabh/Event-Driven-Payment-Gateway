@@ -37,11 +37,11 @@ export default function StatCard({
           </span>
         )}
       </div>
-      <div className="mt-2.5">
+      <div className="mt-2">
         {children || (
           <>
             <div className="flex items-baseline gap-2.5">
-              <p className="text-2xl font-semibold tracking-tight text-[#FAFAFA] tabular-nums">{value}</p>
+              <p className="text-xl font-semibold tracking-tight text-[#FAFAFA] tabular-nums sm:text-2xl">{value}</p>
               {trend != null && (
                 <span
                   className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[11px] font-medium border ${

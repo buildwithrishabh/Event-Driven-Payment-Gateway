@@ -18,7 +18,8 @@ import { useFetch } from "../hooks/useFetch.js";
 import PageHeader from "../components/ui/PageHeader.jsx";
 import StatCard from "../components/ui/StatCard.jsx";
 import AlertBanner from "../components/ui/AlertBanner.jsx";
-import Button from "../components/ui/Button.jsx";
+import EmptyState from "../components/ui/EmptyState.jsx";
+import Button, { buttonClassName } from "../components/ui/Button.jsx";
 import CopyButton from "../components/ui/CopyButton.jsx";
 import { Card, CardBody, CardHeader } from "../components/ui/Card.jsx";
 import RefundModal from "../components/refunds/RefundModal.jsx";
@@ -281,39 +282,73 @@ export default function RefundsPage() {
         />
       </div>
 
-      {/* Direct Lookup Box */}
+      {/* Refunds List & Integrated Lookup Card */}
       <Card>
-        <CardBody className="p-4 bg-[#111215]">
-          <form onSubmit={handleDirectLookup} className="flex flex-col gap-3 sm:flex-row items-center">
-            <div className="relative min-w-0 flex-1 w-full">
+        <CardHeader
+          title="Refund Records"
+          description="Detailed log of all customer refund requests and upstream processor synchronizations."
+          action={
+            <div className="flex w-full items-center gap-2 sm:w-auto">
+              <select
+                aria-label="Filter refunds by status"
+                className="input h-10 w-full rounded-lg border-[#26282E] bg-[#16171A] px-3 py-0 text-xs text-[#F4F4F5] sm:h-8 sm:w-auto sm:min-h-0"
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+              >
+                <option value="ALL">All Statuses</option>
+                <option value="SUCCEEDED">Succeeded</option>
+                <option value="PENDING">Pending</option>
+                <option value="PROCESSING">Processing</option>
+                <option value="FAILED">Failed</option>
+              </select>
+            </div>
+          }
+        />
+
+        {/* Unified Filter & Direct Lookup Toolbar */}
+        <div className="space-y-3 border-b border-[#232529] bg-[#111215] px-4 py-3.5 sm:px-5">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+            <div className="relative min-w-0 flex-1">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
               <input
-                className="input pl-9 text-xs sm:text-sm w-full"
-                value={directLookupId}
-                onChange={(e) => setDirectLookupId(e.target.value)}
-                placeholder="Direct Lookup: Enter Refund ID or Payment ID (e.g. 671146869b8fa588ca752f92)..."
+                className="input pl-9 text-xs sm:text-sm"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Filter by Refund ID, Payment ID, processor ID, or reason..."
               />
             </div>
-            <Button
-              type="submit"
-              variant="secondary"
-              size="md"
-              loading={directLoading}
-              disabled={!directLookupId.trim()}
-              className="w-full sm:w-auto"
-            >
-              Lookup
-            </Button>
-          </form>
 
-          {/* Direct Lookup Results */}
+            <form
+              onSubmit={handleDirectLookup}
+              className="flex min-w-0 items-center gap-2 lg:w-[360px] xl:w-[400px]"
+            >
+              <input
+                className="input min-w-0 flex-1 text-xs sm:text-sm"
+                value={directLookupId}
+                onChange={(e) => setDirectLookupId(e.target.value)}
+                placeholder="Direct lookup by Refund or Payment ID..."
+              />
+              <Button
+                type="submit"
+                variant="secondary"
+                size="md"
+                loading={directLoading}
+                disabled={!directLookupId.trim()}
+                className="shrink-0"
+              >
+                Lookup
+              </Button>
+            </form>
+          </div>
+
+          {/* Direct Lookup Error / Results */}
           {directError && (
-            <p className="mt-2 text-xs text-rose-400 font-medium">{directError}</p>
+            <p className="text-xs font-medium text-rose-400">{directError}</p>
           )}
 
           {directResult && (
-            <div className="mt-4 rounded-xl border border-[#232529] bg-[#16171A] p-4">
-              <div className="flex items-center justify-between mb-3 border-b border-[#232529] pb-2">
+            <div className="rounded-xl border border-[#232529] bg-[#16171A] p-4">
+              <div className="mb-3 flex items-center justify-between border-b border-[#232529] pb-2">
                 <span className="text-xs font-bold text-[#F4F4F5]">
                   {directResult.type === "single"
                     ? "Single Refund Found"
@@ -322,28 +357,34 @@ export default function RefundsPage() {
                 <button
                   type="button"
                   onClick={() => setDirectResult(null)}
-                  className="text-xs text-zinc-400 hover:text-white transition-colors font-medium"
+                  className="text-xs font-medium text-zinc-400 transition-colors hover:text-white"
                 >
                   Dismiss
                 </button>
               </div>
 
               {directResult.type === "single" ? (
-                <div className="grid sm:grid-cols-4 gap-3 text-xs">
+                <div className="grid gap-3 text-xs sm:grid-cols-4">
                   <div>
-                    <span className="text-zinc-500 text-[11px] block uppercase font-mono tracking-wider">Refund ID</span>
-                    <span className="font-mono font-semibold text-indigo-400 break-all">
+                    <span className="block font-mono text-[11px] uppercase tracking-wider text-zinc-500">
+                      Refund ID
+                    </span>
+                    <span className="break-all font-mono font-semibold text-indigo-400">
                       {directResult.item._id}
                     </span>
                   </div>
                   <div>
-                    <span className="text-zinc-500 text-[11px] block uppercase font-mono tracking-wider">Amount</span>
+                    <span className="block font-mono text-[11px] uppercase tracking-wider text-zinc-500">
+                      Amount
+                    </span>
                     <span className="font-bold text-[#F4F4F5]">
                       {formatMoney(directResult.item.amount, directResult.item.currency)}
                     </span>
                   </div>
                   <div>
-                    <span className="text-zinc-500 text-[11px] block uppercase font-mono tracking-wider">Status</span>
+                    <span className="block font-mono text-[11px] uppercase tracking-wider text-zinc-500">
+                      Status
+                    </span>
                     <span
                       className={`chip text-[11px] ${
                         statusStyle(REFUND_STATUS_STYLES, directResult.item.status).className
@@ -353,10 +394,12 @@ export default function RefundsPage() {
                     </span>
                   </div>
                   <div>
-                    <span className="text-zinc-500 text-[11px] block uppercase font-mono tracking-wider">Target Payment</span>
+                    <span className="block font-mono text-[11px] uppercase tracking-wider text-zinc-500">
+                      Target Payment
+                    </span>
                     <Link
                       to={`/payments/${directResult.item.paymentId}`}
-                      className="font-mono text-indigo-400 hover:text-indigo-300 hover:underline font-semibold"
+                      className="font-mono font-semibold text-indigo-400 hover:text-indigo-300 hover:underline"
                     >
                       {shortId(directResult.item.paymentId)} →
                     </Link>
@@ -367,7 +410,7 @@ export default function RefundsPage() {
                   {directResult.list.map((rfn) => (
                     <div
                       key={rfn._id}
-                      className="flex flex-wrap items-center justify-between gap-2 bg-[#111215] rounded-lg p-2.5 border border-[#232529] text-xs"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#232529] bg-[#111215] p-2.5 text-xs"
                     >
                       <div className="flex flex-wrap items-center gap-2.5">
                         <span className="font-mono font-semibold text-indigo-400">
@@ -384,7 +427,7 @@ export default function RefundsPage() {
                           {statusStyle(REFUND_STATUS_STYLES, rfn.status).label}
                         </span>
                       </div>
-                      <span className="text-zinc-500 text-[11px] font-mono">
+                      <span className="font-mono text-[11px] text-zinc-500">
                         {formatDateTime(rfn.createdAt)}
                       </span>
                     </div>
@@ -393,42 +436,6 @@ export default function RefundsPage() {
               )}
             </div>
           )}
-        </CardBody>
-      </Card>
-
-      {/* Refunds List Card */}
-      <Card>
-        <CardHeader
-          title="Refund Records"
-          description="Detailed log of all customer refund requests and upstream processor synchronizations."
-          action={
-            <div className="flex w-full items-center gap-2 sm:w-auto">
-              <select
-                className="input h-10 w-full rounded-lg border-[#26282E] bg-[#111215] px-2.5 py-0 text-xs text-[#F4F4F5] sm:h-8 sm:w-auto sm:min-h-0"
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-              >
-                <option value="ALL">All Statuses</option>
-                <option value="SUCCEEDED">Succeeded</option>
-                <option value="PENDING">Pending</option>
-                <option value="PROCESSING">Processing</option>
-                <option value="FAILED">Failed</option>
-              </select>
-            </div>
-          }
-        />
-
-        {/* Filter input */}
-        <div className="border-b border-[#232529] bg-[#111215] p-4">
-          <div className="relative min-w-0 flex-1">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
-            <input
-              className="input pl-9 text-xs sm:text-sm"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Filter by Refund ID, Payment ID, processor ID, or reason..."
-            />
-          </div>
         </div>
 
         <CardBody className="p-0">
@@ -559,35 +566,32 @@ export default function RefundsPage() {
               </div>
             </>
           ) : (
-            <div className="px-4 py-14 text-center">
-              <div className="mx-auto mb-3 grid h-10 w-10 place-items-center rounded-xl bg-[#1C1D21] text-zinc-400 border border-[#282A30]">
-                <RotateCcw className="h-5 w-5" />
-              </div>
-              <h3 className="text-sm font-bold text-[#F4F4F5]">
-                {refundsData.length ? "No matching refunds" : "No refunds issued yet"}
-              </h3>
-              <p className="mt-1 text-xs text-zinc-400 max-w-sm mx-auto">
-                {isEndpointMissing
-                  ? "Use the direct lookup above to check any refund by ID or payment ID, or click Issue Refund."
-                  : "Issue full or partial refunds for any succeeded transaction at any time."}
-              </p>
-              <div className="mt-4 flex flex-wrap justify-center gap-2">
-                <Button
-                  variant="primary"
-                  size="sm"
-                  onClick={() => setIsModalOpen(true)}
-                  className="gap-1.5"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" /> Issue a refund
-                </Button>
-                <Link
-                  to="/payments"
-                  className="inline-flex h-8 items-center rounded-lg border border-[#26282E] bg-[#16171A] px-3 text-xs font-semibold text-zinc-300 hover:bg-[#1E2024] hover:text-white transition-colors"
-                >
-                  View payments
-                </Link>
-              </div>
-            </div>
+            <EmptyState
+              icon={RotateCcw}
+              title={refundsData.length ? "No matching refunds" : "No refunds issued yet"}
+              description={
+                isEndpointMissing
+                  ? "Use the direct lookup above to check any refund by ID or payment ID, or click Issue refund."
+                  : "Issue full or partial refunds for any succeeded transaction at any time."
+              }
+              action={
+                <>
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    onClick={() => setIsModalOpen(true)}
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" /> Issue a refund
+                  </Button>
+                  <Link
+                    to="/payments"
+                    className={buttonClassName({ variant: "secondary", size: "sm" })}
+                  >
+                    View payments
+                  </Link>
+                </>
+              }
+            />
           )}
         </CardBody>
       </Card>

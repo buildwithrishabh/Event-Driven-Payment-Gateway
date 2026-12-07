@@ -240,72 +240,73 @@ export default function DashboardPage() {
         {/* System & Developer Status Card */}
         <div className="space-y-4">
           <Card>
-            <CardHeader title="System status" icon={Activity} />
-            <CardBody className="space-y-4 p-5">
-              <div className="space-y-3">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-[#8E8E93]">Payment service</span>
-                  <StatusBadge loading={health.loading} ok={health.apiUp} />
-                </div>
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-[#8E8E93]">Background processing</span>
-                  <StatusBadge loading={health.loading} ok={health.redisUp} />
-                </div>
+            <CardHeader
+              title="System status"
+              icon={Activity}
+              action={
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={health.refresh}
+                  loading={health.loading}
+                  aria-label="Refresh health"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" />
+                </Button>
+              }
+            />
+            <CardBody className="space-y-3 p-4 sm:p-5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-[#8E8E93]">Payment service</span>
+                <StatusBadge loading={health.loading} ok={health.apiUp} />
               </div>
-
-              <div className="rounded-lg border border-[#222429] bg-[#101114] p-3 text-xs">
-                <div className="flex items-center justify-between text-[#8E8E93]">
-                  <span>Sign-in method</span>
-                  <span className="font-medium text-[#F4F4F5]">Store Access Key</span>
-                </div>
-                <div className="mt-1.5 flex items-center justify-between text-[#71717A]">
-                  <span>Balance tracking</span>
-                  <span className="text-[#A1A1AA] font-medium">Automatic Ledger</span>
-                </div>
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-[#8E8E93]">Background queue</span>
+                <StatusBadge loading={health.loading} ok={health.redisUp} />
               </div>
-
-              <Button
-                variant="secondary"
-                size="sm"
-                className="w-full"
-                onClick={health.refresh}
-                loading={health.loading}
-              >
-                <RefreshCw className="h-3.5 w-3.5" /> Refresh health
-              </Button>
             </CardBody>
           </Card>
 
           <Card>
-            <CardHeader title="Developer shortcuts" />
-            <CardBody className="space-y-1 p-2.5">
+            <CardHeader title="Quick actions" />
+            <CardBody className="divide-y divide-[#1E2024] p-0">
               <Link
-                to="/refunds"
-                className="flex items-center justify-between rounded-lg p-2.5 text-xs text-[#D4D4D8] transition-colors hover:bg-[#1C1D21] hover:text-[#FFFFFF]"
+                to="/analytics"
+                className="flex items-center justify-between px-4 py-3 text-xs text-[#D4D4D8] transition-colors hover:bg-[#191A1E] hover:text-[#FFFFFF]"
               >
                 <div className="flex items-center gap-2.5">
-                  <RotateCcw className="h-3.5 w-3.5 text-[#71717A]" />
-                  <span>Refunds & Reversals</span>
+                  <TrendingUp className="h-3.5 w-3.5 text-[#71717A]" />
+                  <span>Revenue Analytics</span>
                 </div>
                 <ArrowRight className="h-3 w-3 text-[#71717A]" />
               </Link>
               <Link
-                to="/api"
-                className="flex items-center justify-between rounded-lg p-2.5 text-xs text-[#D4D4D8] transition-colors hover:bg-[#1C1D21] hover:text-[#FFFFFF]"
+                to="/refunds"
+                className="flex items-center justify-between px-4 py-3 text-xs text-[#D4D4D8] transition-colors hover:bg-[#191A1E] hover:text-[#FFFFFF]"
               >
                 <div className="flex items-center gap-2.5">
-                  <Code2 className="h-3.5 w-3.5 text-[#71717A]" />
-                  <span>API Reference</span>
+                  <RotateCcw className="h-3.5 w-3.5 text-[#71717A]" />
+                  <span>Refunds &amp; Reversals</span>
                 </div>
                 <ArrowRight className="h-3 w-3 text-[#71717A]" />
               </Link>
               <Link
                 to="/webhooks"
-                className="flex items-center justify-between rounded-lg p-2.5 text-xs text-[#D4D4D8] transition-colors hover:bg-[#1C1D21] hover:text-[#FFFFFF]"
+                className="flex items-center justify-between px-4 py-3 text-xs text-[#D4D4D8] transition-colors hover:bg-[#191A1E] hover:text-[#FFFFFF]"
               >
                 <div className="flex items-center gap-2.5">
                   <Webhook className="h-3.5 w-3.5 text-[#71717A]" />
                   <span>Webhook Endpoints</span>
+                </div>
+                <ArrowRight className="h-3 w-3 text-[#71717A]" />
+              </Link>
+              <Link
+                to="/api"
+                className="flex items-center justify-between px-4 py-3 text-xs text-[#D4D4D8] transition-colors hover:bg-[#191A1E] hover:text-[#FFFFFF]"
+              >
+                <div className="flex items-center gap-2.5">
+                  <Code2 className="h-3.5 w-3.5 text-[#71717A]" />
+                  <span>API Reference</span>
                 </div>
                 <ArrowRight className="h-3 w-3 text-[#71717A]" />
               </Link>

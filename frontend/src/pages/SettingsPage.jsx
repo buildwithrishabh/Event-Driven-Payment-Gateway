@@ -84,8 +84,8 @@ export default function SettingsPage() {
       </div>
 
       {/* Sign Out Card */}
-      <Card className="border-rose-500/20 bg-rose-500/5">
-        <CardBody className="flex flex-wrap items-center justify-between gap-4 p-5">
+      <Card>
+        <CardBody className="flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5">
           <div>
             <p className="text-sm font-semibold text-[#F4F4F5]">Sign out of Console</p>
             <p className="mt-0.5 text-xs text-zinc-400">

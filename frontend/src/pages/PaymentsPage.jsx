@@ -168,9 +168,9 @@ export default function PaymentsPage() {
           title="Create a payment link"
           description="Enter the amount and customer details to generate a checkout page."
         />
-        <CardBody className="p-4 sm:p-6">
-          <form onSubmit={handleSubmit} className="max-w-2xl space-y-5">
-            <div className="grid gap-4 sm:grid-cols-2">
+        <CardBody className="p-4 sm:p-5">
+          <form onSubmit={handleSubmit} className="max-w-4xl space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <Input
                 label="Amount"
                 type="number"
