@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import { LedgerEntry } from "./ledger.model.js";
+import { Payment } from "../payments/payment.model.js";
 
 export async function recordCredit(
   { merchantId, paymentId, amount, currency },
@@ -14,7 +15,7 @@ export async function recordCredit(
   if (session && typeof query?.session === "function") {
     query = query.session(session);
   }
-  
+
   const existingentry = await query;
   if (existingentry) {
     return existingentry;
@@ -29,12 +30,24 @@ export async function recordCredit(
     description: `Payment collected for ${paymentId}`,
   };
 
-  if (session) {
-    const [entry] = await LedgerEntry.create([payload], { session });
-    return entry;
-  }
+  try {
+    if (session) {
+      const [entry] = await LedgerEntry.create([payload], { session });
+      return entry;
+    }
 
-  return await LedgerEntry.create(payload);
+    return await LedgerEntry.create(payload);
+  } catch (error) {
+    // Concurrent call ne abhi insert kar diya ho toh eexising return karo
+    if (error.code === 11000 && !session) {
+      const duplicate = await LedgerEntry.findOne({
+        paymentId,
+        type: "CREDIT",
+      });
+      if (duplicate) return duplicate;
+    }
+    throw error;
+  }
 }
 
 export async function recordDebit(
@@ -64,12 +77,20 @@ export async function recordDebit(
     description: description || `Refund debit for ${paymentId}`,
   };
 
-  if (session) {
-    const [entry] = await LedgerEntry.create([payload], { session });
-    return entry;
-  }
+  try {
+    if (session) {
+      const [entry] = await LedgerEntry.create([payload], { session });
+      return entry;
+    }
 
-  return await LedgerEntry.create(payload);
+    return await LedgerEntry.create(payload);
+  } catch (error) {
+    if (error.code === 11000 && !session) {
+      const duplicate = await LedgerEntry.findOne({ refundId, type: "DEBIT" });
+      if (duplicate) return duplicate;
+    }
+    throw error;
+  }
 }
 
 // Calculate current available balance using MongoDB Aggregation Pipeline
@@ -110,7 +131,7 @@ export async function getBalance(merchantId, currency = "INR") {
   const results = await LedgerEntry.aggregate(pipeline);
   return results.length > 0
     ? results[0]
-    : { currency , availableBalance: 0, totalCredits: 0, totalDebits: 0 };
+    : { currency, availableBalance: 0, totalCredits: 0, totalDebits: 0 };
 }
 
 export async function getLedgerEntries(
@@ -138,4 +159,42 @@ export async function getLedgerEntries(
       totalPages: Math.ceil(total / limitNum),
     },
   };
+}
+
+export async function getAnalytics(merchantId, range = "30d") {
+  const days = range === "7d" ? 7 : range === "90d" ? 90 : 30;
+  const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+  const mId = new mongoose.Types.ObjectId(merchantId);
+
+  const [paymentStats, dailyLedger] = await Promise.all([
+    // 1. Payment status breakdown + ticket metrics
+    Payment.aggregate([
+      { $match: { merchantId: mId, createdAt: { $gte: since } } },
+      {
+        $group: {
+          _id: "$status",
+          count: { $sum: 1 },
+          volume: { $sum: "$amount" },
+          refunded: { $sum: { $ifNull: ["$refundedAmount", 0] } },
+        },
+      },
+    ]),
+    // 2. Daily CREDIT vs DEBIT time series
+    LedgerEntry.aggregate([
+      { $match: { merchantId: mId, createdAt: { $gte: since } } },
+      {
+        $group: {
+          _id: {
+            date: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } },
+            type: "$type",
+          },
+          total: { $sum: "$amount" },
+          count: { $sum: 1 },
+        },
+      },
+      { $sort: { "_id.date": 1 } },
+    ]),
+  ]);
+
+  return { range, days, paymentStats, dailyLedger };
 }

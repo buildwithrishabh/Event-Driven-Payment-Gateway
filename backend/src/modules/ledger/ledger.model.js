@@ -63,7 +63,14 @@ ledgerEntrySchema.index(
 
 // Prevent updating or deleting ledger records at the Mongoose middleware level
 ledgerEntrySchema.pre(
-  ["updateOne", "updateMany", "findOneAndUpdate", "deleteOne", "deleteMany"],
+  [
+    "updateOne",
+    "updateMany",
+    "findOneAndUpdate",
+    "deleteOne",
+    "deleteMany",
+    "findOneAndDelete",
+  ],
   function () {
     throw new Error(
       "LEDGER_IMMUTABILITY_VIOLATION: Ledger entries cannot be modified or deleted.",
