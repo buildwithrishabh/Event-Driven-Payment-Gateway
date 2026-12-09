@@ -1,255 +1,114 @@
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Building2, KeyRound, LogOut, RefreshCw, Trash2 } from "lucide-react";
-import { generateApiKey, revokeApiKey } from "../lib/api.js";
-import { formatDate } from "../lib/format.js";
-import { MERCHANT_STATUS_STYLES, statusStyle } from "../lib/constants.js";
-import { useAuth } from "../context/AuthContext.jsx";
-import { useToast } from "../context/ToastContext.jsx";
-import AlertBanner from "../components/ui/AlertBanner.jsx";
+import { useRef } from "react";
+import { useSearchParams } from "react-router-dom";
+import { Building2, Code2, KeyRound, Webhook } from "lucide-react";
 import PageHeader from "../components/ui/PageHeader.jsx";
-import Button from "../components/ui/Button.jsx";
-import CopyButton from "../components/ui/CopyButton.jsx";
-import { Card, CardBody, CardHeader } from "../components/ui/Card.jsx";
-import { InfoRow } from "../components/ui/InfoRow.jsx";
+import GeneralSettingsSection from "../components/settings/GeneralSettingsSection.jsx";
+import ApiKeysSettingsSection from "../components/settings/ApiKeysSettingsSection.jsx";
+import WebhooksSettingsSection from "../components/settings/WebhooksSettingsSection.jsx";
+import ApiReferenceSettingsSection from "../components/settings/ApiReferenceSettingsSection.jsx";
+
+const SETTINGS_TABS = [
+  { id: "general", label: "General", icon: Building2 },
+  { id: "api-keys", label: "API Keys", icon: KeyRound },
+  { id: "webhooks", label: "Webhooks", icon: Webhook },
+  { id: "api-reference", label: "API Reference", icon: Code2 },
+];
+
+const VALID_TAB_IDS = new Set(SETTINGS_TABS.map((t) => t.id));
 
 export default function SettingsPage() {
-  const { merchant, accessToken, logout, refresh } = useAuth();
-  const toast = useToast();
-  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tabRefs = useRef([]);
 
-  const [revealedKey, setRevealedKey] = useState("");
-  const [busyAction, setBusyAction] = useState(""); // "" | "generate" | "revoke"
-  const [confirmAction, setConfirmAction] = useState(""); // "" | "rotate" | "revoke"
-  const [confirmSignOut, setConfirmSignOut] = useState(false);
+  const rawTab = searchParams.get("tab") || "general";
+  const activeTab = VALID_TAB_IDS.has(rawTab) ? rawTab : "general";
 
-  const merchantStyle = statusStyle(MERCHANT_STATUS_STYLES, merchant?.status);
-  const hasApiKey = Boolean(merchant?.hasApiKey);
-  const canManageKey = Boolean(merchant?.isEmailVerified);
-
-  // Clear one-time raw key when leaving Settings
-  useEffect(() => () => setRevealedKey(""), []);
-
-  async function handleGenerateOrRotate() {
-    if (busyAction || !accessToken) return;
-    setBusyAction("generate");
-    setConfirmAction("");
-    try {
-      const { data } = await generateApiKey(accessToken);
-      setRevealedKey(data.apiKey);
-      await refresh();
-      toast.success(
-        hasApiKey ? "API key rotated" : "API key generated",
-        "Copy your key now — it will not be shown again.",
-      );
-    } catch (err) {
-      toast.error("Could not generate API key", err.message);
-    } finally {
-      setBusyAction("");
+  function selectTab(tabId) {
+    if (tabId === "general") {
+      setSearchParams({}, { replace: true });
+    } else {
+      setSearchParams({ tab: tabId }, { replace: true });
     }
   }
 
-  async function handleRevoke() {
-    if (busyAction || !accessToken) return;
-    setBusyAction("revoke");
-    setConfirmAction("");
-    try {
-      await revokeApiKey(accessToken);
-      setRevealedKey("");
-      await refresh();
-      toast.success("API key revoked", "Server requests using the old key are now blocked.");
-    } catch (err) {
-      toast.error("Could not revoke API key", err.message);
-    } finally {
-      setBusyAction("");
+  function handleTabKeyDown(e, index) {
+    let nextIndex = null;
+    if (e.key === "ArrowRight") nextIndex = (index + 1) % SETTINGS_TABS.length;
+    else if (e.key === "ArrowLeft")
+      nextIndex = (index - 1 + SETTINGS_TABS.length) % SETTINGS_TABS.length;
+    else if (e.key === "Home") nextIndex = 0;
+    else if (e.key === "End") nextIndex = SETTINGS_TABS.length - 1;
+
+    if (nextIndex !== null) {
+      e.preventDefault();
+      selectTab(SETTINGS_TABS[nextIndex].id);
+      tabRefs.current[nextIndex]?.focus();
     }
   }
-
-  async function handleSignOut() {
-    await logout();
-    navigate("/connect", { replace: true });
-  }
-
-  const maskedKey = hasApiKey
-    ? `${merchant.apiKeyPrefix}${"•".repeat(16)}${merchant.apiKeyLast4}`
-    : null;
 
   return (
     <div className="animate-fade-in space-y-6">
       <PageHeader
         title="Settings"
-        description="View your store profile, manage your server API key, and sign out."
+        description="Manage your store profile, server API keys, webhook endpoints, and API documentation."
       />
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        {/* Merchant Profile Card */}
-        <Card>
-          <CardHeader
-            title="Store profile"
-            description="Your registered business details on ClearLedger."
-            icon={Building2}
-          />
-          <CardBody className="p-4 sm:p-6">
-            <dl className="divide-y divide-[#1E2024]">
-              <InfoRow label="Business Name" value={merchant?.name || "—"} />
-              <InfoRow label="Contact Email" value={merchant?.email || "—"} />
-              <InfoRow label="Email Verification">
-                <span
-                  className={`chip ${
-                    merchant?.isEmailVerified
-                      ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
-                      : "bg-amber-500/10 text-amber-400 border-amber-500/20"
+      {/* Contextual Settings Navigation Bar */}
+      <div className="border-b border-fin-border">
+        <nav
+          role="tablist"
+          aria-label="Settings sections"
+          className="-mb-px flex items-center gap-1 overflow-x-auto no-scrollbar"
+        >
+          {SETTINGS_TABS.map((tab, index) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                ref={(el) => {
+                  tabRefs.current[index] = el;
+                }}
+                id={`settings-tab-${tab.id}`}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                aria-controls={`settings-panel-${tab.id}`}
+                tabIndex={isActive ? 0 : -1}
+                onClick={() => selectTab(tab.id)}
+                onKeyDown={(e) => handleTabKeyDown(e, index)}
+                className={`inline-flex shrink-0 items-center gap-2 border-b-2 px-3.5 py-2.5 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400/30 ${
+                  isActive
+                    ? "border-[#2DD4BF] text-fin-primary"
+                    : "border-transparent text-fin-secondary hover:border-fin-borderBtn hover:text-fin-primary"
+                }`}
+              >
+                <Icon
+                  className={`h-3.5 w-3.5 ${
+                    isActive ? "text-[#2DD4BF]" : "text-fin-muted"
                   }`}
-                >
-                  {merchant?.isEmailVerified ? "Verified" : "Pending"}
-                </span>
-              </InfoRow>
-              <InfoRow
-                label="Webhook Destination"
-                value={merchant?.webhookUrl || "Not configured"}
-                mono={Boolean(merchant?.webhookUrl)}
-              />
-              <InfoRow label="Account Status">
-                <span className={`chip ${merchantStyle.className}`}>{merchantStyle.label}</span>
-              </InfoRow>
-            </dl>
-          </CardBody>
-        </Card>
-
-        {/* Server API Key Management Card */}
-        <Card>
-          <CardHeader
-            title="Server API key"
-            description="Use this secret key in x-api-key headers from your backend servers."
-            icon={KeyRound}
-          />
-          <CardBody className="space-y-4 p-4 sm:p-6">
-            {revealedKey && (
-              <div className="space-y-2.5">
-                <AlertBanner
-                  tone="warning"
-                  title="Save your API key now"
-                  description="For security, this full key is only shown once. Store it in your server environment variables."
                 />
-                <div className="flex items-center gap-2 rounded-xl border border-teal-400/30 bg-fin-inset p-3.5">
-                  <code className="min-w-0 flex-1 break-all font-mono text-xs font-medium text-[#5EEAD4]">
-                    {revealedKey}
-                  </code>
-                  <CopyButton value={revealedKey} showLabel={false} label="Copy API key" />
-                </div>
-                <div className="flex justify-end">
-                  <Button variant="ghost" size="sm" onClick={() => setRevealedKey("")}>
-                    I have saved this key
-                  </Button>
-                </div>
-              </div>
-            )}
-
-            {hasApiKey ? (
-              <div className="space-y-3">
-                <div className="flex items-center justify-between gap-2 rounded-xl border border-[#232529] bg-[#111215] p-3.5">
-                  <code className="min-w-0 flex-1 break-all font-mono text-xs font-medium text-zinc-200">
-                    {maskedKey}
-                  </code>
-                  <span className="shrink-0 text-[11px] text-zinc-500">
-                    {merchant.apiKeyCreatedAt ? `Created ${formatDate(merchant.apiKeyCreatedAt)}` : "Active"}
-                  </span>
-                </div>
-
-                {confirmAction ? (
-                  <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#2A2D35] bg-[#111215] p-3">
-                    <span className="text-xs font-medium text-amber-300 flex-1">
-                      {confirmAction === "rotate"
-                        ? "Rotating immediately invalidates the current key. Continue?"
-                        : "Revoking immediately blocks all x-api-key requests. Continue?"}
-                    </span>
-                    <Button
-                      variant={confirmAction === "revoke" ? "danger" : "primary"}
-                      size="sm"
-                      loading={Boolean(busyAction)}
-                      onClick={confirmAction === "rotate" ? handleGenerateOrRotate : handleRevoke}
-                    >
-                      Confirm
-                    </Button>
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      disabled={Boolean(busyAction)}
-                      onClick={() => setConfirmAction("")}
-                    >
-                      Cancel
-                    </Button>
-                  </div>
-                ) : (
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      disabled={!canManageKey || Boolean(busyAction)}
-                      onClick={() => setConfirmAction("rotate")}
-                    >
-                      <RefreshCw className="h-3.5 w-3.5" />
-                      Rotate API key
-                    </Button>
-                    <Button
-                      variant="danger"
-                      size="sm"
-                      disabled={Boolean(busyAction)}
-                      onClick={() => setConfirmAction("revoke")}
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                      Revoke key
-                    </Button>
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div className="space-y-3">
-                <div className="rounded-xl border border-dashed border-[#2A2D35] bg-[#111215] p-4 text-xs text-zinc-400">
-                  No server API key generated yet. Generate one when you are ready to call
-                  ClearLedger from your backend.
-                </div>
-                <Button
-                  size="sm"
-                  loading={busyAction === "generate"}
-                  disabled={!canManageKey || Boolean(busyAction)}
-                  onClick={handleGenerateOrRotate}
-                >
-                  <KeyRound className="h-3.5 w-3.5" />
-                  Generate API key
-                </Button>
-              </div>
-            )}
-          </CardBody>
-        </Card>
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </nav>
       </div>
 
-      {/* Sign Out Card */}
-      <Card>
-        <CardBody className="flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5">
-          <div>
-            <p className="text-sm font-semibold text-[#F4F4F5]">Sign out of Console</p>
-            <p className="mt-0.5 text-xs text-zinc-400">
-              Ends your dashboard session and revokes the browser refresh cookie.
-            </p>
-          </div>
-          {confirmSignOut ? (
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs text-rose-400 font-medium">Are you sure?</span>
-              <Button variant="danger" size="sm" onClick={handleSignOut}>
-                <LogOut className="h-3.5 w-3.5" /> Yes, sign out
-              </Button>
-              <Button variant="secondary" size="sm" onClick={() => setConfirmSignOut(false)}>
-                Cancel
-              </Button>
-            </div>
-          ) : (
-            <Button variant="secondary" size="sm" onClick={() => setConfirmSignOut(true)}>
-              <LogOut className="h-3.5 w-3.5" /> Sign out
-            </Button>
-          )}
-        </CardBody>
-      </Card>
+      {/* Active Section Workspace */}
+      <div
+        id={`settings-panel-${activeTab}`}
+        role="tabpanel"
+        aria-labelledby={`settings-tab-${activeTab}`}
+        className="rounded-xl border border-fin-border bg-fin-card p-5 sm:p-6"
+      >
+        {activeTab === "general" && (
+          <GeneralSettingsSection onNavigateTab={selectTab} />
+        )}
+        {activeTab === "api-keys" && <ApiKeysSettingsSection />}
+        {activeTab === "webhooks" && <WebhooksSettingsSection />}
+        {activeTab === "api-reference" && <ApiReferenceSettingsSection />}
+      </div>
     </div>
   );
 }
