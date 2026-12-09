@@ -32,10 +32,11 @@ function signRefreshToken(merchantId, jti) {
 }
 
 function getRefreshCookieOptions() {
+  const isProd = process.env.NODE_ENV === "production";
   return {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: process.env.NODE_ENV === "production" ? "strict" : "lax",
+    secure: isProd,
+    sameSite: isProd ? "none" : "lax",
     path: "/v1/auth",
   };
 }
