@@ -81,12 +81,12 @@ export default function PasswordConfirmModal({
                 id="password-confirm-title"
                 className="text-sm font-semibold text-fin-primary"
               >
-                {isRevoke ? "Revoke server API key" : "Rotate server API key"}
+                {isRevoke ? "Disable API key" : "Replace API key"}
               </h2>
               <p className="mt-0.5 text-xs text-fin-secondary">
                 {isRevoke
-                  ? "Verify your identity to disable this key."
-                  : "Verify your identity to issue a new key."}
+                  ? "Confirm your password to disable this key."
+                  : "Confirm your password to create a new key."}
               </p>
             </div>
           </div>
@@ -111,8 +111,8 @@ export default function PasswordConfirmModal({
             }`}
           >
             {isRevoke
-              ? "All backend requests using this x-api-key will fail immediately."
-              : "Your current API key will stop working immediately once rotated."}
+              ? "Any website or app using this API key will immediately stop being able to create payments."
+              : "Your current API key will stop working as soon as the new key is created."}
           </div>
 
           <div className="relative">

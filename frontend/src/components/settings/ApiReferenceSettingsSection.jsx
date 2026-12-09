@@ -139,6 +139,12 @@ export default function ApiReferenceSettingsSection() {
 
   return (
     <div className="space-y-6">
+      <div className="rounded-lg border border-teal-400/20 bg-teal-400/[0.05] px-4 py-3 text-xs text-fin-secondary">
+        <span className="font-semibold text-fin-primary">For developers:</span> Use these endpoints
+        and examples to connect your website or backend server to ClearLedger. If you only use the
+        dashboard to create payment links and refunds, you can skip this section.
+      </div>
+
       {/* Overview & Base URL */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-fin-border pb-4">
         <div className="min-w-0 space-y-1">

@@ -223,7 +223,7 @@ export default function PaymentsPage() {
             {/* Duplicate-charge Protection */}
             <details className="group rounded-lg border border-[#232529] bg-[#111215] p-3.5 transition-colors">
               <summary className="flex cursor-pointer items-center justify-between text-xs font-medium text-[#D4D4D8] select-none">
-                <span>Duplicate-charge protection (Optional)</span>
+                <span>Advanced: prevent duplicate payments (Optional)</span>
                 <span className="text-[#71717A] transition group-open:rotate-180">▾</span>
               </summary>
               <div className="mt-3 space-y-2 text-xs text-[#8E8E93]">
@@ -289,10 +289,10 @@ export default function PaymentsPage() {
                 className="input text-xs sm:text-sm"
                 value={lookupId}
                 onChange={(event) => setLookupId(event.target.value)}
-                placeholder="Direct payment ID lookup"
+                placeholder="Enter exact payment ID"
               />
               <Button type="submit" variant="secondary" size="md" disabled={!lookupId.trim()}>
-                Find
+                Open
               </Button>
             </div>
           </form>

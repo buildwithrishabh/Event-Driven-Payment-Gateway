@@ -57,10 +57,10 @@ export default function Topbar({ onOpenSidebar, onOpenSearch }) {
             type="button"
             onClick={onOpenSearch}
             className="inline-flex h-11 w-11 sm:h-8 sm:w-auto items-center justify-center gap-2 rounded-lg border border-fin-border bg-fin-inset px-2.5 sm:px-3 text-xs text-fin-secondary transition-colors hover:border-fin-borderBtn hover:bg-fin-navActive hover:text-fin-primary"
-            aria-label="Search console"
+            aria-label="Search payments or pages"
           >
             <Search className="h-4 w-4 sm:h-3.5 sm:w-3.5 text-fin-muted" />
-            <span className="hidden sm:inline">Search payments or docs</span>
+            <span className="hidden sm:inline">Search payments or pages</span>
             <kbd className="hidden rounded border border-fin-border bg-fin-card px-1.5 py-0.5 font-mono text-[9px] font-medium text-fin-muted sm:inline">
               Ctrl K
             </kbd>

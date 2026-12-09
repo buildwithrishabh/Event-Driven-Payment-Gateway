@@ -50,7 +50,7 @@ function SignInForm({ onSuccess }) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-      {error && <AlertBanner tone="error" title="Authentication failed" description={error} />}
+      {error && <AlertBanner tone="error" title="Could not sign in" description={error} />}
 
       <Input
         label="Work email"
@@ -93,7 +93,7 @@ function SignInForm({ onSuccess }) {
       <div className="pt-1">
         <Button type="submit" loading={loading} className="w-full h-11 text-sm font-medium" size="lg">
           <Lock className="h-4 w-4" />
-          Sign in to Console
+          Sign in to ClearLedger
         </Button>
       </div>
     </form>
@@ -177,7 +177,7 @@ function RegisterForm({ onSwitchToLogin }) {
 
         <AlertBanner
           tone="info"
-          description="Webhook URLs and scoped server API keys can be configured inside Settings once you sign in."
+          description="You can set up payment notifications and developer API keys in Settings after signing in."
         />
 
         <div className="flex flex-col gap-2 pt-1 sm:flex-row">
@@ -255,9 +255,9 @@ function RegisterForm({ onSwitchToLogin }) {
 }
 
 const GUARANTEES = [
-  "Idempotent webhook delivery with HMAC-SHA256 signatures",
-  "Over-refund protection enforced atomically at ledger level",
-  "Scoped server API keys hashed with SHA-256 & Redis revocation",
+  "Automatic payment notifications with tamper-proof verification",
+  "Built-in protection against refunding more than the paid amount",
+  "Private API keys you can replace or disable anytime",
 ];
 
 export default function ConnectPage() {
@@ -304,10 +304,10 @@ export default function ConnectPage() {
             <div className="space-y-4">
               <div className="inline-flex items-center gap-2 rounded-full border border-fin-border bg-fin-card px-3 py-1 text-xs font-medium text-fin-primary shadow-fin-card">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#34D399] animate-pulse" />
-                Razorpay Live &amp; Test Mode Ready
+                Powered by Razorpay · Live &amp; Test Ready
               </div>
               <h1 className="text-3xl font-semibold tracking-[-0.03em] leading-[1.08] text-[#FAFAFA] xl:text-[2.25rem]">
-                Merchant ledger &amp; checkout control.
+                Simple checkout links and clear payment tracking.
               </h1>
             </div>
 

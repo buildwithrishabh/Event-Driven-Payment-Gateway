@@ -64,10 +64,10 @@ export default function DashboardPage() {
               size="sm"
               onClick={handleSync}
               loading={balance.loading || paymentsFetch.loading}
-              title="Refresh ledger balance and transactions"
+              title="Refresh balance and payments"
             >
               <RefreshCw className="h-3.5 w-3.5" />
-              Sync
+              Refresh
             </Button>
             <Link
               to="/payments"
@@ -257,11 +257,11 @@ export default function DashboardPage() {
             />
             <CardBody className="space-y-3 p-4 sm:p-5">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-fin-secondary">Payment service</span>
+                <span className="text-fin-secondary">Checkout &amp; payments</span>
                 <StatusBadge loading={health.loading} ok={health.apiUp} />
               </div>
               <div className="flex items-center justify-between text-xs">
-                <span className="text-fin-secondary">Background queue</span>
+                <span className="text-fin-secondary">Payment updates &amp; alerts</span>
                 <StatusBadge loading={health.loading} ok={health.redisUp} />
               </div>
             </CardBody>
@@ -276,7 +276,7 @@ export default function DashboardPage() {
               >
                 <div className="flex items-center gap-2.5">
                   <TrendingUp className="h-3.5 w-3.5 text-fin-muted" />
-                  <span>Revenue Analytics</span>
+                  <span>Sales &amp; Payment Analytics</span>
                 </div>
                 <ArrowRight className="h-3 w-3 text-fin-muted" />
               </Link>
@@ -286,7 +286,7 @@ export default function DashboardPage() {
               >
                 <div className="flex items-center gap-2.5">
                   <RotateCcw className="h-3.5 w-3.5 text-fin-muted" />
-                  <span>Refunds &amp; Reversals</span>
+                  <span>Customer Refunds</span>
                 </div>
                 <ArrowRight className="h-3 w-3 text-fin-muted" />
               </Link>
@@ -296,7 +296,7 @@ export default function DashboardPage() {
               >
                 <div className="flex items-center gap-2.5">
                   <Webhook className="h-3.5 w-3.5 text-fin-muted" />
-                  <span>Webhook Endpoints</span>
+                  <span>Payment Notifications</span>
                 </div>
                 <ArrowRight className="h-3 w-3 text-fin-muted" />
               </Link>
@@ -306,7 +306,7 @@ export default function DashboardPage() {
               >
                 <div className="flex items-center gap-2.5">
                   <Code2 className="h-3.5 w-3.5 text-fin-muted" />
-                  <span>API Reference</span>
+                  <span>Developer API Guide</span>
                 </div>
                 <ArrowRight className="h-3 w-3 text-fin-muted" />
               </Link>

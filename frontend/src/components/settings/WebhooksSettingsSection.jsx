@@ -97,10 +97,11 @@ export default function WebhooksSettingsSection() {
             </span>
             <div>
               <h2 id="outbound-webhook-heading" className="text-sm font-semibold text-fin-primary">
-                Merchant destination URL
+                Payment notification URL (Webhooks)
               </h2>
               <p className="mt-0.5 text-xs text-fin-secondary">
-                Outbound endpoint where ClearLedger dispatches signed payment lifecycle events.
+                Receive automatic updates on your store&apos;s server whenever a customer completes or
+                fails a payment.
               </p>
             </div>
           </div>
@@ -111,16 +112,16 @@ export default function WebhooksSettingsSection() {
 
         <form onSubmit={handleSave} className="space-y-3">
           <Input
-            label="Destination URL"
+            label="Notification URL (optional)"
             type="url"
-            placeholder="https://your-domain.com/webhooks/clearledger"
+            placeholder="https://your-store.com/webhooks/clearledger"
             value={urlInput}
             onChange={(e) => {
               setUrlInput(e.target.value);
               if (error) setError("");
               if (success) setSuccess("");
             }}
-            hint="Must be a public HTTP(S) URL. Private/localhost addresses are blocked by SSRF protection."
+            hint="Only needed if your website or app automatically updates orders after payment. Must be a public https:// address."
             disabled={saving}
           />
 
@@ -153,16 +154,17 @@ export default function WebhooksSettingsSection() {
           <div className="rounded-lg border border-fin-border bg-fin-inset p-3.5 text-xs space-y-1.5">
             <p className="font-semibold text-fin-primary flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-[#2DD4BF]" />
-              Delivery guarantees
+              Automatic retries
             </p>
             <p className="text-fin-secondary leading-relaxed">
-              Queued via BullMQ with exponential backoff and SSRF validation before dispatch.
+              If your server is temporarily unreachable, ClearLedger automatically retries sending
+              the payment update.
             </p>
           </div>
           <div className="rounded-lg border border-fin-border bg-fin-inset p-3.5 text-xs space-y-1.5">
-            <p className="font-semibold text-fin-primary">Supported events</p>
+            <p className="font-semibold text-fin-primary">Updates sent</p>
             <p className="text-fin-secondary leading-relaxed">
-              Dispatches{" "}
+              Sends alerts for{" "}
               <code className="font-mono text-[#2DD4BF] font-medium">payment.succeeded</code> and{" "}
               <code className="font-mono text-[#2DD4BF] font-medium">payment.failed</code>.
             </p>
@@ -171,7 +173,7 @@ export default function WebhooksSettingsSection() {
 
         <details className="group rounded-lg border border-fin-border bg-fin-inset p-3.5 transition-colors">
           <summary className="flex cursor-pointer items-center justify-between text-xs font-semibold text-fin-primary select-none">
-            <span>Verifying signatures &amp; sample payload</span>
+            <span>Developer details: verifying signatures &amp; sample payload</span>
             <span className="text-fin-muted transition group-open:rotate-180">▾</span>
           </summary>
           <div className="mt-3 space-y-3 text-xs text-fin-secondary">
@@ -206,10 +208,10 @@ export default function WebhooksSettingsSection() {
             </span>
             <div>
               <h2 id="inbound-webhook-heading" className="text-sm font-semibold text-fin-primary">
-                Razorpay inbound webhook
+                Razorpay payment sync (Advanced)
               </h2>
               <p className="mt-0.5 text-xs text-fin-secondary">
-                Gateway listener endpoint for upstream Razorpay payment callbacks.
+                Address where Razorpay sends payment confirmations back to ClearLedger.
               </p>
             </div>
           </div>
@@ -219,12 +221,12 @@ export default function WebhooksSettingsSection() {
           </span>
         </div>
 
-        <EndpointRow label="Gateway Inbound Webhook URL" value={inboundUrl} />
+        <EndpointRow label="ClearLedger Listener URL" value={inboundUrl} />
 
         <div className="rounded-lg border border-fin-border bg-fin-inset p-3.5 text-xs space-y-1.5">
-          <p className="font-semibold text-fin-primary">Processor configuration</p>
+          <p className="font-semibold text-fin-primary">Razorpay dashboard setup</p>
           <p className="text-fin-secondary leading-relaxed">
-            Subscribe this URL in your Razorpay Dashboard to:{" "}
+            Add this URL in your Razorpay Dashboard and enable:{" "}
             <code className="font-mono text-fin-primary font-medium">payment.captured</code>,{" "}
             <code className="font-mono text-fin-primary font-medium">order.paid</code>, and{" "}
             <code className="font-mono text-fin-primary font-medium">payment.failed</code>.

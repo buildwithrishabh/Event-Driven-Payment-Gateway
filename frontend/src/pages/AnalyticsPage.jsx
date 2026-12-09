@@ -259,7 +259,7 @@ export default function AnalyticsPage() {
         <AlertBanner
           tone="info"
           title="Showing recent activity preview"
-          description="Mount GET /v1/ledger/analytics on the backend for full historical aggregation across all pages."
+          description="Summary calculated from your most recent payments and balance activity."
         />
       )}
 
@@ -285,11 +285,11 @@ export default function AnalyticsPage() {
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <StatCard
-              label={`Gross Volume (${range.toUpperCase()})`}
+              label={`Total Sales (${range.toUpperCase()})`}
               icon={IndianRupee}
               tone="brand"
               value={formatMoney(kpis.succeededVolume, "INR")}
-              sublabel={`${kpis.succeededCount} succeeded payment${kpis.succeededCount === 1 ? "" : "s"}`}
+              sublabel={`${kpis.succeededCount} completed payment${kpis.succeededCount === 1 ? "" : "s"}`}
             />
             <StatCard
               label="Success Rate"
@@ -299,11 +299,11 @@ export default function AnalyticsPage() {
               sublabel={`${kpis.succeededCount} of ${kpis.totalAttempts} attempts`}
             />
             <StatCard
-              label="Avg. Ticket Size"
+              label="Average Payment"
               icon={TrendingUp}
               tone="brand"
               value={formatMoney(kpis.avgTicket, "INR")}
-              sublabel="Average settled payment"
+              sublabel="Average completed payment"
             />
             <StatCard
               label="Refund Rate"
@@ -319,14 +319,14 @@ export default function AnalyticsPage() {
             {/* Revenue vs Refunds Interactive SVG Chart */}
             <Card className="min-w-0 lg:col-span-8">
               <CardHeader
-                title="Revenue vs. Refunds"
-                description={`Daily ledger credits and debits over the last ${days} days. Hover or tap any bar to inspect.`}
+                title="Sales vs. Refunds"
+                description={`Daily payments received and refunds issued over the last ${days} days. Hover or tap any bar to inspect.`}
                 action={
                   <div className="inline-flex rounded-lg border border-[#26282E] bg-[#111215] p-0.5 text-[11px]">
                     {[
                       { id: "all", label: "All" },
-                      { id: "credits", label: "Credits" },
-                      { id: "debits", label: "Debits" },
+                      { id: "credits", label: "Payments" },
+                      { id: "debits", label: "Refunds" },
                     ].map((opt) => (
                       <button
                         key={opt.id}

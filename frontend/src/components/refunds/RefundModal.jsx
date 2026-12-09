@@ -219,7 +219,7 @@ export default function RefundModal({
             <div>
               <h2 id="refund-modal-title" className="text-base font-bold text-[#F4F4F5]">Issue Refund</h2>
               <p className="text-xs text-zinc-400">
-                Reverse captured funds and credit ledger accounts.
+                Return money to the customer and update your store balance.
               </p>
             </div>
           </div>
@@ -250,7 +250,7 @@ export default function RefundModal({
             {activePayment ? (
               <div className="rounded-xl border border-[#232529] bg-[#111215] p-4 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-zinc-400">Target Payment</span>
+                  <span className="text-xs font-semibold text-zinc-400">Selected Payment</span>
                   <div className="flex items-center gap-2">
                     <span className="font-mono text-xs font-semibold text-[#2DD4BF]">
                       {shortId(activePayment.paymentId || activePayment._id)}

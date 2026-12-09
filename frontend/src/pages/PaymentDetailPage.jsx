@@ -255,7 +255,7 @@ export default function PaymentDetailPage() {
                   <div>
                     <h3 className="text-sm font-semibold text-[#F4F4F5]">Refund History</h3>
                     <p className="text-xs text-[#8E8E93]">
-                      Reversals and ledger debit entries for this payment.
+                      Customer refunds and balance deductions for this payment.
                     </p>
                   </div>
                 </div>
@@ -278,7 +278,7 @@ export default function PaymentDetailPage() {
                       <thead className="bg-[#111214] border-b border-[#232529] text-[11px] font-medium uppercase tracking-wider text-[#71717A]">
                         <tr>
                           <th className="px-5 py-3">Refund ID</th>
-                          <th className="px-5 py-3">Processor ID</th>
+                          <th className="px-5 py-3">Bank / Razorpay ID</th>
                           <th className="px-5 py-3">Amount</th>
                           <th className="px-5 py-3">Status</th>
                           <th className="px-5 py-3">Reason</th>

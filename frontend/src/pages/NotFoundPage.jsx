@@ -16,7 +16,7 @@ export default function NotFoundPage() {
           </p>
           <h1 className="mt-2 text-sm font-semibold text-[#F4F4F5]">Page not found</h1>
           <p className="mt-1 text-sm text-zinc-400">
-            The page you're looking for doesn't exist in the console.
+            The page you're looking for doesn't exist or may have moved.
           </p>
           <Link
             to="/"

@@ -22,35 +22,35 @@ import { buttonClassName } from "../components/ui/Button.jsx";
 const WORKFLOW_STEPS = [
   {
     step: "01",
-    title: "Connect store",
-    summary: "Verify your work email and configure webhook endpoints inside Settings.",
+    title: "Create your store account",
+    summary: "Verify your work email and set up your store profile in minutes.",
     detail:
-      "Sign up with your business email, verify via link, and generate scoped SHA-256 server API keys whenever your backend is ready.",
+      "Sign up with your business email, confirm your account via link, and optionally add payment notification URLs or developer API keys in Settings.",
     meta: "merchant: Kaveri Specialty Coffee · status: ACTIVE",
   },
   {
     step: "02",
     title: "Create checkout link",
-    summary: "Generate a hosted INR checkout page with an Idempotency-Key.",
+    summary: "Generate a hosted INR checkout page ready to share with customers.",
     detail:
-      "Create a payment from the dashboard or API. ClearLedger creates the Razorpay order and serves a mobile-ready checkout link.",
-    meta: "POST /v1/payments · order_Q9mK4xLp29v",
+      "Create a payment from the dashboard or your website. ClearLedger sets up the Razorpay checkout and prevents accidental duplicate charges.",
+    meta: "Hosted Checkout · order_Q9mK4xLp29v",
   },
   {
     step: "03",
-    title: "Track live UPI/Card payment",
-    summary: "Verify signatures before any rupee is marked settled.",
+    title: "Accept UPI, Cards & NetBanking",
+    summary: "Every payment is verified before your balance is updated.",
     detail:
-      "Customers pay via UPI, Cards, NetBanking, or Wallets. Webhook and verify handlers validate HMAC signatures before updating status.",
+      "Customers pay using UPI, Cards, NetBanking, or Wallets. ClearLedger automatically verifies each payment confirmation before marking it complete.",
     meta: "arjun.mehta@okicici · UTR 431908271645",
   },
   {
     step: "04",
-    title: "Settle or refund",
-    summary: "Every credit and debit is appended to an immutable ledger.",
+    title: "Track balance or issue refunds",
+    summary: "Every payment received and refund issued is recorded permanently.",
     detail:
-      "Review net settled balance in real time and issue full or partial refunds with atomic over-refund protection.",
-    meta: "LEDGER: +₹2,499.00 credit · -₹500.00 debit",
+      "Check your available balance in real time and issue full or partial refunds with built-in protection against over-refunding.",
+    meta: "BALANCE: +₹2,499.00 received · -₹500.00 refunded",
   },
 ];
 
@@ -127,28 +127,28 @@ const CHECKOUT_METHODS = [
 
 const SAFEGUARDS = [
   {
-    tag: "Redis SET NX",
-    title: "Idempotent payment & refund creation",
+    tag: "No Duplicate Charges",
+    title: "Safe retries for payments & refunds",
     detail:
-      "Client retries with the same Idempotency-Key return the original order atomically without creating duplicate charges.",
+      "If a customer's connection drops or a request is retried, ClearLedger returns the original order instead of charging twice.",
   },
   {
-    tag: "HMAC-SHA256",
-    title: "Signature-verified settlement",
+    tag: "Verified Payments",
+    title: "Tamper-proof payment confirmation",
     detail:
-      "Razorpay checkout signatures and webhook payloads are cryptographically verified before any ledger credit is recorded.",
+      "Every Razorpay payment and notification is cryptographically verified before your store balance is updated.",
   },
   {
-    tag: "SHA-256 + HttpOnly",
-    title: "Scoped server API keys",
+    tag: "Access Control",
+    title: "Private developer API keys",
     detail:
-      "Dashboard sessions use HttpOnly refresh cookies, while server keys are SHA-256 hashed and immediately revocable in Redis.",
+      "Dashboard logins stay protected in your browser, while developer API keys can be replaced or disabled immediately in Settings.",
   },
   {
-    tag: "Outbox & Sweeper",
-    title: "Automated background reconciliation",
+    tag: "Auto-Sync",
+    title: "Automatic payment recovery",
     detail:
-      "Transactional outbox events and a background sweeper reconcile interrupted checkouts so your ledger matches Razorpay.",
+      "Background checks automatically reconcile interrupted checkouts so your ClearLedger balance always matches Razorpay.",
   },
 ];
 

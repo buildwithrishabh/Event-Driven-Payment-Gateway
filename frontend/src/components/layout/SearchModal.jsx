@@ -23,9 +23,9 @@ const QUICK_PAGES = [
   { title: "Analytics", path: "/analytics", icon: BarChart3 },
   { title: "Payments", path: "/payments", icon: CreditCard },
   { title: "Refunds", path: "/refunds", icon: RotateCcw },
-  { title: "Ledger", path: "/ledger", icon: BookText },
-  { title: "Webhooks", path: "/webhooks", icon: Webhook },
-  { title: "API reference", path: "/api", icon: Code2 },
+  { title: "Balance & Ledger", path: "/ledger", icon: BookText },
+  { title: "Payment Notifications (Webhooks)", path: "/webhooks", icon: Webhook },
+  { title: "Developer API Guide", path: "/api", icon: Code2 },
   { title: "Settings", path: "/settings", icon: Settings },
 ];
 
@@ -115,7 +115,7 @@ export default function SearchModal({ isOpen, onClose }) {
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Search console"
+        aria-label="Search payments or pages"
         className="w-full max-w-xl max-h-[85dvh] flex flex-col overflow-hidden rounded-xl border border-[#282A30] bg-[#16171A] shadow-pop transition-all"
         onClick={(e) => e.stopPropagation()}
       >

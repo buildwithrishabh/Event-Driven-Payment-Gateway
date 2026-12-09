@@ -27,7 +27,7 @@ export default function GeneralSettingsSection({ onNavigateTab }) {
             Store profile
           </h2>
           <p className="mt-0.5 text-xs text-fin-secondary">
-            Registered merchant identity and account verification status on ClearLedger.
+            Your business details and account verification status on ClearLedger.
           </p>
         </div>
 
@@ -45,7 +45,7 @@ export default function GeneralSettingsSection({ onNavigateTab }) {
               {merchant?.isEmailVerified ? "Verified" : "Pending"}
             </span>
           </InfoRow>
-          <InfoRow label="Webhook Destination">
+          <InfoRow label="Payment Notification URL">
             <div className="flex flex-wrap items-center justify-end gap-2">
               <span
                 className={
@@ -54,7 +54,7 @@ export default function GeneralSettingsSection({ onNavigateTab }) {
                     : "text-xs text-fin-muted"
                 }
               >
-                {merchant?.webhookUrl || "Not configured"}
+                {merchant?.webhookUrl || "Not set"}
               </span>
               {onNavigateTab && (
                 <button
@@ -62,7 +62,7 @@ export default function GeneralSettingsSection({ onNavigateTab }) {
                   onClick={() => onNavigateTab("webhooks")}
                   className="inline-flex items-center gap-1 text-xs font-medium text-[#2DD4BF] hover:text-[#5EEAD4] transition-colors"
                 >
-                  Configure
+                  {merchant?.webhookUrl ? "Edit" : "Set up"}
                   <ArrowRight className="h-3 w-3" />
                 </button>
               )}
@@ -79,10 +79,10 @@ export default function GeneralSettingsSection({ onNavigateTab }) {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 id="session-heading" className="text-sm font-semibold text-fin-primary">
-              Console session
+              Account session
             </h2>
             <p className="mt-0.5 text-xs text-fin-secondary">
-              Ends your dashboard session and revokes the browser refresh cookie.
+              Sign out of ClearLedger on this browser.
             </p>
           </div>
 

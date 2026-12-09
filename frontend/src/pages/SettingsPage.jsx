@@ -9,9 +9,9 @@ import ApiReferenceSettingsSection from "../components/settings/ApiReferenceSett
 
 const SETTINGS_TABS = [
   { id: "general", label: "General", icon: Building2 },
-  { id: "api-keys", label: "API Keys", icon: KeyRound },
-  { id: "webhooks", label: "Webhooks", icon: Webhook },
-  { id: "api-reference", label: "API Reference", icon: Code2 },
+  { id: "webhooks", label: "Payment Notifications", icon: Webhook },
+  { id: "api-keys", label: "API Keys (Developer)", icon: KeyRound },
+  { id: "api-reference", label: "Developer Guide", icon: Code2 },
 ];
 
 const VALID_TAB_IDS = new Set(SETTINGS_TABS.map((t) => t.id));
@@ -50,7 +50,7 @@ export default function SettingsPage() {
     <div className="animate-fade-in space-y-6">
       <PageHeader
         title="Settings"
-        description="Manage your store profile, server API keys, webhook endpoints, and API documentation."
+        description="Manage your store profile, payment notifications, and developer integration tools."
       />
 
       {/* Contextual Settings Navigation Bar */}

@@ -253,30 +253,30 @@ export default function RefundsPage() {
       {/* Metrics Row */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
-          label="Total Refunded Volume"
+          label="Total Refunded"
           value={formatMoney(stats.totalVolume, "INR")}
-          sublabel="Settled reversals"
+          sublabel="Completed refunds"
           icon={RotateCcw}
           tone="brand"
         />
         <StatCard
-          label="Succeeded Refunds"
+          label="Completed Refunds"
           value={stats.succeededCount}
-          sublabel="Successfully credited"
+          sublabel="Returned to customers"
           icon={CheckCircle2}
           tone="success"
         />
         <StatCard
-          label="In-Flight / Pending"
+          label="In Progress"
           value={stats.pendingCount}
-          sublabel="Processing with processor"
+          sublabel="Being processed by bank"
           icon={Clock}
           tone="warning"
         />
         <StatCard
-          label="Failed Reversals"
+          label="Failed Refunds"
           value={stats.failedCount}
-          sublabel="Upstream rejections"
+          sublabel="Could not be completed"
           icon={AlertCircle}
           tone="danger"
         />
@@ -285,8 +285,8 @@ export default function RefundsPage() {
       {/* Refunds List & Integrated Lookup Card */}
       <Card>
         <CardHeader
-          title="Refund Records"
-          description="Detailed log of all customer refund requests and upstream processor synchronizations."
+          title="Refund History"
+          description="All customer refund requests and their current status."
           action={
             <div className="flex w-full items-center gap-2 sm:w-auto">
               <select
@@ -314,7 +314,7 @@ export default function RefundsPage() {
                 className="input pl-9 text-xs sm:text-sm"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Filter by Refund ID, Payment ID, processor ID, or reason..."
+                placeholder="Search by refund ID, payment ID, or reason..."
               />
             </div>
 
