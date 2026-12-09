@@ -36,9 +36,9 @@ export default function NotImplemented({
 
   return (
     <div
-      className={`flex flex-col items-center rounded-xl border border-dashed border-[#282A30] bg-[#111215] px-6 py-9 text-center ${className}`}
+      className={`flex flex-col items-center rounded-xl border border-dashed border-fin-border bg-fin-inset px-6 py-9 text-center ${className}`}
     >
-      <span className="mb-3.5 grid h-11 w-11 place-items-center rounded-xl border border-[#282A30] bg-[#16171A] text-indigo-400">
+      <span className="mb-3.5 grid h-11 w-11 place-items-center rounded-xl border border-fin-border bg-fin-card text-[#2DD4BF]">
         <Construction className="h-5 w-5" />
       </span>
       <h3 className="text-sm font-semibold text-[#F4F4F5]">

@@ -32,7 +32,7 @@ const RANGES = [
 const STATUS_BAR_COLORS = {
   SUCCEEDED: "bg-emerald-500",
   PROCESSING: "bg-amber-400",
-  CREATED: "bg-indigo-400",
+  CREATED: "bg-[#2DD4BF]",
   FAILED: "bg-rose-500",
   CANCELLED: "bg-zinc-500",
 };
@@ -235,8 +235,8 @@ export default function AnalyticsPage() {
                   }}
                   className={`min-h-[34px] rounded-md px-2.5 text-xs font-medium transition-colors sm:min-h-0 sm:py-1 ${
                     range === item.id
-                      ? "bg-indigo-600 text-white shadow-2xs"
-                      : "text-[#8E8E93] hover:text-[#F4F4F5]"
+                      ? "bg-[#2DD4BF] text-[#0D171C] font-semibold shadow-2xs"
+                      : "text-fin-secondary hover:text-fin-primary"
                   }`}
                 >
                   {item.label}
@@ -518,7 +518,7 @@ export default function AnalyticsPage() {
                 action={
                   <Link
                     to="/payments"
-                    className="inline-flex items-center gap-1 text-xs font-medium text-indigo-400 hover:text-indigo-300"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[#2DD4BF] hover:text-[#5EEAD4]"
                   >
                     Payments <ArrowRight className="h-3.5 w-3.5" />
                   </Link>

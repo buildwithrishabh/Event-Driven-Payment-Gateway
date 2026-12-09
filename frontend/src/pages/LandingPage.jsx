@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -127,24 +127,28 @@ const CHECKOUT_METHODS = [
 
 const SAFEGUARDS = [
   {
+    tag: "Redis SET NX",
     title: "Idempotent payment & refund creation",
     detail:
       "Client retries with the same Idempotency-Key return the original order atomically without creating duplicate charges.",
   },
   {
+    tag: "HMAC-SHA256",
     title: "Signature-verified settlement",
     detail:
-      "Razorpay checkout signatures and webhook HMAC-SHA256 payloads are verified before any ledger credit is recorded.",
+      "Razorpay checkout signatures and webhook payloads are cryptographically verified before any ledger credit is recorded.",
   },
   {
+    tag: "SHA-256 + HttpOnly",
     title: "Scoped server API keys",
     detail:
       "Dashboard sessions use HttpOnly refresh cookies, while server keys are SHA-256 hashed and immediately revocable in Redis.",
   },
   {
+    tag: "Outbox & Sweeper",
     title: "Automated background reconciliation",
     detail:
-      "Interrupted checkouts and delayed bank callbacks are reconciled in the background so your ledger matches Razorpay.",
+      "Transactional outbox events and a background sweeper reconcile interrupted checkouts so your ledger matches Razorpay.",
   },
 ];
 
@@ -175,6 +179,103 @@ const CODE_SNIPPETS = {
 });
 const { checkoutUrl, razorpayOrderId } = await res.json();`,
 };
+
+/** Lightweight, zero-dependency syntax highlighter for cURL and Node.js snippets. */
+function HighlightedCode({ code, lang }) {
+  const lines = code.split("\n");
+  return (
+    <code className="block min-w-max">
+      {lines.map((line, i) => (
+        <div key={i} className="leading-6">
+          <span className="mr-4 inline-block w-5 select-none text-right text-[11px] text-fin-muted/50">
+            {i + 1}
+          </span>
+          {renderHighlightedLine(line, lang)}
+        </div>
+      ))}
+    </code>
+  );
+}
+
+function renderHighlightedLine(line, lang) {
+  if (lang === "curl") {
+    if (line.trim().startsWith("curl")) {
+      return (
+        <span>
+          <span className="text-[#5EEAD4]">curl</span>
+          <span className="text-fin-secondary">{line.slice(line.indexOf("curl") + 4)}</span>
+        </span>
+      );
+    }
+    const headerMatch = line.match(/^(\s*-H\s+)(".*?")(.*)$/);
+    if (headerMatch) {
+      return (
+        <span>
+          <span className="text-fin-muted">{headerMatch[1]}</span>
+          <span className="text-[#93C5FD]">{headerMatch[2]}</span>
+          <span className="text-fin-muted">{headerMatch[3]}</span>
+        </span>
+      );
+    }
+    const kvMatch = line.match(/^(\s*")([^"]+)("[:]\s*)(.+)$/);
+    if (kvMatch) {
+      const val = kvMatch[4];
+      const isNum = /^\d+,?$/.test(val.trim());
+      return (
+        <span>
+          <span className="text-[#93C5FD]">
+            {kvMatch[1]}
+            {kvMatch[2]}
+            {kvMatch[3]}
+          </span>
+          <span className={isNum ? "text-[#FBBF24]" : "text-[#34D399]"}>{val}</span>
+        </span>
+      );
+    }
+    return <span className="text-fin-secondary">{line}</span>;
+  }
+
+  // Node.js highlighting
+  const commentIdx = line.indexOf("//");
+  const codePart = commentIdx >= 0 ? line.slice(0, commentIdx) : line;
+  const commentPart = commentIdx >= 0 ? line.slice(commentIdx) : "";
+
+  const parts = codePart.split(/("[^"]*"|\b(?:const|await|fetch|JSON|stringify|process|env)\b|\b\d+\b)/g);
+  return (
+    <span>
+      {parts.map((part, idx) => {
+        if (!part) return null;
+        if (part.startsWith('"') && part.endsWith('"')) {
+          return (
+            <span key={idx} className="text-[#34D399]">
+              {part}
+            </span>
+          );
+        }
+        if (/^(const|await|fetch|JSON|stringify|process|env)$/.test(part)) {
+          return (
+            <span key={idx} className="text-[#5EEAD4]">
+              {part}
+            </span>
+          );
+        }
+        if (/^\d+$/.test(part)) {
+          return (
+            <span key={idx} className="text-[#FBBF24]">
+              {part}
+            </span>
+          );
+        }
+        return (
+          <span key={idx} className="text-fin-secondary">
+            {part}
+          </span>
+        );
+      })}
+      {commentPart && <span className="text-fin-muted">{commentPart}</span>}
+    </span>
+  );
+}
 
 /** Renders INR minor units with tabular-nums and .00 decimal cents at opacity-60. */
 function MoneyDisplay({ minor, sign = "", className = "" }) {
@@ -218,10 +319,6 @@ export default function LandingPage() {
   const { isConnected } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [previewTab, setPreviewTab] = useState("payments");
-  const [priyaSettled, setPriyaSettled] = useState(() => {
-    if (typeof window === "undefined") return true;
-    return window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
-  });
   const [selectedSampleId, setSelectedSampleId] = useState(SAMPLE_PAYMENTS[0].id);
   const [activeWorkflowIdx, setActiveWorkflowIdx] = useState(0);
   const [checkoutMethod, setCheckoutMethod] = useState("upi");
@@ -229,20 +326,9 @@ export default function LandingPage() {
   const [codeTab, setCodeTab] = useState("curl");
   const [copiedCode, setCopiedCode] = useState(false);
 
-  // Realistic single webhook settlement transition for the in-flight UPI payment
-  useEffect(() => {
-    if (priyaSettled) return;
-    const timer = setTimeout(() => setPriyaSettled(true), 1800);
-    return () => clearTimeout(timer);
-  }, [priyaSettled]);
-
-  const livePayments = SAMPLE_PAYMENTS.map((row) =>
-    row.id === "pay_67114592" && priyaSettled
-      ? { ...row, status: "SUCCEEDED", utr: "UTR 431908269910" }
-      : row,
-  );
-  const netSettledMinor = priyaSettled ? 434800 : 344900;
-  const grossCreditsMinor = priyaSettled ? 484800 : 394900;
+  const livePayments = SAMPLE_PAYMENTS;
+  const netSettledMinor = 344900;
+  const grossCreditsMinor = 394900;
 
   const consolePath = isConnected ? "/" : "/connect";
   const consoleLabel = isConnected ? "Open Console" : "Connect Store";
@@ -385,71 +471,111 @@ export default function LandingPage() {
       </header>
 
       <main className="relative z-10 flex-1">
-        {/* 1. Hero: 12-Col Split + Static Teal Radial Depth + Hero Dashboard */}
+        {/* 1. Hero: Asymmetric Split + Subtle Radial Teal Glow + Realistic Merchant Dashboard */}
         <section className="relative border-b border-fin-border overflow-hidden">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-cobalt-glow"
           />
-          <div className="relative mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
-            <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
-              <div className="lg:col-span-6 space-y-6">
-                <div className="inline-flex items-center gap-2 rounded-full border border-fin-border bg-fin-card px-3 py-1 text-xs font-medium text-fin-primary shadow-fin-card">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#34D399]" />
-                  Indian B2B Payments &amp; Double-Entry Ledger
+          <div className="relative mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-24">
+            <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.16fr)] lg:items-center lg:gap-12">
+              {/* Left Column: Positioning, Headline, CTAs, Real Capabilities */}
+              <div className="space-y-6">
+                <div className="inline-flex items-center gap-2 rounded-md border border-fin-border bg-fin-chrome/90 px-2.5 py-1 font-mono text-[11px] font-medium tracking-wide text-fin-secondary">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#2DD4BF]" />
+                  B2B Payment Gateway &amp; Ledger
                 </div>
 
-                <h1 className="text-3xl font-semibold tracking-tight leading-[1.08] text-fin-primary sm:text-4xl lg:text-[2.75rem]">
-                  Accept payments, issue refunds, and reconcile every rupee.
+                <h1 className="text-3xl font-semibold tracking-tight leading-[1.08] text-fin-primary sm:text-4xl lg:text-[2.85rem]">
+                  Payments in. Every rupee accounted for.
                 </h1>
 
                 <p className="max-w-lg text-sm leading-relaxed text-fin-secondary sm:text-base">
-                  Create hosted Razorpay checkout links in seconds, verify every UPI and card
-                  settlement cryptographically, and track an immutable credit-debit ledger.
+                  Accept INR payments via Razorpay hosted checkout, issue atomic partial or full
+                  refunds, and reconcile every credit and debit in an immutable double-entry ledger.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3 pt-1">
                   <Link
                     to={consolePath}
-                    className={buttonClassName({ variant: "primary", size: "lg", className: "group" })}
+                    className={buttonClassName({ variant: "primary", size: "lg", className: "group w-full sm:w-auto" })}
                   >
                     {consoleLabel}
                     <ArrowRight className="h-4 w-4 transition-transform duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-0.5" />
                   </Link>
                   <Link
                     to="/docs"
-                    className={buttonClassName({ variant: "secondary", size: "lg" })}
+                    className={buttonClassName({ variant: "secondary", size: "lg", className: "w-full sm:w-auto" })}
                   >
                     <Code2 className="h-4 w-4" />
                     Read API Docs
                   </Link>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 font-mono text-[11px] text-fin-muted">
-                  <span>UPI · Cards · NetBanking</span>
-                  <span>HMAC-SHA256 Webhooks</span>
-                  <span>INR Minor-Unit Precision</span>
+                <div className="grid grid-cols-2 gap-x-4 gap-y-2 border-t border-fin-border pt-4 font-mono text-[11px] text-fin-muted sm:flex sm:flex-wrap sm:items-center sm:gap-x-5">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-1 w-1 rounded-full bg-[#2DD4BF]" />
+                    Idempotent API
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-1 w-1 rounded-full bg-[#2DD4BF]" />
+                    HMAC-SHA256 Webhooks
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-1 w-1 rounded-full bg-[#2DD4BF]" />
+                    Append-Only Ledger
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-1 w-1 rounded-full bg-[#2DD4BF]" />
+                    Refund Protection
+                  </span>
                 </div>
               </div>
 
-              {/* Right: Hero Ledger Widget */}
-              <div className="hero-enter relative min-w-0 lg:col-span-6">
-                <div className="relative overflow-hidden rounded-xl border border-fin-border bg-fin-card shadow-fin-card">
-                  {/* Topbar with Interactive Tabs */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-fin-border bg-fin-chrome px-4 py-2.5">
+              {/* Right Column (~54% desktop width): Realistic Merchant Dashboard Preview */}
+              <div className="hero-enter relative min-w-0">
+                {/* Subtle radial teal glow behind the dashboard */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-8 -z-10 hero-radial-glow opacity-90"
+                />
+
+                <div className="relative overflow-hidden rounded-xl border border-fin-borderBtn/80 bg-fin-card shadow-[0_24px_48px_-16px_rgba(0,0,0,0.85),inset_0_1px_0_0_rgba(255,255,255,0.06)]">
+                  {/* Dashboard Header: Merchant identity, settlement status & sample data indicator */}
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-fin-border bg-fin-chrome px-4 py-3">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="grid h-7 w-7 shrink-0 place-items-center rounded-md border border-fin-border bg-fin-navActive font-mono text-xs font-semibold text-[#2DD4BF]">
+                        K
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="truncate text-xs font-semibold text-fin-primary">
+                            Kaveri Specialty Coffee
+                          </span>
+                          <span className="inline-flex items-center gap-1 rounded border border-emerald-500/25 bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#34D399]">
+                            <span className="h-1 w-1 rounded-full bg-[#34D399]" />
+                            Settled
+                          </span>
+                        </div>
+                        <p className="font-mono text-[10px] text-fin-muted">
+                          Sample workspace · INR Ledger
+                        </p>
+                      </div>
+                    </div>
+
                     <div
                       className="flex items-center gap-1 rounded-lg border border-fin-border bg-fin-inset p-0.5"
                       role="tablist"
-                      aria-label="Console preview"
+                      aria-label="Merchant dashboard preview"
                     >
                       <button
                         type="button"
                         role="tab"
                         aria-selected={previewTab === "payments"}
                         onClick={() => setPreviewTab("payments")}
-                        className={`rounded-md px-2.5 py-1 text-xs font-medium transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                        className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors duration-150 ${
                           previewTab === "payments"
-                            ? "bg-fin-navActive text-fin-primary border-l-2 border-[#2DD4BF]"
+                            ? "bg-fin-navActive text-fin-primary shadow-2xs"
                             : "text-fin-secondary hover:text-fin-primary"
                         }`}
                       >
@@ -460,39 +586,34 @@ export default function LandingPage() {
                         role="tab"
                         aria-selected={previewTab === "balance"}
                         onClick={() => setPreviewTab("balance")}
-                        className={`rounded-md px-2.5 py-1 text-xs font-medium transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                        className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors duration-150 ${
                           previewTab === "balance"
-                            ? "bg-fin-navActive text-fin-primary border-l-2 border-[#2DD4BF]"
+                            ? "bg-fin-navActive text-fin-primary shadow-2xs"
                             : "text-fin-secondary hover:text-fin-primary"
                         }`}
                       >
-                        Balance History
+                        Ledger
                       </button>
-                    </div>
-
-                    <div className="flex items-center gap-2 font-mono text-[11px] text-fin-secondary">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#34D399]" />
-                      <span>Kaveri Specialty Coffee</span>
                     </div>
                   </div>
 
-                  {/* KPI Summary Strip */}
-                  <div className="grid grid-cols-3 divide-x divide-fin-border border-b border-fin-border bg-fin-inset/60">
-                    <div className="px-4 py-3">
-                      <p className="text-[11px] text-fin-muted">Net Settled</p>
-                      <p className="mt-1 font-mono text-sm font-semibold text-fin-primary">
+                  {/* Financial Summary Strip */}
+                  <div className="grid grid-cols-3 divide-x divide-fin-border border-b border-fin-border bg-fin-inset/70">
+                    <div className="px-3.5 py-3 sm:px-4">
+                      <p className="text-[11px] font-medium text-fin-muted">Net Settled</p>
+                      <p className="mt-1 font-mono text-sm sm:text-base font-semibold tracking-tight text-fin-primary">
                         <MoneyDisplay minor={netSettledMinor} />
                       </p>
                     </div>
-                    <div className="px-4 py-3">
-                      <p className="text-[11px] text-fin-muted">Gross Credits</p>
-                      <p className="mt-1 font-mono text-sm font-semibold text-[#34D399]">
+                    <div className="px-3.5 py-3 sm:px-4">
+                      <p className="text-[11px] font-medium text-fin-muted">Gross Credits</p>
+                      <p className="mt-1 font-mono text-sm sm:text-base font-semibold tracking-tight text-[#34D399]">
                         <MoneyDisplay minor={grossCreditsMinor} sign="+" />
                       </p>
                     </div>
-                    <div className="px-4 py-3">
-                      <p className="text-[11px] text-fin-muted">Refunds</p>
-                      <p className="mt-1 font-mono text-sm font-semibold text-[#FB7185]">
+                    <div className="px-3.5 py-3 sm:px-4">
+                      <p className="text-[11px] font-medium text-fin-muted">Refunds</p>
+                      <p className="mt-1 font-mono text-sm sm:text-base font-semibold tracking-tight text-[#FB7185]">
                         <MoneyDisplay minor={50000} sign="-" />
                       </p>
                     </div>
@@ -501,6 +622,10 @@ export default function LandingPage() {
                   {/* Interactive Tab Body */}
                   {previewTab === "payments" ? (
                     <div key="payments" className="animate-fade-in">
+                      <div className="flex items-center justify-between border-b border-fin-border/60 bg-fin-inset/30 px-4 py-1.5 font-mono text-[10px] uppercase tracking-wider text-fin-muted">
+                        <span>Customer / Order</span>
+                        <span>Amount</span>
+                      </div>
                       <div className="divide-y divide-fin-border">
                         {livePayments.map((row) => {
                           const isSelected = row.id === selectedSample.id;
@@ -509,23 +634,25 @@ export default function LandingPage() {
                               key={row.id}
                               type="button"
                               onClick={() => setSelectedSampleId(row.id)}
-                              className={`flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                                isSelected ? "bg-fin-navActive" : "hover:bg-fin-navActive/50"
+                              className={`flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors duration-150 ${
+                                isSelected
+                                  ? "bg-fin-navActive/90 border-l-2 border-l-[#2DD4BF]"
+                                  : "border-l-2 border-l-transparent hover:bg-fin-navActive/40"
                               }`}
                             >
                               <div className="min-w-0">
-                                <div className="flex items-center gap-2">
+                                <div className="flex flex-wrap items-center gap-2">
                                   <span className="truncate text-xs font-medium text-fin-primary">
                                     {row.customerName}
                                   </span>
                                   <StatusPill status={row.status} />
                                 </div>
                                 <p className="mt-0.5 truncate font-mono text-[11px] text-fin-muted">
-                                  {row.orderId} · {row.handle}
+                                  {row.id} · {row.orderId}
                                 </p>
                               </div>
                               <div className="shrink-0 text-right">
-                                <p className="font-mono text-xs font-medium text-fin-primary">
+                                <p className="font-mono text-xs font-semibold text-fin-primary">
                                   <MoneyDisplay minor={row.amount} />
                                 </p>
                                 <p className="mt-0.5 font-mono text-[10px] text-fin-muted">
@@ -537,24 +664,31 @@ export default function LandingPage() {
                         })}
                       </div>
 
-                      {/* Transaction Inspector Footer */}
+                      {/* Transaction Inspector & Reconciliation Footer */}
                       <div className="border-t border-fin-border bg-fin-chrome px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
-                        <span className="text-fin-secondary">
+                        <span className="text-fin-secondary truncate">
                           {selectedSample.method} ·{" "}
                           <span className="text-fin-primary">{selectedSample.utr}</span>
                         </span>
-                        <span className="text-fin-muted">{selectedSample.id}</span>
+                        <span className="inline-flex items-center gap-1.5 text-[#2DD4BF]">
+                          <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+                          <span>Ledger Reconciled</span>
+                        </span>
                       </div>
                     </div>
                   ) : (
                     <div key="balance" className="animate-fade-in">
+                      <div className="flex items-center justify-between border-b border-fin-border/60 bg-fin-inset/30 px-4 py-1.5 font-mono text-[10px] uppercase tracking-wider text-fin-muted">
+                        <span>Journal Entry</span>
+                        <span>Delta</span>
+                      </div>
                       <div className="divide-y divide-fin-border">
                         {SAMPLE_LEDGER.map((entry) => {
                           const isCredit = entry.type === "CREDIT";
                           return (
                             <div
                               key={entry.id}
-                              className="flex items-center justify-between gap-3 px-4 py-3 transition-colors duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-fin-navActive/50"
+                              className="flex items-center justify-between gap-3 px-4 py-3 transition-colors duration-150 hover:bg-fin-navActive/40"
                             >
                               <div className="min-w-0">
                                 <div className="flex items-center gap-2">
@@ -577,7 +711,7 @@ export default function LandingPage() {
                               </div>
                               <div className="shrink-0 text-right">
                                 <p
-                                  className={`font-mono text-xs font-medium ${
+                                  className={`font-mono text-xs font-semibold ${
                                     isCredit ? "text-[#34D399]" : "text-[#FB7185]"
                                   }`}
                                 >
@@ -594,9 +728,9 @@ export default function LandingPage() {
                           );
                         })}
                       </div>
-                      <div className="border-t border-fin-border bg-fin-chrome px-4 py-2.5 flex items-center justify-between font-mono text-[11px] text-fin-muted">
-                        <span>Append-only journal</span>
-                        <span>Balance = Σ Credits − Σ Debits</span>
+                      <div className="border-t border-fin-border bg-fin-chrome px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-fin-muted">
+                        <span>Append-only journal (Sample)</span>
+                        <span className="text-fin-secondary">Balance = Σ Credits − Σ Debits</span>
                       </div>
                     </div>
                   )}
@@ -619,32 +753,42 @@ export default function LandingPage() {
             </div>
 
             <div className="mt-12">
-              <div className="relative grid gap-3 md:grid-cols-4 md:gap-0">
+              <div className="relative grid gap-3 md:grid-cols-4 md:gap-4">
                 <div
                   aria-hidden="true"
                   className="pointer-events-none hidden md:block absolute top-5 left-[12.5%] right-[12.5%] h-px bg-fin-border"
                 />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none hidden md:block absolute top-5 left-[12.5%] h-px bg-[#2DD4BF]/50 transition-all duration-300"
+                  style={{ width: `${(activeWorkflowIdx / 3) * 75}%` }}
+                />
                 {WORKFLOW_STEPS.map((item, idx) => {
                   const isActive = idx === activeWorkflowIdx;
+                  const isPast = idx < activeWorkflowIdx;
                   return (
                     <button
                       key={item.step}
                       type="button"
                       onClick={() => setActiveWorkflowIdx(idx)}
                       onMouseEnter={() => setActiveWorkflowIdx(idx)}
-                      className="group relative flex flex-col items-start md:items-center md:text-center px-3 py-2 text-left transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                      className={`group relative flex flex-col items-start md:items-center md:text-center rounded-lg px-3.5 py-3 text-left transition-colors duration-150 ${
+                        isActive ? "bg-fin-card/70 md:bg-transparent" : "hover:bg-fin-card/40 md:hover:bg-transparent"
+                      }`}
                     >
                       <span
                         className={`relative z-10 grid h-10 w-10 place-items-center rounded-full border font-mono text-xs font-semibold transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                           isActive
-                            ? "border-[#5EEAD4]/70 bg-[#2DD4BF] text-[#0D171C] shadow-[0_0_0_4px_rgba(45,212,191,0.16)]"
+                            ? "border-[#5EEAD4]/80 bg-[#2DD4BF] text-[#0D171C] shadow-[0_0_0_4px_rgba(45,212,191,0.14)]"
+                            : isPast
+                            ? "border-[#2DD4BF]/40 bg-fin-navActive text-[#5EEAD4]"
                             : "border-fin-border bg-fin-card text-fin-secondary group-hover:border-fin-borderBtn group-hover:text-fin-primary"
                         }`}
                       >
                         {item.step}
                       </span>
                       <span
-                        className={`mt-3 text-sm font-medium transition-colors duration-150 ${
+                        className={`mt-3 text-sm font-semibold transition-colors duration-150 ${
                           isActive ? "text-fin-primary" : "text-fin-secondary group-hover:text-fin-primary"
                         }`}
                       >
@@ -765,15 +909,47 @@ export default function LandingPage() {
                             0% UPI MDR
                           </span>
                         </div>
+                      ) : checkoutMethod === "card" ? (
+                        <div className="rounded-lg border border-fin-border bg-fin-inset px-4 py-3 space-y-2">
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="font-medium text-fin-primary">Card Details (Sample)</span>
+                            <span className="font-mono text-[10px] text-fin-muted">Visa · Mastercard · RuPay</span>
+                          </div>
+                          <div className="grid grid-cols-3 gap-2 font-mono text-[11px] text-fin-secondary">
+                            <div className="col-span-2 rounded border border-fin-border bg-fin-card px-2.5 py-1.5">
+                              •••• •••• •••• 4821
+                            </div>
+                            <div className="rounded border border-fin-border bg-fin-card px-2.5 py-1.5 text-center">
+                              08/29
+                            </div>
+                          </div>
+                        </div>
+                      ) : checkoutMethod === "netbanking" ? (
+                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-fin-border bg-fin-inset px-4 py-3">
+                          <span className="text-xs font-medium text-fin-primary">Select Bank</span>
+                          <div className="flex flex-wrap gap-1.5 font-mono text-[10px]">
+                            {["HDFC", "ICICI", "SBI", "Axis"].map((bank) => (
+                              <span
+                                key={bank}
+                                className="rounded border border-fin-border bg-fin-card px-2 py-1 text-fin-secondary"
+                              >
+                                {bank}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
                       ) : (
-                        <div className="rounded-lg border border-fin-border bg-fin-inset px-4 py-3 font-mono text-xs text-fin-secondary">
-                          Selected rail: {checkoutMethod.toUpperCase()} · Razorpay Standard Checkout
+                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-fin-border bg-fin-inset px-4 py-3">
+                          <span className="text-xs font-medium text-fin-primary">Supported Wallets</span>
+                          <span className="font-mono text-[11px] text-fin-secondary">
+                            PhonePe · PayZapp · Amazon Pay
+                          </span>
                         </div>
                       )}
 
-                      <div className="flex items-center justify-between gap-3 pt-1">
+                      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-fin-border pt-3">
                         <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-fin-muted">
-                          <Lock className="h-3 w-3" />
+                          <Lock className="h-3 w-3 text-[#2DD4BF]" />
                           256-bit TLS · Razorpay Verified
                         </span>
                         <span className={buttonClassName({ variant: "primary", size: "md" })}>
@@ -849,6 +1025,13 @@ export default function LandingPage() {
                             className="rounded border border-fin-border bg-fin-card px-2 py-0.5 font-mono text-[10px] text-fin-secondary hover:border-fin-borderBtn hover:text-fin-primary"
                           >
                             ₹450
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setRefundDraftRupees("950")}
+                            className="rounded border border-fin-border bg-fin-card px-2 py-0.5 font-mono text-[10px] text-fin-secondary hover:border-fin-borderBtn hover:text-fin-primary"
+                          >
+                            ₹950 Max
                           </button>
                           <button
                             type="button"
@@ -930,17 +1113,16 @@ export default function LandingPage() {
                   key={item.title}
                   className="rounded-xl border border-fin-border bg-fin-card p-6 shadow-fin-card transition-colors duration-150 hover:border-fin-borderBtn"
                 >
-                  <div className="flex items-start gap-3">
-                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md border border-fin-border bg-fin-navActive text-fin-secondary">
-                      <ShieldCheck className="h-4 w-4" />
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <span className="inline-flex items-center gap-1.5 rounded border border-fin-border bg-fin-inset px-2 py-0.5 font-mono text-[10px] font-medium text-[#2DD4BF]">
+                      {item.tag}
                     </span>
-                    <div>
-                      <h3 className="text-sm font-semibold text-fin-primary">{item.title}</h3>
-                      <p className="mt-1.5 text-xs leading-relaxed text-fin-secondary">
-                        {item.detail}
-                      </p>
-                    </div>
+                    <ShieldCheck className="h-4 w-4 text-fin-muted" />
                   </div>
+                  <h3 className="text-sm font-semibold text-fin-primary">{item.title}</h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-fin-secondary">
+                    {item.detail}
+                  </p>
                 </div>
               ))}
             </div>
@@ -1020,7 +1202,7 @@ export default function LandingPage() {
                     key={codeTab}
                     className="animate-fade-in overflow-x-auto p-4 font-mono text-xs leading-relaxed text-fin-secondary"
                   >
-                    <code>{CODE_SNIPPETS[codeTab]}</code>
+                    <HighlightedCode code={CODE_SNIPPETS[codeTab]} lang={codeTab} />
                   </pre>
                 </div>
               </div>

@@ -154,15 +154,15 @@ export default function SearchModal({ isOpen, onClose }) {
             <button
               type="button"
               onClick={handleDirectLookup}
-              className="flex w-full items-center justify-between rounded-lg p-3 text-left bg-indigo-500/10 border border-indigo-500/25 text-indigo-300 hover:bg-indigo-500/15 transition-colors"
+              className="flex w-full items-center justify-between rounded-lg p-3 text-left bg-teal-400/10 border border-teal-400/25 text-[#5EEAD4] hover:bg-teal-400/15 transition-colors"
             >
               <div className="flex items-center gap-2.5">
-                <Search className="h-4 w-4 text-indigo-400 shrink-0" />
+                <Search className="h-4 w-4 text-[#2DD4BF] shrink-0" />
                 <span className="text-xs font-medium">
-                  Look up payment ID: <strong className="font-mono text-[#F4F4F5]">{q}</strong>
+                  Look up payment ID: <strong className="font-mono text-fin-primary">{q}</strong>
                 </span>
               </div>
-              <ArrowRight className="h-4 w-4 text-indigo-400" />
+              <ArrowRight className="h-4 w-4 text-[#2DD4BF]" />
             </button>
           )}
 

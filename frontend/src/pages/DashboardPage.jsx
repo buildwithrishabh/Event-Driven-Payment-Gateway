@@ -134,7 +134,7 @@ export default function DashboardPage() {
             action={
               <Link
                 to="/payments"
-                className="inline-flex items-center gap-1 text-xs font-medium text-indigo-400 hover:text-indigo-300 transition-colors"
+                className="inline-flex items-center gap-1 text-xs font-medium text-[#2DD4BF] hover:text-[#5EEAD4] transition-colors"
               >
                 View all <ArrowRight className="h-3.5 w-3.5" />
               </Link>
@@ -144,29 +144,29 @@ export default function DashboardPage() {
             {recent.length ? (
               <>
                 {/* Mobile Card List (320px - 767px) */}
-                <div className="divide-y divide-[#1E2024] md:hidden">
+                <div className="divide-y divide-fin-border md:hidden">
                   {recent.map((payment) => {
                     const status = statusStyle(PAYMENT_STATUS_STYLES, payment.status);
                     return (
                       <Link
                         key={payment.paymentId}
                         to={`/payments/${payment.paymentId}`}
-                        className="flex min-h-[56px] items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-[#191A1E] active:bg-[#1C1D21]"
+                        className="flex min-h-[56px] items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-fin-navActive/50 active:bg-fin-navActive"
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2">
-                            <span className="font-mono text-xs font-medium text-indigo-400">
+                            <span className="font-mono text-xs font-medium text-[#2DD4BF]">
                               {shortId(payment.paymentId)}
                             </span>
                             <span className={`chip text-[11px] ${status.className}`}>
                               {status.label}
                             </span>
                           </div>
-                          <p className="mt-1 truncate text-xs text-[#8E8E93]">
+                          <p className="mt-1 truncate text-xs text-fin-secondary">
                             {payment.customerEmail || "—"} · {timeAgo(payment.createdAt)}
                           </p>
                         </div>
-                        <span className="shrink-0 text-sm font-semibold text-[#F4F4F5] tabular-nums">
+                        <span className="shrink-0 text-sm font-semibold text-fin-primary tabular-nums">
                           {formatMoney(payment.amount, payment.currency)}
                         </span>
                       </Link>
@@ -186,29 +186,29 @@ export default function DashboardPage() {
                         <th className="px-5 py-3 text-right">Created</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#1E2024]">
+                    <tbody className="divide-y divide-fin-border">
                       {recent.map((payment) => {
                         const status = statusStyle(PAYMENT_STATUS_STYLES, payment.status);
                         return (
-                          <tr key={payment.paymentId} className="hover:bg-[#191A1E] transition-colors">
+                          <tr key={payment.paymentId} className="hover:bg-fin-navActive/40 transition-colors">
                             <td className="px-5 py-3.5">
                               <Link
-                                className="font-mono text-xs font-medium text-indigo-400 hover:text-indigo-300 hover:underline"
+                                className="font-mono text-xs font-medium text-[#2DD4BF] hover:text-[#5EEAD4] hover:underline"
                                 to={`/payments/${payment.paymentId}`}
                               >
                                 {shortId(payment.paymentId)}
                               </Link>
                             </td>
-                            <td className="max-w-[200px] truncate px-5 py-3.5 text-xs text-[#8E8E93]">
+                            <td className="max-w-[200px] truncate px-5 py-3.5 text-xs text-fin-secondary">
                               {payment.customerEmail || "—"}
                             </td>
-                            <td className="whitespace-nowrap px-5 py-3.5 text-xs font-semibold text-[#F4F4F5]">
+                            <td className="whitespace-nowrap px-5 py-3.5 text-xs font-semibold text-fin-primary">
                               {formatMoney(payment.amount, payment.currency)}
                             </td>
                             <td className="px-5 py-3.5">
                               <span className={`chip ${status.className}`}>{status.label}</span>
                             </td>
-                            <td className="whitespace-nowrap px-5 py-3.5 text-right text-xs text-[#71717A]">
+                            <td className="whitespace-nowrap px-5 py-3.5 text-right text-xs text-fin-muted">
                               {timeAgo(payment.createdAt)}
                             </td>
                           </tr>
@@ -257,11 +257,11 @@ export default function DashboardPage() {
             />
             <CardBody className="space-y-3 p-4 sm:p-5">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-[#8E8E93]">Payment service</span>
+                <span className="text-fin-secondary">Payment service</span>
                 <StatusBadge loading={health.loading} ok={health.apiUp} />
               </div>
               <div className="flex items-center justify-between text-xs">
-                <span className="text-[#8E8E93]">Background queue</span>
+                <span className="text-fin-secondary">Background queue</span>
                 <StatusBadge loading={health.loading} ok={health.redisUp} />
               </div>
             </CardBody>
@@ -269,46 +269,46 @@ export default function DashboardPage() {
 
           <Card>
             <CardHeader title="Quick actions" />
-            <CardBody className="divide-y divide-[#1E2024] p-0">
+            <CardBody className="divide-y divide-fin-border p-0">
               <Link
                 to="/analytics"
-                className="flex items-center justify-between px-4 py-3 text-xs text-[#D4D4D8] transition-colors hover:bg-[#191A1E] hover:text-[#FFFFFF]"
+                className="flex items-center justify-between px-4 py-3 text-xs text-fin-secondary transition-colors hover:bg-fin-navActive/50 hover:text-fin-primary"
               >
                 <div className="flex items-center gap-2.5">
-                  <TrendingUp className="h-3.5 w-3.5 text-[#71717A]" />
+                  <TrendingUp className="h-3.5 w-3.5 text-fin-muted" />
                   <span>Revenue Analytics</span>
                 </div>
-                <ArrowRight className="h-3 w-3 text-[#71717A]" />
+                <ArrowRight className="h-3 w-3 text-fin-muted" />
               </Link>
               <Link
                 to="/refunds"
-                className="flex items-center justify-between px-4 py-3 text-xs text-[#D4D4D8] transition-colors hover:bg-[#191A1E] hover:text-[#FFFFFF]"
+                className="flex items-center justify-between px-4 py-3 text-xs text-fin-secondary transition-colors hover:bg-fin-navActive/50 hover:text-fin-primary"
               >
                 <div className="flex items-center gap-2.5">
-                  <RotateCcw className="h-3.5 w-3.5 text-[#71717A]" />
+                  <RotateCcw className="h-3.5 w-3.5 text-fin-muted" />
                   <span>Refunds &amp; Reversals</span>
                 </div>
-                <ArrowRight className="h-3 w-3 text-[#71717A]" />
+                <ArrowRight className="h-3 w-3 text-fin-muted" />
               </Link>
               <Link
                 to="/webhooks"
-                className="flex items-center justify-between px-4 py-3 text-xs text-[#D4D4D8] transition-colors hover:bg-[#191A1E] hover:text-[#FFFFFF]"
+                className="flex items-center justify-between px-4 py-3 text-xs text-fin-secondary transition-colors hover:bg-fin-navActive/50 hover:text-fin-primary"
               >
                 <div className="flex items-center gap-2.5">
-                  <Webhook className="h-3.5 w-3.5 text-[#71717A]" />
+                  <Webhook className="h-3.5 w-3.5 text-fin-muted" />
                   <span>Webhook Endpoints</span>
                 </div>
-                <ArrowRight className="h-3 w-3 text-[#71717A]" />
+                <ArrowRight className="h-3 w-3 text-fin-muted" />
               </Link>
               <Link
                 to="/api"
-                className="flex items-center justify-between px-4 py-3 text-xs text-[#D4D4D8] transition-colors hover:bg-[#191A1E] hover:text-[#FFFFFF]"
+                className="flex items-center justify-between px-4 py-3 text-xs text-fin-secondary transition-colors hover:bg-fin-navActive/50 hover:text-fin-primary"
               >
                 <div className="flex items-center gap-2.5">
-                  <Code2 className="h-3.5 w-3.5 text-[#71717A]" />
+                  <Code2 className="h-3.5 w-3.5 text-fin-muted" />
                   <span>API Reference</span>
                 </div>
-                <ArrowRight className="h-3 w-3 text-[#71717A]" />
+                <ArrowRight className="h-3 w-3 text-fin-muted" />
               </Link>
             </CardBody>
           </Card>
@@ -324,19 +324,19 @@ function StatusBadge({ loading, ok }) {
     <span
       className={`chip ${
         loading
-          ? "border-[#282A30] bg-[#18191D] text-[#8E8E93]"
+          ? "border-fin-border bg-fin-inset text-fin-secondary"
           : ok
-            ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-400"
-            : "border-rose-500/20 bg-rose-500/10 text-rose-400"
+            ? "border-emerald-500/25 bg-emerald-500/10 text-[#34D399]"
+            : "border-rose-500/25 bg-rose-500/10 text-[#FB7185]"
       }`}
     >
       <span
         className={`h-1.5 w-1.5 rounded-full ${
           loading
-            ? "bg-[#71717A]"
+            ? "bg-fin-muted"
             : ok
-              ? "bg-emerald-400"
-              : "bg-rose-400"
+              ? "bg-[#34D399]"
+              : "bg-[#FB7185]"
         }`}
       />
       {label}

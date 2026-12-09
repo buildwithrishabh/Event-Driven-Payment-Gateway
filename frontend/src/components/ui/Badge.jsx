@@ -1,10 +1,10 @@
 const TONES = {
-  neutral: "border-[#282A30] bg-[#18191D] text-[#D4D4D8]",
-  brand: "border-indigo-500/25 bg-indigo-500/10 text-indigo-300",
-  solid: "border-transparent bg-indigo-600 text-white shadow-xs",
-  success: "border-emerald-500/25 bg-emerald-500/10 text-emerald-400",
-  warning: "border-amber-500/25 bg-amber-500/10 text-amber-300",
-  danger: "border-rose-500/25 bg-rose-500/10 text-rose-400",
+  neutral: "border-fin-border bg-fin-inset text-fin-secondary",
+  brand: "border-teal-400/25 bg-teal-400/10 text-[#5EEAD4]",
+  solid: "border-transparent bg-[#2DD4BF] text-[#0D171C] font-semibold shadow-xs",
+  success: "border-emerald-500/25 bg-emerald-500/10 text-[#34D399]",
+  warning: "border-amber-500/25 bg-amber-500/10 text-[#FBBF24]",
+  danger: "border-rose-500/25 bg-rose-500/10 text-[#FB7185]",
   purple: "border-purple-500/25 bg-purple-500/10 text-purple-300",
   sky: "border-sky-500/25 bg-sky-500/10 text-sky-300",
 };

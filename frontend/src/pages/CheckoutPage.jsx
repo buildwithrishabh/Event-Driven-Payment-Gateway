@@ -486,7 +486,7 @@ export default function CheckoutPage() {
                         key={method.title}
                         className="flex flex-col items-center gap-1 rounded-xl border border-[#222429] bg-[#101114] p-3 text-center"
                       >
-                        <Icon className="h-4 w-4 text-indigo-400" />
+                        <Icon className="h-4 w-4 text-[#2DD4BF]" />
                         <span className="text-xs font-medium text-[#E4E4E7]">{method.title}</span>
                         <span className="text-[10px] text-[#71717A]">{method.subtitle}</span>
                       </div>

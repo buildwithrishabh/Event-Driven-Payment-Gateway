@@ -369,7 +369,7 @@ export default function RefundsPage() {
                     <span className="block font-mono text-[11px] uppercase tracking-wider text-zinc-500">
                       Refund ID
                     </span>
-                    <span className="break-all font-mono font-semibold text-indigo-400">
+                    <span className="break-all font-mono font-semibold text-[#2DD4BF]">
                       {directResult.item._id}
                     </span>
                   </div>
@@ -399,7 +399,7 @@ export default function RefundsPage() {
                     </span>
                     <Link
                       to={`/payments/${directResult.item.paymentId}`}
-                      className="font-mono font-semibold text-indigo-400 hover:text-indigo-300 hover:underline"
+                      className="font-mono font-semibold text-[#2DD4BF] hover:text-[#5EEAD4] hover:underline"
                     >
                       {shortId(directResult.item.paymentId)} →
                     </Link>
@@ -413,7 +413,7 @@ export default function RefundsPage() {
                       className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#232529] bg-[#111215] p-2.5 text-xs"
                     >
                       <div className="flex flex-wrap items-center gap-2.5">
-                        <span className="font-mono font-semibold text-indigo-400">
+                        <span className="font-mono font-semibold text-[#2DD4BF]">
                           {shortId(rfn._id)}
                         </span>
                         <span className="font-bold text-[#F4F4F5]">
@@ -442,7 +442,7 @@ export default function RefundsPage() {
           {filteredRefunds.length > 0 ? (
             <>
               {/* Mobile Card List (320px - 767px) */}
-              <div className="divide-y divide-[#1E2024] md:hidden">
+              <div className="divide-y divide-fin-border md:hidden">
                 {filteredRefunds.map((refund) => {
                   const st = statusStyle(REFUND_STATUS_STYLES, refund.status);
                   return (
@@ -450,17 +450,17 @@ export default function RefundsPage() {
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0 flex-1 space-y-1">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="font-mono text-xs font-semibold text-indigo-400">
+                            <span className="font-mono text-xs font-semibold text-[#2DD4BF]">
                               {shortId(refund._id)}
                             </span>
                             <CopyButton value={refund._id} showLabel={false} label="Copy refund ID" />
                             <span className={`chip text-[10px] ${st.className}`}>{st.label}</span>
                           </div>
-                          <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-zinc-400">
+                          <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-fin-secondary">
                             <span>Payment:</span>
                             <Link
                               to={`/payments/${refund.paymentId}`}
-                              className="font-mono font-medium text-indigo-400 hover:underline"
+                              className="font-mono font-medium text-[#2DD4BF] hover:text-[#5EEAD4] hover:underline"
                             >
                               {shortId(refund.paymentId)}
                             </Link>
@@ -500,14 +500,14 @@ export default function RefundsPage() {
                     <th className="px-5 py-3.5 text-right" />
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#1E2024]">
+                <tbody className="divide-y divide-fin-border">
                   {filteredRefunds.map((refund) => {
                     const st = statusStyle(REFUND_STATUS_STYLES, refund.status);
                     return (
-                      <tr key={refund._id} className="hover:bg-white/[0.02] transition-colors">
+                      <tr key={refund._id} className="hover:bg-fin-navActive/40 transition-colors">
                         <td className="px-5 py-3.5">
                           <div className="flex items-center gap-1.5">
-                            <span className="font-mono text-xs font-semibold text-indigo-400">
+                            <span className="font-mono text-xs font-semibold text-[#2DD4BF]">
                               {shortId(refund._id)}
                             </span>
                             <CopyButton value={refund._id} showLabel={false} label="Copy refund ID" />
@@ -517,7 +517,7 @@ export default function RefundsPage() {
                           <div className="flex items-center gap-1.5">
                             <Link
                               to={`/payments/${refund.paymentId}`}
-                              className="font-mono text-xs font-semibold text-indigo-400 hover:text-indigo-300 hover:underline"
+                              className="font-mono text-xs font-semibold text-[#2DD4BF] hover:text-[#5EEAD4] hover:underline"
                             >
                               {shortId(refund.paymentId)}
                             </Link>
@@ -553,7 +553,7 @@ export default function RefundsPage() {
                         <td className="px-5 py-3.5 text-right whitespace-nowrap">
                           <Link
                             to={`/payments/${refund.paymentId}`}
-                            className="text-xs font-semibold text-indigo-400 hover:text-indigo-300 hover:underline"
+                            className="text-xs font-semibold text-[#2DD4BF] hover:text-[#5EEAD4] hover:underline"
                           >
                             Payment →
                           </Link>

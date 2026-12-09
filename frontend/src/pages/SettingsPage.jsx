@@ -131,8 +131,8 @@ export default function SettingsPage() {
                   title="Save your API key now"
                   description="For security, this full key is only shown once. Store it in your server environment variables."
                 />
-                <div className="flex items-center gap-2 rounded-xl border border-indigo-500/30 bg-[#111215] p-3.5">
-                  <code className="min-w-0 flex-1 break-all font-mono text-xs font-medium text-indigo-300">
+                <div className="flex items-center gap-2 rounded-xl border border-teal-400/30 bg-fin-inset p-3.5">
+                  <code className="min-w-0 flex-1 break-all font-mono text-xs font-medium text-[#5EEAD4]">
                     {revealedKey}
                   </code>
                   <CopyButton value={revealedKey} showLabel={false} label="Copy API key" />

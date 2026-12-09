@@ -44,7 +44,7 @@ const Input = forwardRef(function Input(
     >
       <div className="relative flex items-center">
         {prefix && (
-          <span className="pointer-events-none absolute left-3.5 text-sm text-zinc-500">
+          <span className="pointer-events-none absolute left-3.5 text-sm text-fin-muted">
             {prefix}
           </span>
         )}
@@ -59,7 +59,7 @@ const Input = forwardRef(function Input(
           {...props}
         />
         {suffix && (
-          <span className="absolute right-3 text-xs font-medium text-zinc-500">
+          <span className="absolute right-3 text-xs font-medium text-fin-muted">
             {suffix}
           </span>
         )}

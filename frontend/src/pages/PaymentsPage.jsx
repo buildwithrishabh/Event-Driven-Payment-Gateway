@@ -319,7 +319,7 @@ export default function PaymentsPage() {
           ) : filtered.length ? (
             <>
               {/* Mobile Card List (320px - 767px) */}
-              <div className="divide-y divide-[#1E2024] md:hidden">
+              <div className="divide-y divide-fin-border md:hidden">
                 {filtered.map((payment) => {
                   const status = statusStyle(PAYMENT_STATUS_STYLES, payment.status);
                   return (
@@ -329,7 +329,7 @@ export default function PaymentsPage() {
                           <div className="flex flex-wrap items-center gap-1.5">
                             <Link
                               to={`/payments/${payment.paymentId}`}
-                              className="font-mono text-xs font-medium text-indigo-400 hover:underline"
+                              className="font-mono text-xs font-medium text-[#2DD4BF] hover:text-[#5EEAD4] hover:underline"
                             >
                               {shortId(payment.paymentId)}
                             </Link>
@@ -392,7 +392,7 @@ export default function PaymentsPage() {
                           )}
                           <Link
                             to={`/payments/${payment.paymentId}`}
-                            className="inline-flex min-h-[36px] items-center text-xs font-medium text-indigo-400 hover:text-indigo-300"
+                            className="inline-flex min-h-[36px] items-center text-xs font-medium text-[#2DD4BF] hover:text-[#5EEAD4]"
                           >
                             Details →
                           </Link>
@@ -416,16 +416,16 @@ export default function PaymentsPage() {
                       <th className="px-5 py-3 text-right" />
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#1E2024]">
+                  <tbody className="divide-y divide-fin-border">
                     {filtered.map((payment) => {
                       const status = statusStyle(PAYMENT_STATUS_STYLES, payment.status);
                       return (
-                        <tr key={payment.paymentId} className="hover:bg-[#191A1E] transition-colors">
+                        <tr key={payment.paymentId} className="hover:bg-fin-navActive/40 transition-colors">
                           <td className="px-5 py-3.5">
                             <div className="flex items-center gap-1.5">
                               <Link
                                 to={`/payments/${payment.paymentId}`}
-                                className="font-mono text-xs font-medium text-indigo-400 hover:text-indigo-300 hover:underline"
+                                className="font-mono text-xs font-medium text-[#2DD4BF] hover:text-[#5EEAD4] hover:underline"
                               >
                                 {shortId(payment.paymentId)}
                               </Link>
@@ -491,7 +491,7 @@ export default function PaymentsPage() {
                               )}
                               <Link
                                 to={`/payments/${payment.paymentId}`}
-                                className="text-xs font-medium text-indigo-400 hover:text-indigo-300 hover:underline transition-colors"
+                                className="text-xs font-medium text-[#2DD4BF] hover:text-[#5EEAD4] hover:underline transition-colors"
                               >
                                 Details →
                               </Link>

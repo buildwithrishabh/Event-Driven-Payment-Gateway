@@ -124,7 +124,7 @@ export default function LedgerPage() {
           ) : entries.length ? (
             <>
               {/* Mobile Card List (320px - 767px) */}
-              <div className="divide-y divide-[#1E2024] md:hidden">
+              <div className="divide-y divide-fin-border md:hidden">
                 {entries.map((entry) => {
                   const isCredit = entry.type === "CREDIT";
                   const paymentObj =
@@ -145,12 +145,12 @@ export default function LedgerPage() {
                             {paymentRefId ? (
                               <Link
                                 to={`/payments/${paymentRefId}`}
-                                className="font-mono text-xs font-semibold text-indigo-400 hover:underline"
+                                className="font-mono text-xs font-semibold text-[#2DD4BF] hover:text-[#5EEAD4] hover:underline"
                               >
                                 {referenceLabel}
                               </Link>
                             ) : (
-                              <span className="font-mono text-xs font-semibold text-zinc-300">
+                              <span className="font-mono text-xs font-semibold text-fin-primary">
                                 {referenceLabel}
                               </span>
                             )}
@@ -162,11 +162,11 @@ export default function LedgerPage() {
                               />
                             )}
                           </div>
-                          <p className="mt-1 truncate text-xs text-zinc-400">{description}</p>
+                          <p className="mt-1 truncate text-xs text-fin-secondary">{description}</p>
                         </div>
                         <span
                           className={`shrink-0 text-sm font-bold tabular-nums ${
-                            isCredit ? "text-emerald-400" : "text-rose-400"
+                            isCredit ? "text-[#34D399]" : "text-[#FB7185]"
                           }`}
                         >
                           {isCredit ? "+" : "-"}
@@ -175,7 +175,7 @@ export default function LedgerPage() {
                       </div>
                       <div className="flex items-center justify-between gap-2 text-xs">
                         <span className={`chip ${typeStyle.className}`}>{typeStyle.label}</span>
-                        <span className="text-[11px] text-zinc-500">
+                        <span className="text-[11px] text-fin-muted">
                           {formatDateTime(entry.createdAt)}
                         </span>
                       </div>
@@ -196,7 +196,7 @@ export default function LedgerPage() {
                       <th className="px-5 py-3 text-right">Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#1E2024]">
+                  <tbody className="divide-y divide-fin-border">
                     {entries.map((entry) => {
                       const isCredit = entry.type === "CREDIT";
                       const paymentObj =
@@ -210,18 +210,18 @@ export default function LedgerPage() {
                       const typeStyle = statusStyle(LEDGER_TYPE_STYLES, entry.type);
 
                       return (
-                        <tr key={entry._id} className="hover:bg-white/[0.02] transition-colors">
+                        <tr key={entry._id} className="hover:bg-fin-navActive/40 transition-colors">
                           <td className="px-5 py-3.5">
                             <div className="flex items-center gap-1.5">
                               {paymentRefId ? (
                                 <Link
                                   to={`/payments/${paymentRefId}`}
-                                  className="font-mono text-xs font-semibold text-indigo-400 hover:text-indigo-300 hover:underline"
+                                  className="font-mono text-xs font-semibold text-[#2DD4BF] hover:text-[#5EEAD4] hover:underline"
                                 >
                                   {referenceLabel}
                                 </Link>
                               ) : (
-                                <span className="font-mono text-xs font-semibold text-zinc-300">
+                                <span className="font-mono text-xs font-semibold text-fin-primary">
                                   {referenceLabel}
                                 </span>
                               )}
@@ -233,7 +233,7 @@ export default function LedgerPage() {
                                 />
                               )}
                             </div>
-                            <p className="mt-0.5 text-xs text-zinc-400">{description}</p>
+                            <p className="mt-0.5 text-xs text-fin-secondary">{description}</p>
                           </td>
                           <td className="px-5 py-3.5">
                             <span className={`chip ${typeStyle.className}`}>
@@ -242,25 +242,25 @@ export default function LedgerPage() {
                           </td>
                           <td
                             className={`whitespace-nowrap px-5 py-3.5 text-xs font-bold ${
-                              isCredit ? "text-emerald-400" : "text-rose-400"
+                              isCredit ? "text-[#34D399]" : "text-[#FB7185]"
                             }`}
                           >
                             {isCredit ? "+" : "-"}
                             {formatMoney(entry.amount, entry.currency)}
                           </td>
-                          <td className="whitespace-nowrap px-5 py-3.5 text-xs text-zinc-400">
+                          <td className="whitespace-nowrap px-5 py-3.5 text-xs text-fin-secondary">
                             {formatDateTime(entry.createdAt)}
                           </td>
                           <td className="px-5 py-3.5 text-right">
                             {paymentRefId ? (
                               <Link
                                 to={`/payments/${paymentRefId}`}
-                                className="text-xs font-semibold text-indigo-400 hover:text-indigo-300 hover:underline"
+                                className="text-xs font-semibold text-[#2DD4BF] hover:text-[#5EEAD4] hover:underline"
                               >
                                 Details →
                               </Link>
                             ) : (
-                              <span className="text-xs text-zinc-600">—</span>
+                              <span className="text-xs text-fin-muted">—</span>
                             )}
                           </td>
                         </tr>

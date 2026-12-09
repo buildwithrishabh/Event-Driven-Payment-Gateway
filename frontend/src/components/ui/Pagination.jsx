@@ -14,12 +14,12 @@ export default function Pagination({
   if (!totalPages || totalPages <= 1) return null;
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#222429] bg-[#111214] px-4 py-3 text-xs sm:px-5">
-      <span className="text-[#8E8E93] tabular-nums">
-        Page <strong className="font-semibold text-[#F4F4F5]">{page}</strong> of{" "}
-        <strong className="font-semibold text-[#F4F4F5]">{totalPages}</strong>
+    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-fin-border bg-fin-inset px-4 py-3 text-xs sm:px-5">
+      <span className="text-fin-secondary tabular-nums">
+        Page <strong className="font-semibold text-fin-primary">{page}</strong> of{" "}
+        <strong className="font-semibold text-fin-primary">{totalPages}</strong>
         {typeof total === "number" && (
-          <span className="text-[#71717A]"> · {total} total</span>
+          <span className="text-fin-muted"> · {total} total</span>
         )}
       </span>
       <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-start">

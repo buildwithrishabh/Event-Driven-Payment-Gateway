@@ -252,7 +252,7 @@ export default function RefundModal({
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-zinc-400">Target Payment</span>
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-semibold text-indigo-400">
+                    <span className="font-mono text-xs font-semibold text-[#2DD4BF]">
                       {shortId(activePayment.paymentId || activePayment._id)}
                     </span>
                     {!payment && (
@@ -339,8 +339,8 @@ export default function RefundModal({
                   }}
                   className={`flex flex-col items-start rounded-xl border p-3.5 text-left transition ${
                     refundMode === "full"
-                      ? "border-indigo-500/60 bg-indigo-500/10 ring-1 ring-indigo-500/30 text-white"
-                      : "border-[#26282E] bg-[#111215] hover:border-[#32353B] text-zinc-300"
+                      ? "border-[#2DD4BF]/60 bg-teal-400/10 ring-1 ring-teal-400/30 text-fin-primary"
+                      : "border-fin-border bg-fin-inset hover:border-fin-borderBtn text-fin-secondary"
                   }`}
                 >
                   <span className="text-xs font-bold text-white">Full Refund</span>
@@ -354,8 +354,8 @@ export default function RefundModal({
                   onClick={() => setRefundMode("partial")}
                   className={`flex flex-col items-start rounded-xl border p-3.5 text-left transition ${
                     refundMode === "partial"
-                      ? "border-indigo-500/60 bg-indigo-500/10 ring-1 ring-indigo-500/30 text-white"
-                      : "border-[#26282E] bg-[#111215] hover:border-[#32353B] text-zinc-300"
+                      ? "border-[#2DD4BF]/60 bg-teal-400/10 ring-1 ring-teal-400/30 text-fin-primary"
+                      : "border-fin-border bg-fin-inset hover:border-fin-borderBtn text-fin-secondary"
                   }`}
                 >
                   <span className="text-xs font-bold text-white">Partial Refund</span>
@@ -429,7 +429,7 @@ export default function RefundModal({
             <details className="group rounded-xl border border-[#232529] bg-[#111215] p-3 text-xs">
               <summary className="flex cursor-pointer items-center justify-between font-semibold text-zinc-300 select-none">
                 <span className="flex items-center gap-1.5">
-                  <ShieldCheck className="h-3.5 w-3.5 text-indigo-400" />
+                  <ShieldCheck className="h-3.5 w-3.5 text-[#2DD4BF]" />
                   <span>Idempotency Key</span>
                 </span>
                 <span className="text-zinc-500 group-open:rotate-180 transition-transform">▾</span>

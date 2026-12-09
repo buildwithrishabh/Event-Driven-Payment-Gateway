@@ -144,7 +144,7 @@ export default function PaymentDetailPage() {
               )}
               <Link
                 to="/payments"
-                className="inline-flex h-8 items-center rounded-lg bg-indigo-600 px-3.5 text-xs font-medium text-white hover:bg-indigo-500 transition-colors"
+                className="inline-flex h-8 items-center rounded-lg bg-[#2DD4BF] px-3.5 text-xs font-semibold text-[#0D171C] hover:bg-[#14B8A6] transition-colors"
               >
                 Back to payments
               </Link>
@@ -202,7 +202,7 @@ export default function PaymentDetailPage() {
                         href={`/checkout/${payment._id}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex min-w-0 max-w-[175px] sm:max-w-[240px] items-center gap-1 font-mono text-xs font-medium text-indigo-400 hover:text-indigo-300 hover:underline"
+                        className="inline-flex min-w-0 max-w-[175px] sm:max-w-[240px] items-center gap-1 font-mono text-xs font-medium text-[#2DD4BF] hover:text-[#5EEAD4] hover:underline"
                       >
                         <span className="truncate">/checkout/{payment._id}</span>
                         <ExternalLink className="h-3 w-3 shrink-0" />

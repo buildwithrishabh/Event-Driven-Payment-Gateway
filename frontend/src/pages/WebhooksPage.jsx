@@ -60,31 +60,31 @@ export default function WebhooksPage() {
               configured={Boolean(outboundUrl)}
             />
 
-            <div className="rounded-xl border border-[#232529] bg-[#111215] p-4 text-xs text-zinc-400 space-y-2">
-              <p className="font-semibold text-zinc-200 flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-indigo-400" />
+            <div className="rounded-xl border border-fin-border bg-fin-inset p-4 text-xs text-fin-secondary space-y-2">
+              <p className="font-semibold text-fin-primary flex items-center gap-2">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#2DD4BF]" />
                 Delivery Guarantees
               </p>
-              <p className="text-zinc-400 leading-relaxed">
-                Events dispatched: <code className="font-mono text-indigo-400 font-semibold">payment.succeeded</code> and{" "}
-                <code className="font-mono text-indigo-400 font-semibold">payment.failed</code>.
+              <p className="text-fin-secondary leading-relaxed">
+                Events dispatched: <code className="font-mono text-[#2DD4BF] font-semibold">payment.succeeded</code> and{" "}
+                <code className="font-mono text-[#2DD4BF] font-semibold">payment.failed</code>.
               </p>
             </div>
 
-            <details className="group rounded-xl border border-[#232529] bg-[#111215] p-4 transition-colors">
-              <summary className="flex cursor-pointer items-center justify-between text-xs font-semibold text-zinc-300 select-none">
+            <details className="group rounded-xl border border-fin-border bg-fin-inset p-4 transition-colors">
+              <summary className="flex cursor-pointer items-center justify-between text-xs font-semibold text-fin-primary select-none">
                 <span>For developers: verifying alerts &amp; sample payload</span>
-                <span className="text-zinc-500 transition group-open:rotate-180">▾</span>
+                <span className="text-fin-muted transition group-open:rotate-180">▾</span>
               </summary>
-              <div className="mt-3.5 space-y-3 text-xs text-zinc-400">
+              <div className="mt-3.5 space-y-3 text-xs text-fin-secondary">
                 <p className="leading-relaxed">
                   Every dispatch includes an HMAC-SHA256 signature in the{" "}
-                  <code className="font-mono rounded border border-[#26282E] bg-[#16171A] px-1.5 py-0.5 text-indigo-400">
+                  <code className="font-mono rounded border border-fin-border bg-fin-card px-1.5 py-0.5 text-[#2DD4BF]">
                     x-signature
                   </code>{" "}
                   header. Validate it against your merchant secret.
                 </p>
-                <div className="relative overflow-hidden rounded-xl border border-[#232529] bg-[#0C0D0E] p-4">
+                <div className="relative overflow-hidden rounded-xl border border-fin-border bg-fin-canvas p-4">
                   <div className="absolute right-2.5 top-2.5">
                     <CopyButton
                       value={EVENT_SAMPLE}
@@ -117,28 +117,28 @@ export default function WebhooksPage() {
           <CardBody className="flex-1 space-y-5 p-4 sm:p-6">
             <Endpoint label="Gateway Inbound Webhook URL" value={inboundUrl} />
 
-            <div className="rounded-xl border border-[#232529] bg-[#111215] p-4 text-xs text-zinc-400 space-y-2">
-              <p className="font-semibold text-zinc-200 flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+            <div className="rounded-xl border border-fin-border bg-fin-inset p-4 text-xs text-fin-secondary space-y-2">
+              <p className="font-semibold text-fin-primary flex items-center gap-2">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#34D399]" />
                 Processor Configuration
               </p>
-              <p className="text-zinc-400 leading-relaxed">
+              <p className="text-fin-secondary leading-relaxed">
                 Configure this webhook in your Razorpay Dashboard with events:{" "}
-                <code className="font-mono text-zinc-300 font-semibold">payment.captured</code>,{" "}
-                <code className="font-mono text-zinc-300 font-semibold">order.paid</code>, and{" "}
-                <code className="font-mono text-zinc-300 font-semibold">payment.failed</code>.
+                <code className="font-mono text-fin-primary font-semibold">payment.captured</code>,{" "}
+                <code className="font-mono text-fin-primary font-semibold">order.paid</code>, and{" "}
+                <code className="font-mono text-fin-primary font-semibold">payment.failed</code>.
               </p>
             </div>
 
-            <details className="group rounded-xl border border-[#232529] bg-[#111215] p-4 transition-colors">
-              <summary className="flex cursor-pointer items-center justify-between text-xs font-semibold text-zinc-300 select-none">
+            <details className="group rounded-xl border border-fin-border bg-fin-inset p-4 transition-colors">
+              <summary className="flex cursor-pointer items-center justify-between text-xs font-semibold text-fin-primary select-none">
                 <span>Verification details</span>
-                <span className="text-zinc-500 transition group-open:rotate-180">▾</span>
+                <span className="text-fin-muted transition group-open:rotate-180">▾</span>
               </summary>
-              <div className="mt-3.5 space-y-2 text-xs text-zinc-400 leading-relaxed">
+              <div className="mt-3.5 space-y-2 text-xs text-fin-secondary leading-relaxed">
                 <p>
                   Inbound requests are verified automatically via the{" "}
-                  <code className="font-mono rounded border border-[#26282E] bg-[#16171A] px-1.5 py-0.5 text-indigo-400">
+                  <code className="font-mono rounded border border-fin-border bg-fin-card px-1.5 py-0.5 text-[#2DD4BF]">
                     x-razorpay-signature
                   </code>{" "}
                   HMAC header before committing double-entry records.
