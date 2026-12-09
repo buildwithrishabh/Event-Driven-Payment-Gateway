@@ -15,11 +15,11 @@ export const PAYMENT_STATUS = {
 };
 
 export const PAYMENT_STATUS_STYLES = {
-  CREATED: { label: "Created", className: "border-[#26282E] bg-[#16171A] text-zinc-300" },
-  PROCESSING: { label: "Processing", className: "border-amber-500/20 bg-amber-500/10 text-amber-400" },
-  SUCCEEDED: { label: "Succeeded", className: "border-emerald-500/20 bg-emerald-500/10 text-emerald-400" },
-  FAILED: { label: "Failed", className: "border-rose-500/20 bg-rose-500/10 text-rose-400" },
-  CANCELLED: { label: "Cancelled", className: "border-[#26282E] bg-[#16171A] text-zinc-400" },
+  CREATED: { label: "Created", className: "border-fin-border bg-fin-inset text-fin-secondary" },
+  PROCESSING: { label: "Processing", className: "border-amber-500/25 bg-amber-500/10 text-[#FBBF24]" },
+  SUCCEEDED: { label: "Succeeded", className: "border-emerald-500/25 bg-emerald-500/10 text-[#34D399]" },
+  FAILED: { label: "Failed", className: "border-rose-500/25 bg-rose-500/10 text-[#FB7185]" },
+  CANCELLED: { label: "Cancelled", className: "border-fin-border bg-fin-inset text-fin-muted" },
 };
 
 /* -------------------------------------------------------------------------- */
@@ -33,36 +33,36 @@ export const REFUND_STATUS = {
 };
 
 export const REFUND_STATUS_STYLES = {
-  PENDING: { label: "Pending", className: "border-amber-500/20 bg-amber-500/10 text-amber-400" },
-  PROCESSING: { label: "Processing", className: "border-sky-500/20 bg-sky-500/10 text-sky-400" },
-  SUCCEEDED: { label: "Succeeded", className: "border-emerald-500/20 bg-emerald-500/10 text-emerald-400" },
-  FAILED: { label: "Failed", className: "border-rose-500/20 bg-rose-500/10 text-rose-400" },
+  PENDING: { label: "Pending", className: "border-amber-500/25 bg-amber-500/10 text-[#FBBF24]" },
+  PROCESSING: { label: "Processing", className: "border-sky-500/25 bg-sky-500/10 text-[#38BDF8]" },
+  SUCCEEDED: { label: "Succeeded", className: "border-emerald-500/25 bg-emerald-500/10 text-[#34D399]" },
+  FAILED: { label: "Failed", className: "border-rose-500/25 bg-rose-500/10 text-[#FB7185]" },
 };
 
 export const PAYMENT_REFUND_STATUS_STYLES = {
-  NONE: { label: "Not Refunded", className: "border-[#26282E] bg-[#16171A] text-zinc-300" },
-  PARTIAL: { label: "Partially Refunded", className: "border-amber-500/20 bg-amber-500/10 text-amber-400" },
-  FULL: { label: "Fully Refunded", className: "border-indigo-500/20 bg-indigo-500/10 text-indigo-400" },
+  NONE: { label: "Not Refunded", className: "border-fin-border bg-fin-inset text-fin-secondary" },
+  PARTIAL: { label: "Partially Refunded", className: "border-amber-500/25 bg-amber-500/10 text-[#FBBF24]" },
+  FULL: { label: "Fully Refunded", className: "border-blue-500/25 bg-blue-500/10 text-[#60A5FA]" },
 };
 
 export const MERCHANT_STATUS_STYLES = {
-  ACTIVE: { label: "Active", className: "border-emerald-500/20 bg-emerald-500/10 text-emerald-400" },
-  SUSPENDED: { label: "Suspended", className: "border-rose-500/20 bg-rose-500/10 text-rose-400" },
+  ACTIVE: { label: "Active", className: "border-emerald-500/25 bg-emerald-500/10 text-[#34D399]" },
+  SUSPENDED: { label: "Suspended", className: "border-rose-500/25 bg-rose-500/10 text-[#FB7185]" },
 };
 
 export const LEDGER_TYPE_STYLES = {
-  CREDIT: { label: "Credit", className: "border-emerald-500/20 bg-emerald-500/10 text-emerald-400" },
-  DEBIT: { label: "Debit", className: "border-rose-500/20 bg-rose-500/10 text-rose-400" },
+  CREDIT: { label: "Credit", className: "border-emerald-500/25 bg-emerald-500/10 text-[#34D399]" },
+  DEBIT: { label: "Debit", className: "border-rose-500/25 bg-rose-500/10 text-[#FB7185]" },
 };
 
 export const WEBHOOK_STATUS_STYLES = {
-  PENDING: { label: "Pending", className: "border-amber-500/20 bg-amber-500/10 text-amber-400" },
-  SUCCESS: { label: "Success", className: "border-emerald-500/20 bg-emerald-500/10 text-emerald-400" },
-  FAILED: { label: "Failed", className: "border-rose-500/20 bg-rose-500/10 text-rose-400" },
+  PENDING: { label: "Pending", className: "border-amber-500/25 bg-amber-500/10 text-[#FBBF24]" },
+  SUCCESS: { label: "Success", className: "border-emerald-500/25 bg-emerald-500/10 text-[#34D399]" },
+  FAILED: { label: "Failed", className: "border-rose-500/25 bg-rose-500/10 text-[#FB7185]" },
 };
 
 export function statusStyle(map, status) {
-  return map[status] || { label: status || "Unknown", className: "border-[#26282E] bg-[#16171A] text-zinc-300" };
+  return map[status] || { label: status || "Unknown", className: "border-fin-border bg-fin-inset text-fin-secondary" };
 }
 
 /* -------------------------------------------------------------------------- */

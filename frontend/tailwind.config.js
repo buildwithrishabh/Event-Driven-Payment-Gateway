@@ -53,17 +53,35 @@ export default {
           900: "#FAFAFA",   // high-contrast headers
           950: "#FFFFFF",   // pure white highlights
         },
-        // Explicit dark tokens for obsidian-zinc fintech design
+        // Obsidian Slate & Precision Cobalt Fintech tokens
+        fin: {
+          canvas: "var(--bg-canvas)",
+          chrome: "var(--bg-chrome)",
+          card: "var(--bg-card)",
+          inset: "var(--bg-inset)",
+          navActive: "var(--bg-nav-active)",
+          secondaryBtn: "var(--bg-secondary-btn)",
+          border: "var(--border-subtle)",
+          borderBtn: "var(--border-secondary-btn)",
+          accent: "var(--accent-primary)",
+          accentHover: "var(--accent-primary-hover)",
+          accentHighlight: "var(--accent-primary-highlight)",
+          primary: "var(--text-primary)",
+          secondary: "var(--text-secondary)",
+          muted: "var(--text-muted)",
+          btnSecondaryText: "var(--text-secondary-btn)",
+        },
+        // Explicit dark tokens for obsidian-slate fintech design
         dark: {
-          bg: "#09090B",          // Zinc 950 canvas
-          sidebar: "#0D0D10",     // subtly differentiated sidebar
-          card: "#111114",        // elevated card surface
-          cardElevated: "#16161A",// modal / floating card / popover
-          well: "#0C0C0E",        // recessed inputs / table headers
-          border: "#27272A",      // Zinc 800 borders
-          borderSubtle: "rgba(255, 255, 255, 0.07)",
-          borderHover: "#3F3F46", // hover state border
-          hover: "#18181B",       // subtle hover tint
+          bg: "#090D16",
+          sidebar: "#0D1320",
+          card: "#111827",
+          cardElevated: "#162033",
+          well: "#0B101B",
+          border: "#1E293B",
+          borderSubtle: "rgba(255, 255, 255, 0.05)",
+          borderHover: "#26334D",
+          hover: "#162033",
         },
       },
       backgroundImage: {
@@ -72,11 +90,15 @@ export default {
           "linear-gradient(135deg, rgba(37,99,235,0.12) 0%, rgba(59,130,246,0.06) 100%)",
         "grid-pattern":
           "linear-gradient(to right, rgba(255,255,255,0.025) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.025) 1px, transparent 1px)",
+        "dot-texture": "radial-gradient(#1E293B 1px, transparent 1px)",
+        "cobalt-glow": "var(--glow-cobalt)",
       },
       backgroundSize: {
         "grid-32": "32px 32px",
+        "dots-16": "16px 16px",
       },
       boxShadow: {
+        "fin-card": "var(--shadow-card-highlight)",
         "2xs": "0 1px 2px 0 rgba(0, 0, 0, 0.35)",
         xs: "0 1px 2px 0 rgba(0, 0, 0, 0.4)",
         card: "0 1px 2px 0 rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.05)",

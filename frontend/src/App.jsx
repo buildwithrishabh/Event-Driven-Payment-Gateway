@@ -45,7 +45,7 @@ function ConnectRoute() {
   const { isConnected, status } = useAuth();
   if (status === "checking") {
     return (
-      <div className="grid min-h-screen place-items-center bg-[#0C0D0E]">
+      <div className="grid min-h-screen place-items-center bg-fin-canvas">
         <LoadingBlock label="Restoring your session…" />
       </div>
     );
@@ -60,13 +60,13 @@ function ConnectRoute() {
 function PublicDocsLayout() {
   const { isConnected } = useAuth();
   return (
-    <div className="min-h-screen bg-[#0B0C0E] text-[#D4D4D8] flex flex-col">
-      <header className="sticky top-0 z-30 border-b border-[#222429] bg-[#0B0C0E]/90 backdrop-blur-md">
+    <div className="min-h-screen bg-fin-canvas text-fin-secondary flex flex-col">
+      <header className="sticky top-0 z-30 border-b border-fin-border bg-fin-chrome/90 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
           <Link to="/landing" className="flex items-center gap-2.5">
             <BrandMark size="sm" />
-            <span className="text-sm font-semibold tracking-tight text-[#FAFAFA]">ClearLedger</span>
-            <span className="rounded border border-[#282A30] bg-[#16171A] px-1.5 py-0.5 font-mono text-[10px] text-[#8E8E93]">
+            <span className="text-sm font-semibold tracking-tight text-fin-primary">ClearLedger</span>
+            <span className="rounded border border-fin-border bg-fin-inset px-1.5 py-0.5 font-mono text-[10px] text-fin-muted">
               API Docs
             </span>
           </Link>
@@ -95,7 +95,7 @@ function HomeRoute() {
   const { isConnected, status } = useAuth();
   if (status === "checking") {
     return (
-      <div className="grid min-h-screen place-items-center bg-[#0C0D0E]">
+      <div className="grid min-h-screen place-items-center bg-fin-canvas">
         <LoadingBlock label="Restoring your session…" />
       </div>
     );

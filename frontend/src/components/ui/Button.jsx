@@ -3,20 +3,18 @@ import { Loader2 } from "lucide-react";
 
 const VARIANTS = {
   primary:
-    "bg-[#FAFAFA] text-[#09090B] hover:bg-[#E4E4E7] active:bg-[#D4D4D8] border border-white/80 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.9)]",
-  accent:
-    "bg-[#2563EB] text-white hover:bg-[#1D4ED8] active:bg-[#1E40AF] border border-blue-400/25 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.18)]",
+    "bg-[#2563EB] text-white hover:bg-[#1D4ED8] active:bg-[#1E40AF] border border-[#3B82F6]/60 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)]",
   secondary:
-    "bg-[#111114] text-[#E4E4E7] border border-white/[0.08] hover:border-white/[0.15] hover:bg-[#18181B] hover:text-[#FFFFFF] active:bg-[#0D0D10] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]",
+    "bg-[#161F30] text-[#E2E8F0] border border-[#26334D] hover:bg-[#1E293B] hover:border-[#334155] hover:text-[#F8FAFC] active:bg-[#0F172A]",
   subtle:
-    "bg-[#16161A] text-[#D4D4D8] hover:bg-[#1C1C21] hover:text-[#FFFFFF] border border-white/[0.07]",
+    "bg-[#0B101B] text-[#E2E8F0] hover:bg-[#162033] hover:text-[#F8FAFC] border border-[#1E293B]",
   danger:
-    "bg-[#241417] text-[#F87171] border border-[#3E1D22] hover:bg-[#2E181D] hover:border-[#52242B] active:bg-[#381B21]",
+    "bg-rose-500/10 text-[#FB7185] border border-rose-500/25 hover:bg-rose-500/15 hover:border-rose-500/40",
   success:
-    "bg-emerald-600 text-white border border-emerald-500/40 hover:bg-emerald-500 active:bg-emerald-700 shadow-xs",
+    "bg-emerald-500/15 text-[#34D399] border border-emerald-500/25 hover:bg-emerald-500/20",
   ghost:
-    "bg-transparent text-[#A1A1AA] hover:bg-white/[0.05] hover:text-[#FAFAFA] border border-transparent",
-  link: "bg-transparent text-[#60A5FA] underline-offset-4 hover:text-[#93C5FD] hover:underline p-0 h-auto border-transparent",
+    "bg-transparent text-[#94A3B8] hover:bg-[#162033] hover:text-[#F8FAFC] border border-transparent",
+  link: "bg-transparent text-[#3B82F6] underline-offset-4 hover:text-[#60A5FA] hover:underline p-0 h-auto border-transparent",
 };
 
 const SIZES = {

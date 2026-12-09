@@ -15,7 +15,7 @@ export default function AppShell() {
   }, []);
 
   return (
-    <div className="relative flex min-h-screen bg-[#0c0d0e] text-[#d4d4d8]">
+    <div className="relative flex min-h-screen bg-fin-canvas text-fin-secondary">
       <Sidebar />
       <MobileSidebar open={mobileOpen} onClose={() => setMobileOpen(false)} />
       <div className="flex min-w-0 flex-1 flex-col">

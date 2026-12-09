@@ -8,29 +8,29 @@ export default function Topbar({ onOpenSidebar, onOpenSearch }) {
   const statusConfig = loading
     ? {
         label: "Checking status...",
-        dotClass: "bg-zinc-500",
-        pillClass: "border-[#26282E] bg-[#16171A] text-zinc-400",
+        dotClass: "bg-fin-muted",
+        pillClass: "border-fin-border bg-fin-inset text-fin-secondary",
       }
     : apiUp && redisUp
     ? {
         label: "Systems Ready",
-        dotClass: "bg-emerald-400",
-        pillClass: "border-emerald-500/20 bg-emerald-500/10 text-emerald-400",
+        dotClass: "bg-[#34D399]",
+        pillClass: "border-emerald-500/25 bg-emerald-500/10 text-[#34D399]",
       }
     : apiUp && !redisUp
     ? {
         label: "Processing Delayed",
-        dotClass: "bg-amber-400",
-        pillClass: "border-amber-500/20 bg-amber-500/10 text-amber-400",
+        dotClass: "bg-[#FBBF24]",
+        pillClass: "border-amber-500/25 bg-amber-500/10 text-[#FBBF24]",
       }
     : {
         label: "Connection Issue",
-        dotClass: "bg-rose-400",
-        pillClass: "border-rose-500/20 bg-rose-500/10 text-rose-400",
+        dotClass: "bg-[#FB7185]",
+        pillClass: "border-rose-500/25 bg-rose-500/10 text-[#FB7185]",
       };
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[#222429] bg-[#0B0C0E]/90 backdrop-blur-md">
+    <header className="sticky top-0 z-30 border-b border-fin-border bg-fin-chrome/90 backdrop-blur-md">
       <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-7 xl:px-9">
         <div className="flex min-w-0 items-center gap-2">
           <Button
@@ -56,12 +56,12 @@ export default function Topbar({ onOpenSidebar, onOpenSearch }) {
           <button
             type="button"
             onClick={onOpenSearch}
-            className="inline-flex h-11 w-11 sm:h-8 sm:w-auto items-center justify-center gap-2 rounded-lg border border-[#232529] bg-[#16171A] px-2.5 sm:px-3 text-xs text-[#8E8E93] transition-colors hover:border-[#33363D] hover:bg-[#1C1D21] hover:text-[#E4E4E7]"
+            className="inline-flex h-11 w-11 sm:h-8 sm:w-auto items-center justify-center gap-2 rounded-lg border border-fin-border bg-fin-inset px-2.5 sm:px-3 text-xs text-fin-secondary transition-colors hover:border-fin-borderBtn hover:bg-fin-navActive hover:text-fin-primary"
             aria-label="Search console"
           >
-            <Search className="h-4 w-4 sm:h-3.5 sm:w-3.5 text-[#71717A]" />
+            <Search className="h-4 w-4 sm:h-3.5 sm:w-3.5 text-fin-muted" />
             <span className="hidden sm:inline">Search payments or docs</span>
-            <kbd className="hidden rounded border border-[#282A30] bg-[#111215] px-1.5 py-0.5 font-mono text-[9px] font-medium text-[#71717A] sm:inline">
+            <kbd className="hidden rounded border border-fin-border bg-fin-card px-1.5 py-0.5 font-mono text-[9px] font-medium text-fin-muted sm:inline">
               Ctrl K
             </kbd>
           </button>

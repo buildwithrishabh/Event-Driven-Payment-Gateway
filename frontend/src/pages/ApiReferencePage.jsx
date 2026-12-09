@@ -7,10 +7,11 @@ import CopyButton from "../components/ui/CopyButton.jsx";
 import { Card, CardBody } from "../components/ui/Card.jsx";
 
 const METHODS = {
-  GET: "border-sky-500/20 bg-sky-500/10 text-sky-400",
-  POST: "border-emerald-500/20 bg-emerald-500/10 text-emerald-400",
-  PATCH: "border-amber-500/20 bg-amber-500/10 text-amber-400",
-  DELETE: "border-rose-500/20 bg-rose-500/10 text-rose-400",
+  GET: "border-sky-500/25 bg-sky-500/10 text-[#38BDF8]",
+  POST: "border-emerald-500/25 bg-emerald-500/10 text-[#34D399]",
+  PATCH: "border-amber-500/25 bg-amber-500/10 text-[#FBBF24]",
+  DELETE: "border-rose-500/25 bg-rose-500/10 text-[#FB7185]",
+  WEBHOOK: "border-violet-500/25 bg-violet-500/10 text-[#A78BFA]",
 };
 
 function Method({ method }) {
@@ -39,22 +40,22 @@ function EndpointRow({ endpoint }) {
         className="flex w-full flex-wrap items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-white/[0.02]"
       >
         <Method method={endpoint.method} />
-        <code className="min-w-0 flex-1 break-all font-mono text-sm font-semibold text-zinc-100">
+        <code className="min-w-0 flex-1 break-all font-mono text-sm font-semibold text-fin-primary">
           {endpoint.path}
         </code>
-        <span className="inline-flex items-center gap-1.5 text-xs text-zinc-400">
-          <Lock className="h-3 w-3 text-zinc-500" />
+        <span className="inline-flex items-center gap-1.5 text-xs text-fin-secondary">
+          <Lock className="h-3 w-3 text-fin-muted" />
           {endpoint.auth}
         </span>
-        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-400 hover:text-indigo-300 transition-colors">
+        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#3B82F6] hover:text-[#60A5FA] transition-colors">
           {open ? "Hide sample" : "View sample"}
           <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-150 ${open ? "rotate-180" : ""}`} />
         </span>
       </button>
-      <div id={sampleId} className="border-t border-[#232529] bg-[#111215] px-4 py-3.5">
-        <p className="text-xs text-zinc-400 leading-relaxed">{endpoint.summary}</p>
+      <div id={sampleId} className="border-t border-fin-border bg-fin-chrome px-4 py-3.5">
+        <p className="text-xs text-fin-secondary leading-relaxed">{endpoint.summary}</p>
         {open && (
-          <div className="relative mt-3 rounded-xl border border-[#232529] bg-[#0C0D0E] p-4">
+          <div className="relative mt-3 rounded-xl border border-fin-border bg-fin-inset p-4">
             <div className="absolute right-2.5 top-2.5">
               <CopyButton
                 value={endpoint.sample}

@@ -267,7 +267,7 @@ export default function ConnectPage() {
   const redirectTo = location.state?.from || "/";
 
   return (
-    <div className="relative flex min-h-screen flex-col bg-[#09090B] text-zinc-300 overflow-x-clip">
+    <div className="relative flex min-h-screen flex-col bg-fin-canvas text-fin-secondary overflow-x-clip">
       {/* Subtle architectural hairline grid masked radially at top */}
       <div
         className="pointer-events-none absolute inset-0 bg-grid-pattern bg-grid-32 [mask-image:radial-gradient(ellipse_75%_55%_at_50%_0%,black_20%,transparent_80%)]"
@@ -275,11 +275,11 @@ export default function ConnectPage() {
       />
 
       {/* Top Navigation */}
-      <header className="relative z-10 border-b border-white/[0.07] bg-[#09090B]/90 backdrop-blur-md">
+      <header className="relative z-10 border-b border-fin-border bg-fin-chrome/90 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
           <Link to="/landing" className="flex items-center gap-2.5">
             <BrandMark size="sm" />
-            <span className="text-sm font-semibold tracking-tight text-[#FAFAFA]">ClearLedger</span>
+            <span className="text-sm font-semibold tracking-tight text-fin-primary">ClearLedger</span>
           </Link>
 
           <div className="flex items-center gap-2">
@@ -312,33 +312,33 @@ export default function ConnectPage() {
             </div>
 
             {/* Compact Live Ledger Snippet Preview */}
-            <div className="overflow-hidden rounded-xl border border-white/[0.07] bg-[#111114] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]">
-              <div className="flex items-center justify-between border-b border-white/[0.06] bg-[#0D0D10] px-4 py-2.5">
-                <span className="font-mono text-[11px] font-medium text-zinc-400">
+            <div className="overflow-hidden rounded-xl border border-fin-border bg-fin-card shadow-fin-card">
+              <div className="flex items-center justify-between border-b border-fin-border bg-fin-chrome px-4 py-2.5">
+                <span className="font-mono text-[11px] font-medium text-fin-secondary">
                   Kaveri Specialty Coffee
                 </span>
-                <span className="font-mono text-[11px] text-emerald-400">SETTLED · IST</span>
+                <span className="font-mono text-[11px] text-[#34D399]">SETTLED · IST</span>
               </div>
-              <div className="divide-y divide-white/[0.05]">
+              <div className="divide-y divide-fin-border">
                 <div className="flex items-center justify-between px-4 py-3">
                   <div>
-                    <p className="font-mono text-xs text-zinc-200">order_Q9mK4xLp29v</p>
-                    <p className="mt-0.5 font-mono text-[11px] text-zinc-500">
+                    <p className="font-mono text-xs text-fin-primary">order_Q9mK4xLp29v</p>
+                    <p className="mt-0.5 font-mono text-[11px] text-fin-muted">
                       arjun.mehta@okicici · Today, 10:42 AM IST
                     </p>
                   </div>
-                  <span className="font-mono text-xs font-medium tabular-nums text-[#10B981]">
+                  <span className="font-mono text-xs font-medium tabular-nums text-[#34D399]">
                     +₹2,499<span className="opacity-60">.00</span>
                   </span>
                 </div>
                 <div className="flex items-center justify-between px-4 py-3">
                   <div>
-                    <p className="font-mono text-xs text-zinc-200">rfnd_P4nT8wQs11k</p>
-                    <p className="mt-0.5 font-mono text-[11px] text-zinc-500">
+                    <p className="font-mono text-xs text-fin-primary">rfnd_P4nT8wQs11k</p>
+                    <p className="mt-0.5 font-mono text-[11px] text-fin-muted">
                       UTR 431908271645 · Partial refund
                     </p>
                   </div>
-                  <span className="font-mono text-xs font-medium tabular-nums text-[#F43F5E]">
+                  <span className="font-mono text-xs font-medium tabular-nums text-[#FB7185]">
                     -₹500<span className="opacity-60">.00</span>
                   </span>
                 </div>
@@ -368,14 +368,14 @@ export default function ConnectPage() {
               </h1>
             </div>
 
-            <div className="overflow-hidden rounded-2xl border border-white/[0.07] bg-[#111114] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06),0_24px_48px_-12px_rgba(0,0,0,0.85)]">
+            <div className="overflow-hidden rounded-2xl border border-fin-border bg-fin-card shadow-fin-card">
               {/* Card Header & Segmented Switcher */}
-              <div className="border-b border-white/[0.06] bg-[#0D0D10] px-5 pt-5 pb-4 sm:px-7 sm:pt-6">
+              <div className="border-b border-fin-border bg-fin-chrome px-5 pt-5 pb-4 sm:px-7 sm:pt-6">
                 <div className="hidden lg:block mb-4">
-                  <h2 className="text-lg font-semibold tracking-[-0.02em] text-[#FAFAFA]">
+                  <h2 className="text-lg font-semibold tracking-[-0.02em] text-fin-primary">
                     {tab === "login" ? "Sign in to your console" : "Create merchant account"}
                   </h2>
-                  <p className="mt-1 text-xs text-zinc-400">
+                  <p className="mt-1 text-xs text-fin-secondary">
                     {tab === "login"
                       ? "Authenticate with your verified work email and password."
                       : "Register your store in seconds to start accepting INR payments."}
@@ -385,7 +385,7 @@ export default function ConnectPage() {
                 <div
                   role="tablist"
                   aria-label="Authentication mode"
-                  className="grid grid-cols-2 gap-1 rounded-xl border border-white/[0.07] bg-[#09090B] p-1"
+                  className="grid grid-cols-2 gap-1 rounded-xl border border-fin-border bg-fin-inset p-1"
                 >
                   <button
                     type="button"
@@ -394,8 +394,8 @@ export default function ConnectPage() {
                     onClick={() => setTab("login")}
                     className={`flex min-h-[40px] sm:min-h-[38px] items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                       tab === "login"
-                        ? "bg-[#18181B] text-[#FAFAFA] ring-1 ring-inset ring-white/[0.1]"
-                        : "text-zinc-400 hover:text-zinc-200"
+                        ? "bg-fin-navActive text-fin-primary border-l-2 border-[#3B82F6]"
+                        : "text-fin-secondary hover:text-fin-primary"
                     }`}
                   >
                     <Lock className="h-3.5 w-3.5" />
@@ -408,8 +408,8 @@ export default function ConnectPage() {
                     onClick={() => setTab("register")}
                     className={`flex min-h-[40px] sm:min-h-[38px] items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                       tab === "register"
-                        ? "bg-[#18181B] text-[#FAFAFA] ring-1 ring-inset ring-white/[0.1]"
-                        : "text-zinc-400 hover:text-zinc-200"
+                        ? "bg-fin-navActive text-fin-primary border-l-2 border-[#3B82F6]"
+                        : "text-fin-secondary hover:text-fin-primary"
                     }`}
                   >
                     <UserPlus className="h-3.5 w-3.5" />
@@ -430,8 +430,8 @@ export default function ConnectPage() {
 
             {/* Monospaced Security Badge */}
             <div className="mt-4 flex items-center justify-center">
-              <div className="inline-flex items-center gap-2 rounded-lg border border-white/[0.06] bg-[#111114] px-3 py-1.5 font-mono text-[11px] text-zinc-400">
-                <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+              <div className="inline-flex items-center gap-2 rounded-lg border border-fin-border bg-fin-card px-3 py-1.5 font-mono text-[11px] text-fin-secondary">
+                <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#34D399]" />
                 <span>Protected by HttpOnly session cookies · Server API keys managed in Settings</span>
               </div>
             </div>

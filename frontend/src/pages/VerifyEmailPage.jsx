@@ -39,13 +39,13 @@ export default function VerifyEmailPage() {
   }, [token]);
 
   return (
-    <div className="relative flex min-h-screen flex-col bg-[#09090B] text-zinc-300 overflow-x-clip">
+    <div className="relative flex min-h-screen flex-col bg-fin-canvas text-fin-secondary overflow-x-clip">
       <div
         className="pointer-events-none absolute inset-0 bg-grid-pattern bg-grid-32 [mask-image:radial-gradient(ellipse_75%_55%_at_50%_0%,black_20%,transparent_80%)]"
         aria-hidden="true"
       />
 
-      <header className="relative z-10 border-b border-white/[0.07] bg-[#09090B]/90 backdrop-blur-md">
+      <header className="relative z-10 border-b border-fin-border bg-fin-chrome/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
           <Link to="/landing" className="flex items-center gap-2.5">
             <BrandMark size="md" />
@@ -58,7 +58,7 @@ export default function VerifyEmailPage() {
       </header>
 
       <main className="relative z-10 mx-auto flex w-full max-w-md flex-1 items-center px-4 py-12">
-        <div className="w-full overflow-hidden rounded-2xl border border-white/[0.07] bg-[#111114] p-6 sm:p-8 text-center shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06),0_24px_48px_-12px_rgba(0,0,0,0.85)]">
+        <div className="w-full overflow-hidden rounded-2xl border border-fin-border bg-fin-card p-6 sm:p-8 text-center shadow-fin-card">
           {state === "loading" && (
             <div className="py-6">
               <LoadingBlock label="Verifying your email address…" />
