@@ -25,19 +25,19 @@ export default {
         ],
       },
       colors: {
-        // Primary product accent — restrained SaaS indigo
+        // Primary product accent — precision slate-blue
         brand: {
-          50: "rgba(99, 102, 241, 0.08)",
-          100: "rgba(99, 102, 241, 0.14)",
-          200: "rgba(99, 102, 241, 0.22)",
-          300: "#a5b4fc",
-          400: "#818cf8",
-          500: "#6366f1",
-          600: "#4f46e5",
-          700: "#4338ca",
-          800: "#3730a3",
-          900: "#312e81",
-          950: "#1e1b4b",
+          50: "rgba(37, 99, 235, 0.08)",
+          100: "rgba(37, 99, 235, 0.14)",
+          200: "rgba(37, 99, 235, 0.22)",
+          300: "#93c5fd",
+          400: "#60a5fa",
+          500: "#3b82f6",
+          600: "#2563eb",
+          700: "#1d4ed8",
+          800: "#1e40af",
+          900: "#1e3a8a",
+          950: "#172554",
         },
         // Premium Neutral Charcoal Palette (Linear / Stripe / Vercel dark theme)
         ink: {
@@ -53,25 +53,25 @@ export default {
           900: "#FAFAFA",   // high-contrast headers
           950: "#FFFFFF",   // pure white highlights
         },
-        // Explicit dark tokens for modern fintech design
+        // Explicit dark tokens for obsidian-zinc fintech design
         dark: {
-          bg: "#0C0D0E",          // neutral near-black canvas
-          sidebar: "#111215",     // subtly differentiated sidebar
-          card: "#16171A",        // cards: elevated, tactile, neutral
-          cardElevated: "#1C1D21",// modal / floating card / popover
-          well: "#111214",        // recessed inputs / table headers
-          border: "#232529",      // refined low-contrast borders
-          borderSubtle: "rgba(255, 255, 255, 0.05)",
-          borderHover: "#33363D", // hover state border
-          hover: "#1E2024",       // subtle hover tint
+          bg: "#09090B",          // Zinc 950 canvas
+          sidebar: "#0D0D10",     // subtly differentiated sidebar
+          card: "#111114",        // elevated card surface
+          cardElevated: "#16161A",// modal / floating card / popover
+          well: "#0C0C0E",        // recessed inputs / table headers
+          border: "#27272A",      // Zinc 800 borders
+          borderSubtle: "rgba(255, 255, 255, 0.07)",
+          borderHover: "#3F3F46", // hover state border
+          hover: "#18181B",       // subtle hover tint
         },
       },
       backgroundImage: {
-        "brand-gradient": "linear-gradient(135deg, #4f46e5 0%, #4338ca 100%)",
+        "brand-gradient": "linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)",
         "brand-gradient-soft":
-          "linear-gradient(135deg, rgba(79,70,229,0.12) 0%, rgba(99,102,241,0.06) 100%)",
+          "linear-gradient(135deg, rgba(37,99,235,0.12) 0%, rgba(59,130,246,0.06) 100%)",
         "grid-pattern":
-          "linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px)",
+          "linear-gradient(to right, rgba(255,255,255,0.025) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.025) 1px, transparent 1px)",
       },
       backgroundSize: {
         "grid-32": "32px 32px",

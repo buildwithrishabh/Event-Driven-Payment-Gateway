@@ -3,18 +3,20 @@ import { Loader2 } from "lucide-react";
 
 const VARIANTS = {
   primary:
-    "bg-indigo-600 text-white hover:bg-indigo-500 active:bg-indigo-700 border border-indigo-500/40 shadow-xs",
+    "bg-[#FAFAFA] text-[#09090B] hover:bg-[#E4E4E7] active:bg-[#D4D4D8] border border-white/80 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.9)]",
+  accent:
+    "bg-[#2563EB] text-white hover:bg-[#1D4ED8] active:bg-[#1E40AF] border border-blue-400/25 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.18)]",
   secondary:
-    "bg-[#16171A] text-[#E4E4E7] border border-[#26282E] hover:border-[#363942] hover:bg-[#1C1E23] hover:text-[#FFFFFF] active:bg-[#131416]",
+    "bg-[#111114] text-[#E4E4E7] border border-white/[0.08] hover:border-white/[0.15] hover:bg-[#18181B] hover:text-[#FFFFFF] active:bg-[#0D0D10] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]",
   subtle:
-    "bg-[#191A1E] text-[#D4D4D8] hover:bg-[#202227] hover:text-[#FFFFFF] border border-[#26282E]",
+    "bg-[#16161A] text-[#D4D4D8] hover:bg-[#1C1C21] hover:text-[#FFFFFF] border border-white/[0.07]",
   danger:
     "bg-[#241417] text-[#F87171] border border-[#3E1D22] hover:bg-[#2E181D] hover:border-[#52242B] active:bg-[#381B21]",
   success:
     "bg-emerald-600 text-white border border-emerald-500/40 hover:bg-emerald-500 active:bg-emerald-700 shadow-xs",
   ghost:
-    "bg-transparent text-[#8E8E93] hover:bg-[#18191D] hover:text-[#F4F4F5] border border-transparent",
-  link: "bg-transparent text-indigo-400 underline-offset-4 hover:text-indigo-300 hover:underline p-0 h-auto border-transparent",
+    "bg-transparent text-[#A1A1AA] hover:bg-white/[0.05] hover:text-[#FAFAFA] border border-transparent",
+  link: "bg-transparent text-[#60A5FA] underline-offset-4 hover:text-[#93C5FD] hover:underline p-0 h-auto border-transparent",
 };
 
 const SIZES = {
@@ -27,7 +29,7 @@ const SIZES = {
 };
 
 const BASE =
-  "inline-flex items-center justify-center font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 disabled:opacity-45 disabled:pointer-events-none disabled:cursor-not-allowed whitespace-nowrap select-none";
+  "inline-flex items-center justify-center font-medium transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 disabled:opacity-45 disabled:pointer-events-none disabled:cursor-not-allowed whitespace-nowrap select-none";
 
 /**
  * Shared class builder so `<Link>` elements can match `<Button>` styling.

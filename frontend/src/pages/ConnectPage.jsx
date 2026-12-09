@@ -3,14 +3,11 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowRight,
-  BookText,
   Code2,
-  CreditCard,
   Eye,
   EyeOff,
   Lock,
   MailCheck,
-  RotateCcw,
   ShieldCheck,
   UserPlus,
 } from "lucide-react";
@@ -34,14 +31,14 @@ function SignInForm({ onSuccess }) {
   async function handleSubmit(event) {
     event.preventDefault();
     if (!email.trim() || !password) {
-      setError("Please enter your email and password.");
+      setError("Please enter your work email and password.");
       return;
     }
     setLoading(true);
     setError("");
     try {
       const profile = await login({ email: email.trim(), password });
-      toast.success("Welcome back!", `Signed in to ${profile.name}`);
+      toast.success("Signed in", `Connected to ${profile.name}`);
       onSuccess?.();
     } catch (err) {
       setError(err.message || "Invalid email or password.");
@@ -53,13 +50,13 @@ function SignInForm({ onSuccess }) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-      {error && <AlertBanner tone="error" title="Could not sign in" description={error} />}
+      {error && <AlertBanner tone="error" title="Authentication failed" description={error} />}
 
       <Input
         label="Work email"
         type="email"
         autoComplete="email"
-        placeholder="owner@acmecoffee.com"
+        placeholder="finance@kavericoffee.in"
         value={email}
         onChange={(e) => {
           setEmail(e.target.value);
@@ -84,7 +81,7 @@ function SignInForm({ onSuccess }) {
           <button
             type="button"
             onClick={() => setShowPassword((prev) => !prev)}
-            className="grid h-8 w-8 place-items-center rounded-md text-zinc-400 hover:bg-white/5 hover:text-zinc-200 transition-colors"
+            className="grid h-8 w-8 place-items-center rounded-md text-zinc-400 transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-white/[0.06] hover:text-zinc-100"
             aria-label={showPassword ? "Hide password" : "Show password"}
             title={showPassword ? "Hide password" : "Show password"}
           >
@@ -93,10 +90,12 @@ function SignInForm({ onSuccess }) {
         }
       />
 
-      <Button type="submit" loading={loading} className="w-full h-11 text-sm font-semibold" size="lg">
-        <Lock className="h-4 w-4" />
-        Sign in to Console
-      </Button>
+      <div className="pt-1">
+        <Button type="submit" loading={loading} className="w-full h-11 text-sm font-medium" size="lg">
+          <Lock className="h-4 w-4" />
+          Sign in to Console
+        </Button>
+      </div>
     </form>
   );
 }
@@ -104,7 +103,7 @@ function SignInForm({ onSuccess }) {
 function RegisterForm({ onSwitchToLogin }) {
   const { register } = useAuth();
   const toast = useToast();
-  const [form, setForm] = useState({ name: "", email: "", password: "", webhookUrl: "" });
+  const [form, setForm] = useState({ name: "", email: "", password: "" });
   const [showPassword, setShowPassword] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
   const [apiError, setApiError] = useState("");
@@ -123,20 +122,10 @@ function RegisterForm({ onSwitchToLogin }) {
       next.name = "Enter a business name (at least 2 characters).";
     }
     if (!form.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
-      next.email = "Enter a valid email address.";
+      next.email = "Enter a valid work email address.";
     }
     if (!form.password || form.password.length < 8) {
       next.password = "Password must be at least 8 characters.";
-    }
-    if (form.webhookUrl.trim()) {
-      try {
-        const parsed = new URL(form.webhookUrl.trim());
-        if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
-          next.webhookUrl = "URL must start with http:// or https://.";
-        }
-      } catch {
-        next.webhookUrl = "Enter a valid URL (e.g. https://your-domain.com/webhooks).";
-      }
     }
     setFieldErrors(next);
     return Object.keys(next).length === 0;
@@ -152,12 +141,11 @@ function RegisterForm({ onSwitchToLogin }) {
         name: form.name.trim(),
         email: form.email.trim(),
         password: form.password,
-        webhookUrl: form.webhookUrl.trim() || undefined,
       });
       setCreated({ ...data, email: form.email.trim() });
       toast.success("Account created", "Check your inbox to verify your email.");
     } catch (err) {
-      setApiError(err.message || "Could not create store account.");
+      setApiError(err.message || "Could not create merchant account.");
       toast.error("Registration failed", err.message);
     } finally {
       setLoading(false);
@@ -170,18 +158,18 @@ function RegisterForm({ onSwitchToLogin }) {
         <AlertBanner
           tone="success"
           title="Verify your email to continue"
-          description={`We sent a verification link to ${created.email}. Click the link in your email before signing in.`}
+          description={`We sent a verification link to ${created.email}. Confirm your address before signing in.`}
         />
 
         {created.webhookSecret && (
-          <div className="rounded-xl border border-[#26282E] bg-[#0E0F12] p-3.5">
+          <div className="rounded-xl border border-white/[0.07] bg-[#09090B] p-3.5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
             <div className="mb-1.5 flex items-center justify-between gap-2">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8E8E93]">
+              <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-zinc-400">
                 Webhook Signing Secret
               </p>
               <CopyButton value={created.webhookSecret} label="Copy secret" showLabel />
             </div>
-            <code className="block break-all font-mono text-xs text-indigo-300">
+            <code className="block break-all font-mono text-xs text-blue-400">
               {created.webhookSecret}
             </code>
           </div>
@@ -189,7 +177,7 @@ function RegisterForm({ onSwitchToLogin }) {
 
         <AlertBanner
           tone="info"
-          description="After verifying your email and signing in, you can generate your server API key from Settings."
+          description="Webhook URLs and scoped server API keys can be configured inside Settings once you sign in."
         />
 
         <div className="flex flex-col gap-2 pt-1 sm:flex-row">
@@ -217,7 +205,7 @@ function RegisterForm({ onSwitchToLogin }) {
 
       <Input
         label="Business or store name"
-        placeholder="e.g. Acme Coffee Roasters"
+        placeholder="Kaveri Specialty Coffee"
         value={form.name}
         onChange={update("name")}
         error={fieldErrors.name}
@@ -228,7 +216,7 @@ function RegisterForm({ onSwitchToLogin }) {
         label="Work email"
         type="email"
         autoComplete="email"
-        placeholder="e.g. owner@acmecoffee.com"
+        placeholder="finance@kavericoffee.in"
         value={form.email}
         onChange={update("email")}
         error={fieldErrors.email}
@@ -247,7 +235,7 @@ function RegisterForm({ onSwitchToLogin }) {
           <button
             type="button"
             onClick={() => setShowPassword((prev) => !prev)}
-            className="grid h-8 w-8 place-items-center rounded-md text-zinc-400 hover:bg-white/5 hover:text-zinc-200 transition-colors"
+            className="grid h-8 w-8 place-items-center rounded-md text-zinc-400 transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-white/[0.06] hover:text-zinc-100"
             aria-label={showPassword ? "Hide password" : "Show password"}
             title={showPassword ? "Hide password" : "Show password"}
           >
@@ -255,39 +243,21 @@ function RegisterForm({ onSwitchToLogin }) {
           </button>
         }
       />
-      <Input
-        label="Store alert URL (Optional)"
-        type="url"
-        placeholder="https://your-domain.com/webhooks"
-        value={form.webhookUrl}
-        onChange={update("webhookUrl")}
-        error={fieldErrors.webhookUrl}
-        hint="Optional. Receive automatic notifications when payments succeed or fail."
-      />
-      <Button type="submit" loading={loading} className="w-full h-11 text-sm font-semibold" size="lg">
-        <UserPlus className="h-4 w-4" />
-        Create store account
-      </Button>
+
+      <div className="pt-1">
+        <Button type="submit" loading={loading} className="w-full h-11 text-sm font-medium" size="lg">
+          <UserPlus className="h-4 w-4" />
+          Create merchant account
+        </Button>
+      </div>
     </form>
   );
 }
 
-const HIGHLIGHTS = [
-  {
-    icon: CreditCard,
-    title: "Hosted checkout links",
-    description: "Generate a payment page for any order in seconds.",
-  },
-  {
-    icon: BookText,
-    title: "Automatic balance history",
-    description: "Every payment and refund is recorded in one clear ledger.",
-  },
-  {
-    icon: RotateCcw,
-    title: "Full & partial refunds",
-    description: "Return funds anytime without risking over-refunds.",
-  },
+const GUARANTEES = [
+  "Idempotent webhook delivery with HMAC-SHA256 signatures",
+  "Over-refund protection enforced atomically at ledger level",
+  "Scoped server API keys hashed with SHA-256 & Redis revocation",
 ];
 
 export default function ConnectPage() {
@@ -297,22 +267,18 @@ export default function ConnectPage() {
   const redirectTo = location.state?.from || "/";
 
   return (
-    <div className="relative flex min-h-screen flex-col bg-[#0B0C0E] text-[#D4D4D8] overflow-x-clip">
-      {/* Subtle architectural grid + ambient top spotlight */}
+    <div className="relative flex min-h-screen flex-col bg-[#09090B] text-zinc-300 overflow-x-clip">
+      {/* Subtle architectural hairline grid masked radially at top */}
       <div
-        className="pointer-events-none absolute inset-0 bg-grid-pattern bg-grid-32 opacity-70 [mask-image:radial-gradient(ellipse_at_top,black_25%,transparent_75%)]"
-        aria-hidden="true"
-      />
-      <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,rgba(99,102,241,0.14),transparent)]"
+        className="pointer-events-none absolute inset-0 bg-grid-pattern bg-grid-32 [mask-image:radial-gradient(ellipse_75%_55%_at_50%_0%,black_20%,transparent_80%)]"
         aria-hidden="true"
       />
 
-      {/* Top Navigation matching LandingPage */}
-      <header className="relative z-10 border-b border-[#222429] bg-[#0B0C0E]/85 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+      {/* Top Navigation */}
+      <header className="relative z-10 border-b border-white/[0.07] bg-[#09090B]/90 backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
           <Link to="/landing" className="flex items-center gap-2.5">
-            <BrandMark size="md" />
+            <BrandMark size="sm" />
             <span className="text-sm font-semibold tracking-tight text-[#FAFAFA]">ClearLedger</span>
           </Link>
 
@@ -330,89 +296,109 @@ export default function ConnectPage() {
         </div>
       </header>
 
-      {/* Balanced 2-column Workspace on Desktop, Focused Single Column on Mobile */}
-      <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-        <div className="grid w-full items-center gap-10 lg:grid-cols-12 lg:gap-16">
-          {/* Left Column: Crisp Value Prop & Onboarding Context */}
-          <div className="hidden lg:col-span-5 lg:block space-y-8">
+      {/* Main 12-column Workspace */}
+      <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
+        <div className="grid w-full items-center gap-10 lg:grid-cols-12 lg:gap-14">
+          {/* Left Column: Operational Trust Panel */}
+          <div className="hidden lg:col-span-5 lg:block space-y-7">
             <div className="space-y-4">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#282A30] bg-[#131417] px-3 py-1 text-xs font-medium text-[#A1A1AA]">
-                <span className="h-1.5 w-1.5 rounded-full bg-indigo-400" />
-                Merchant Console
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/[0.07] bg-[#111114] px-3 py-1 text-xs font-medium text-zinc-300 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                Razorpay Live &amp; Test Mode Ready
               </div>
-              <h1 className="text-3xl font-semibold tracking-tight text-[#FAFAFA] xl:text-4xl xl:leading-[1.12]">
-                Manage payments and your store balance in one place.
+              <h1 className="text-3xl font-semibold tracking-[-0.03em] leading-[1.08] text-[#FAFAFA] xl:text-[2.25rem]">
+                Merchant ledger &amp; checkout control.
               </h1>
-              <p className="text-sm leading-relaxed text-[#8E8E93]">
-                Sign in with your verified merchant account, or create a new store to manage
-                checkout links, refunds, and server API keys.
-              </p>
             </div>
 
-            <div className="space-y-3 border-t border-[#1F2127] pt-6">
-              {HIGHLIGHTS.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <div key={item.title} className="flex items-start gap-3.5">
-                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-[#26282E] bg-[#141519] text-indigo-400">
-                      <Icon className="h-4 w-4" />
-                    </span>
-                    <div>
-                      <p className="text-xs font-semibold text-[#F4F4F5]">{item.title}</p>
-                      <p className="mt-0.5 text-xs leading-relaxed text-[#8E8E93]">
-                        {item.description}
-                      </p>
-                    </div>
+            {/* Compact Live Ledger Snippet Preview */}
+            <div className="overflow-hidden rounded-xl border border-white/[0.07] bg-[#111114] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]">
+              <div className="flex items-center justify-between border-b border-white/[0.06] bg-[#0D0D10] px-4 py-2.5">
+                <span className="font-mono text-[11px] font-medium text-zinc-400">
+                  Kaveri Specialty Coffee
+                </span>
+                <span className="font-mono text-[11px] text-emerald-400">SETTLED · IST</span>
+              </div>
+              <div className="divide-y divide-white/[0.05]">
+                <div className="flex items-center justify-between px-4 py-3">
+                  <div>
+                    <p className="font-mono text-xs text-zinc-200">order_Q9mK4xLp29v</p>
+                    <p className="mt-0.5 font-mono text-[11px] text-zinc-500">
+                      arjun.mehta@okicici · Today, 10:42 AM IST
+                    </p>
                   </div>
-                );
-              })}
+                  <span className="font-mono text-xs font-medium tabular-nums text-[#10B981]">
+                    +₹2,499<span className="opacity-60">.00</span>
+                  </span>
+                </div>
+                <div className="flex items-center justify-between px-4 py-3">
+                  <div>
+                    <p className="font-mono text-xs text-zinc-200">rfnd_P4nT8wQs11k</p>
+                    <p className="mt-0.5 font-mono text-[11px] text-zinc-500">
+                      UTR 431908271645 · Partial refund
+                    </p>
+                  </div>
+                  <span className="font-mono text-xs font-medium tabular-nums text-[#F43F5E]">
+                    -₹500<span className="opacity-60">.00</span>
+                  </span>
+                </div>
+              </div>
             </div>
+
+            {/* 3 Technical Guarantees */}
+            <ul className="space-y-2.5 border-t border-white/[0.07] pt-5">
+              {GUARANTEES.map((item) => (
+                <li key={item} className="flex items-center gap-2.5 text-xs text-zinc-400">
+                  <span className="h-1 w-1 shrink-0 rounded-full bg-zinc-500" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
           </div>
 
-          {/* Right Column: Elevated Auth Card */}
+          {/* Right Column: Auth Card */}
           <div className="mx-auto w-full max-w-[460px] lg:col-span-7 lg:ml-auto lg:mr-0">
-            <div className="mb-6 text-center lg:hidden">
-              <h1 className="text-2xl font-semibold tracking-tight text-[#FAFAFA]">
-                {tab === "login" ? "Sign in to your store" : "Create your store account"}
+            <div className="mb-6 lg:hidden">
+              <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/[0.07] bg-[#111114] px-2.5 py-1 text-[11px] font-medium text-zinc-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                Razorpay Live &amp; Test Mode Ready
+              </div>
+              <h1 className="text-2xl font-semibold tracking-[-0.03em] leading-[1.08] text-[#FAFAFA]">
+                Merchant ledger &amp; checkout control.
               </h1>
-              <p className="mt-1.5 text-xs text-[#8E8E93]">
-                {tab === "login"
-                  ? "Enter your email and password to open your dashboard."
-                  : "Register with your email and verify to get started."}
-              </p>
             </div>
 
-            <div className="overflow-hidden rounded-2xl border border-[#2A2D35] bg-[#141519] shadow-[0_0_0_1px_rgba(255,255,255,0.03),0_24px_48px_-12px_rgba(0,0,0,0.85)]">
+            <div className="overflow-hidden rounded-2xl border border-white/[0.07] bg-[#111114] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06),0_24px_48px_-12px_rgba(0,0,0,0.85)]">
               {/* Card Header & Segmented Switcher */}
-              <div className="border-b border-[#222429] bg-[#111216] px-5 pt-5 pb-4 sm:px-7 sm:pt-6">
+              <div className="border-b border-white/[0.06] bg-[#0D0D10] px-5 pt-5 pb-4 sm:px-7 sm:pt-6">
                 <div className="hidden lg:block mb-4">
-                  <h2 className="text-lg font-semibold tracking-tight text-[#FAFAFA]">
-                    {tab === "login" ? "Sign in to your store" : "Create your store account"}
+                  <h2 className="text-lg font-semibold tracking-[-0.02em] text-[#FAFAFA]">
+                    {tab === "login" ? "Sign in to your console" : "Create merchant account"}
                   </h2>
-                  <p className="mt-1 text-xs text-[#8E8E93]">
+                  <p className="mt-1 text-xs text-zinc-400">
                     {tab === "login"
-                      ? "Sign in with your verified email and password."
-                      : "Create your merchant account and verify your email."}
+                      ? "Authenticate with your verified work email and password."
+                      : "Register your store in seconds to start accepting INR payments."}
                   </p>
                 </div>
 
                 <div
                   role="tablist"
                   aria-label="Authentication mode"
-                  className="grid grid-cols-2 gap-1 rounded-xl border border-[#23252A] bg-[#0B0C0E] p-1"
+                  className="grid grid-cols-2 gap-1 rounded-xl border border-white/[0.07] bg-[#09090B] p-1"
                 >
                   <button
                     type="button"
                     role="tab"
                     aria-selected={tab === "login"}
                     onClick={() => setTab("login")}
-                    className={`flex min-h-[40px] sm:min-h-[38px] items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition-all ${
+                    className={`flex min-h-[40px] sm:min-h-[38px] items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                       tab === "login"
-                        ? "bg-[#1B1D23] text-[#FAFAFA] shadow-xs ring-1 ring-inset ring-[#2F333C]"
-                        : "text-[#8E8E93] hover:text-[#E4E4E7]"
+                        ? "bg-[#18181B] text-[#FAFAFA] ring-1 ring-inset ring-white/[0.1]"
+                        : "text-zinc-400 hover:text-zinc-200"
                     }`}
                   >
-                    <Lock className="h-3.5 w-3.5 text-indigo-400" />
+                    <Lock className="h-3.5 w-3.5" />
                     Sign in
                   </button>
                   <button
@@ -420,13 +406,13 @@ export default function ConnectPage() {
                     role="tab"
                     aria-selected={tab === "register"}
                     onClick={() => setTab("register")}
-                    className={`flex min-h-[40px] sm:min-h-[38px] items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition-all ${
+                    className={`flex min-h-[40px] sm:min-h-[38px] items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                       tab === "register"
-                        ? "bg-[#1B1D23] text-[#FAFAFA] shadow-xs ring-1 ring-inset ring-[#2F333C]"
-                        : "text-[#8E8E93] hover:text-[#E4E4E7]"
+                        ? "bg-[#18181B] text-[#FAFAFA] ring-1 ring-inset ring-white/[0.1]"
+                        : "text-zinc-400 hover:text-zinc-200"
                     }`}
                   >
-                    <UserPlus className="h-3.5 w-3.5 text-indigo-400" />
+                    <UserPlus className="h-3.5 w-3.5" />
                     Create account
                   </button>
                 </div>
@@ -440,25 +426,14 @@ export default function ConnectPage() {
                   <RegisterForm onSwitchToLogin={() => setTab("login")} />
                 )}
               </div>
-
-              {/* Card Footer Switcher */}
-              <div className="flex items-center justify-between gap-2 border-t border-[#222429] bg-[#101114] px-5 py-3.5 text-xs text-[#8E8E93] sm:px-7">
-                <span>
-                  {tab === "login" ? "New to ClearLedger?" : "Already have an account?"}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setTab(tab === "login" ? "register" : "login")}
-                  className="font-semibold text-indigo-400 hover:text-indigo-300 transition-colors"
-                >
-                  {tab === "login" ? "Create a store account →" : "Sign in instead →"}
-                </button>
-              </div>
             </div>
 
-            <div className="mt-4 flex items-center justify-center gap-2 text-[11px] text-[#71717A]">
-              <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
-              <span>Protected by HttpOnly session cookies · Server API keys managed in Settings</span>
+            {/* Monospaced Security Badge */}
+            <div className="mt-4 flex items-center justify-center">
+              <div className="inline-flex items-center gap-2 rounded-lg border border-white/[0.06] bg-[#111114] px-3 py-1.5 font-mono text-[11px] text-zinc-400">
+                <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                <span>Protected by HttpOnly session cookies · Server API keys managed in Settings</span>
+              </div>
             </div>
           </div>
         </div>
