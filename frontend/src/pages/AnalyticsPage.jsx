@@ -89,7 +89,7 @@ function buildFallbackFromLists(payments, entries, days) {
 }
 
 export default function AnalyticsPage() {
-  const { apiKey, isConnected } = useAuth();
+  const { accessToken, isConnected } = useAuth();
   const [range, setRange] = useState("30d");
   const [seriesFilter, setSeriesFilter] = useState("all"); // all | credits | debits
   const [activeIndex, setActiveIndex] = useState(null);
@@ -99,13 +99,13 @@ export default function AnalyticsPage() {
   const analyticsFetch = useFetch(
     async () => {
       try {
-        return await getAnalytics(apiKey, range);
+        return await getAnalytics(accessToken, range);
       } catch (err) {
         // Fallback to recent payments + ledger entries if /v1/ledger/analytics is not mounted yet
         if (err instanceof ApiError && (err.status === 404 || err.status === 501)) {
           const [paymentsRes, entriesRes] = await Promise.all([
-            getPayments(apiKey, { page: 1, limit: 50 }),
-            getLedgerEntries(apiKey, { page: 1, limit: 50 }),
+            getPayments(accessToken, { page: 1, limit: 50 }),
+            getLedgerEntries(accessToken, { page: 1, limit: 50 }),
           ]);
           return buildFallbackFromLists(
             paymentsRes?.data || [],
@@ -116,7 +116,7 @@ export default function AnalyticsPage() {
         throw err;
       }
     },
-    [apiKey, range],
+    [accessToken, range],
     { enabled: isConnected },
   );
 

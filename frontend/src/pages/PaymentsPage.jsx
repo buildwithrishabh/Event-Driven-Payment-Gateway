@@ -21,14 +21,14 @@ import { Card, CardBody, CardHeader } from "../components/ui/Card.jsx";
 import RefundModal from "../components/refunds/RefundModal.jsx";
 
 export default function PaymentsPage() {
-  const { apiKey, merchant } = useAuth();
+  const { accessToken, merchant } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
   const [page, setPage] = useState(1);
   const paymentsFetch = useFetch(
-    () => getPayments(apiKey, { page, limit: 20 }),
-    [apiKey, page],
-    { enabled: Boolean(apiKey) }
+    () => getPayments(accessToken, { page, limit: 20 }),
+    [accessToken, page],
+    { enabled: Boolean(accessToken) }
   );
 
   const payments = (paymentsFetch.data?.data || []).map((p) => ({
@@ -102,7 +102,7 @@ export default function PaymentsPage() {
         customerName: form.customerName.trim(),
         customerEmail: form.customerEmail.trim(),
         ...(form.customerPhone.trim() ? { customerPhone: form.customerPhone.trim() } : {}),
-      }, apiKey, idempotencyKey);
+      }, accessToken, idempotencyKey);
       saveSessionPayment(
         { ...data, merchantId: merchant?._id || data.merchantId, customerName: form.customerName.trim(), customerEmail: form.customerEmail.trim(), customerPhone: form.customerPhone.trim() },
         merchant?._id

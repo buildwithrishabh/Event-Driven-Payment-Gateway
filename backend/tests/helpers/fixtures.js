@@ -19,7 +19,14 @@ export async function createTestMerchant(overrides = {}) {
     email:
       overrides.email ||
       `merchant_${crypto.randomBytes(6).toString("hex")}@example.com`,
-    apiKeyHash: hashKey(rawApiKey),
+    passwordHash:
+      overrides.passwordHash ||
+      "$2b$10$testHashedPasswordPlaceholder0000000000000000000000",
+    isEmailVerified: overrides.isEmailVerified ?? true,
+    apiKeyHash:
+      overrides.apiKeyHash !== undefined
+        ? overrides.apiKeyHash
+        : hashKey(rawApiKey),
     webhookUrl: overrides.webhookUrl ?? null,
     webhookSecret,
     status: overrides.status || "ACTIVE",

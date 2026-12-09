@@ -4,18 +4,16 @@ import {
   ArrowLeft,
   ArrowRight,
   BookText,
-  CheckCircle2,
   Code2,
   CreditCard,
   Eye,
   EyeOff,
-  KeyRound,
   Lock,
+  MailCheck,
   RotateCcw,
   ShieldCheck,
   UserPlus,
 } from "lucide-react";
-import { registerMerchant } from "../lib/api.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useToast } from "../context/ToastContext.jsx";
 import AlertBanner from "../components/ui/AlertBanner.jsx";
@@ -24,28 +22,29 @@ import Button, { buttonClassName } from "../components/ui/Button.jsx";
 import Input from "../components/ui/Input.jsx";
 import CopyButton from "../components/ui/CopyButton.jsx";
 
-function ConnectWithKeyForm({ onSuccess }) {
-  const { connect } = useAuth();
+function SignInForm({ onSuccess }) {
+  const { login } = useAuth();
   const toast = useToast();
-  const [apiKey, setApiKey] = useState("");
-  const [showKey, setShowKey] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   async function handleSubmit(event) {
     event.preventDefault();
-    if (!apiKey.trim()) {
-      setError("Please enter your store access key.");
+    if (!email.trim() || !password) {
+      setError("Please enter your email and password.");
       return;
     }
     setLoading(true);
     setError("");
     try {
-      const profile = await connect(apiKey);
+      const profile = await login({ email: email.trim(), password });
       toast.success("Welcome back!", `Signed in to ${profile.name}`);
       onSuccess?.();
     } catch (err) {
-      setError(err.message || "Invalid access key or gateway unavailable.");
+      setError(err.message || "Invalid email or password.");
       toast.error("Could not sign in", err.message);
     } finally {
       setLoading(false);
@@ -53,54 +52,63 @@ function ConnectWithKeyForm({ onSuccess }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+    <form onSubmit={handleSubmit} className="space-y-4" noValidate>
       {error && <AlertBanner tone="error" title="Could not sign in" description={error} />}
 
       <Input
-        label="Store access key"
-        type={showKey ? "text" : "password"}
-        autoComplete="off"
-        spellCheck={false}
-        placeholder="key_••••••••••••••••••••••••"
-        value={apiKey}
+        label="Work email"
+        type="email"
+        autoComplete="email"
+        placeholder="owner@acmecoffee.com"
+        value={email}
         onChange={(e) => {
-          setApiKey(e.target.value);
+          setEmail(e.target.value);
           if (error) setError("");
         }}
-        hint="Paste the secret key generated when you created your store."
         required
         autoFocus
-        className="font-mono text-sm tracking-tight"
+      />
+
+      <Input
+        label="Password"
+        type={showPassword ? "text" : "password"}
+        autoComplete="current-password"
+        placeholder="Enter your password"
+        value={password}
+        onChange={(e) => {
+          setPassword(e.target.value);
+          if (error) setError("");
+        }}
+        required
         suffix={
           <button
             type="button"
-            onClick={() => setShowKey((prev) => !prev)}
+            onClick={() => setShowPassword((prev) => !prev)}
             className="grid h-8 w-8 place-items-center rounded-md text-zinc-400 hover:bg-white/5 hover:text-zinc-200 transition-colors"
-            aria-label={showKey ? "Hide access key" : "Show access key"}
-            title={showKey ? "Hide access key" : "Show access key"}
+            aria-label={showPassword ? "Hide password" : "Show password"}
+            title={showPassword ? "Hide password" : "Show password"}
           >
-            {showKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>
         }
       />
 
       <Button type="submit" loading={loading} className="w-full h-11 text-sm font-semibold" size="lg">
         <Lock className="h-4 w-4" />
-        Sign in to store
+        Sign in to Console
       </Button>
     </form>
   );
 }
 
-function RegisterForm() {
-  const { connect } = useAuth();
+function RegisterForm({ onSwitchToLogin }) {
+  const { register } = useAuth();
   const toast = useToast();
-  const navigate = useNavigate();
-  const [form, setForm] = useState({ name: "", email: "", webhookUrl: "" });
+  const [form, setForm] = useState({ name: "", email: "", password: "", webhookUrl: "" });
+  const [showPassword, setShowPassword] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
   const [apiError, setApiError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [signingIn, setSigningIn] = useState(false);
   const [created, setCreated] = useState(null);
 
   const update = (field) => (event) => {
@@ -115,7 +123,10 @@ function RegisterForm() {
       next.name = "Enter a business name (at least 2 characters).";
     }
     if (!form.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
-      next.email = "Enter a valid contact email address.";
+      next.email = "Enter a valid email address.";
+    }
+    if (!form.password || form.password.length < 8) {
+      next.password = "Password must be at least 8 characters.";
     }
     if (form.webhookUrl.trim()) {
       try {
@@ -137,13 +148,14 @@ function RegisterForm() {
     setLoading(true);
     setApiError("");
     try {
-      const { data } = await registerMerchant({
+      const data = await register({
         name: form.name.trim(),
         email: form.email.trim(),
+        password: form.password,
         webhookUrl: form.webhookUrl.trim() || undefined,
       });
-      setCreated(data);
-      toast.success("Store created", "Copy your secret access key below.");
+      setCreated({ ...data, email: form.email.trim() });
+      toast.success("Account created", "Check your inbox to verify your email.");
     } catch (err) {
       setApiError(err.message || "Could not create store account.");
       toast.error("Registration failed", err.message);
@@ -152,41 +164,16 @@ function RegisterForm() {
     }
   }
 
-  async function useNewKey() {
-    if (signingIn) return;
-    setSigningIn(true);
-    try {
-      await connect(created.apiKey);
-      toast.success("Welcome!", "You are signed in to your new store.");
-      navigate("/", { replace: true });
-    } catch (err) {
-      toast.error("Could not sign in", err.message);
-      setSigningIn(false);
-    }
-  }
-
   if (created) {
     return (
       <div className="space-y-4">
         <AlertBanner
           tone="success"
-          title="Your store is ready!"
-          description="Copy and save your keys below before continuing. For security, your secret access key is only shown once."
+          title="Verify your email to continue"
+          description={`We sent a verification link to ${created.email}. Click the link in your email before signing in.`}
         />
 
-        <div className="space-y-3">
-          <div className="rounded-xl border border-[#26282E] bg-[#0E0F12] p-3.5">
-            <div className="mb-1.5 flex items-center justify-between gap-2">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8E8E93]">
-                Store Access Key
-              </p>
-              <CopyButton value={created.apiKey} label="Copy key" showLabel />
-            </div>
-            <code className="block break-all font-mono text-xs text-indigo-300">
-              {created.apiKey}
-            </code>
-          </div>
-
+        {created.webhookSecret && (
           <div className="rounded-xl border border-[#26282E] bg-[#0E0F12] p-3.5">
             <div className="mb-1.5 flex items-center justify-between gap-2">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-[#8E8E93]">
@@ -198,23 +185,23 @@ function RegisterForm() {
               {created.webhookSecret}
             </code>
           </div>
-        </div>
+        )}
 
         <AlertBanner
-          tone="warning"
-          description="Keep this key somewhere safe—we cannot show it again after you leave this screen."
+          tone="info"
+          description="After verifying your email and signing in, you can generate your server API key from Settings."
         />
 
         <div className="flex flex-col gap-2 pt-1 sm:flex-row">
-          <Button onClick={useNewKey} loading={signingIn} className="w-full sm:flex-1 h-11" size="lg">
+          <Button onClick={onSwitchToLogin} className="w-full sm:flex-1 h-11" size="lg">
+            <MailCheck className="h-4 w-4" />
+            Go to Sign in
             <ArrowRight className="h-4 w-4" />
-            Continue to Dashboard
           </Button>
           <Button
             variant="secondary"
             size="lg"
             className="w-full sm:w-auto h-11"
-            disabled={signingIn}
             onClick={() => setCreated(null)}
           >
             Create another
@@ -238,13 +225,35 @@ function RegisterForm() {
         autoFocus
       />
       <Input
-        label="Contact email"
+        label="Work email"
         type="email"
+        autoComplete="email"
         placeholder="e.g. owner@acmecoffee.com"
         value={form.email}
         onChange={update("email")}
         error={fieldErrors.email}
         required
+      />
+      <Input
+        label="Password"
+        type={showPassword ? "text" : "password"}
+        autoComplete="new-password"
+        placeholder="Minimum 8 characters"
+        value={form.password}
+        onChange={update("password")}
+        error={fieldErrors.password}
+        required
+        suffix={
+          <button
+            type="button"
+            onClick={() => setShowPassword((prev) => !prev)}
+            className="grid h-8 w-8 place-items-center rounded-md text-zinc-400 hover:bg-white/5 hover:text-zinc-200 transition-colors"
+            aria-label={showPassword ? "Hide password" : "Show password"}
+            title={showPassword ? "Hide password" : "Show password"}
+          >
+            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+          </button>
+        }
       />
       <Input
         label="Store alert URL (Optional)"
@@ -282,7 +291,7 @@ const HIGHLIGHTS = [
 ];
 
 export default function ConnectPage() {
-  const [tab, setTab] = useState("key");
+  const [tab, setTab] = useState("login");
   const navigate = useNavigate();
   const location = useLocation();
   const redirectTo = location.state?.from || "/";
@@ -335,8 +344,8 @@ export default function ConnectPage() {
                 Manage payments and your store balance in one place.
               </h1>
               <p className="text-sm leading-relaxed text-[#8E8E93]">
-                Sign in with your store access key, or create a new store account in seconds to test
-                checkout links, refunds, and alerts.
+                Sign in with your verified merchant account, or create a new store to manage
+                checkout links, refunds, and server API keys.
               </p>
             </div>
 
@@ -364,12 +373,12 @@ export default function ConnectPage() {
           <div className="mx-auto w-full max-w-[460px] lg:col-span-7 lg:ml-auto lg:mr-0">
             <div className="mb-6 text-center lg:hidden">
               <h1 className="text-2xl font-semibold tracking-tight text-[#FAFAFA]">
-                {tab === "key" ? "Sign in to your store" : "Create your store account"}
+                {tab === "login" ? "Sign in to your store" : "Create your store account"}
               </h1>
               <p className="mt-1.5 text-xs text-[#8E8E93]">
-                {tab === "key"
-                  ? "Enter your store key to view payments, refunds, and your balance."
-                  : "Get your store access key in seconds."}
+                {tab === "login"
+                  ? "Enter your email and password to open your dashboard."
+                  : "Register with your email and verify to get started."}
               </p>
             </div>
 
@@ -378,12 +387,12 @@ export default function ConnectPage() {
               <div className="border-b border-[#222429] bg-[#111216] px-5 pt-5 pb-4 sm:px-7 sm:pt-6">
                 <div className="hidden lg:block mb-4">
                   <h2 className="text-lg font-semibold tracking-tight text-[#FAFAFA]">
-                    {tab === "key" ? "Sign in to your store" : "Create your store account"}
+                    {tab === "login" ? "Sign in to your store" : "Create your store account"}
                   </h2>
                   <p className="mt-1 text-xs text-[#8E8E93]">
-                    {tab === "key"
-                      ? "Enter your secret access key to open your dashboard."
-                      : "Set up your store and receive your secret access key."}
+                    {tab === "login"
+                      ? "Sign in with your verified email and password."
+                      : "Create your merchant account and verify your email."}
                   </p>
                 </div>
 
@@ -395,15 +404,15 @@ export default function ConnectPage() {
                   <button
                     type="button"
                     role="tab"
-                    aria-selected={tab === "key"}
-                    onClick={() => setTab("key")}
+                    aria-selected={tab === "login"}
+                    onClick={() => setTab("login")}
                     className={`flex min-h-[40px] sm:min-h-[38px] items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition-all ${
-                      tab === "key"
+                      tab === "login"
                         ? "bg-[#1B1D23] text-[#FAFAFA] shadow-xs ring-1 ring-inset ring-[#2F333C]"
                         : "text-[#8E8E93] hover:text-[#E4E4E7]"
                     }`}
                   >
-                    <KeyRound className="h-3.5 w-3.5 text-indigo-400" />
+                    <Lock className="h-3.5 w-3.5 text-indigo-400" />
                     Sign in
                   </button>
                   <button
@@ -425,31 +434,31 @@ export default function ConnectPage() {
 
               {/* Form Body */}
               <div className="p-5 sm:p-7">
-                {tab === "key" ? (
-                  <ConnectWithKeyForm onSuccess={() => navigate(redirectTo, { replace: true })} />
+                {tab === "login" ? (
+                  <SignInForm onSuccess={() => navigate(redirectTo, { replace: true })} />
                 ) : (
-                  <RegisterForm />
+                  <RegisterForm onSwitchToLogin={() => setTab("login")} />
                 )}
               </div>
 
               {/* Card Footer Switcher */}
               <div className="flex items-center justify-between gap-2 border-t border-[#222429] bg-[#101114] px-5 py-3.5 text-xs text-[#8E8E93] sm:px-7">
                 <span>
-                  {tab === "key" ? "New to ClearLedger?" : "Already have an access key?"}
+                  {tab === "login" ? "New to ClearLedger?" : "Already have an account?"}
                 </span>
                 <button
                   type="button"
-                  onClick={() => setTab(tab === "key" ? "register" : "key")}
+                  onClick={() => setTab(tab === "login" ? "register" : "login")}
                   className="font-semibold text-indigo-400 hover:text-indigo-300 transition-colors"
                 >
-                  {tab === "key" ? "Create a store account →" : "Sign in instead →"}
+                  {tab === "login" ? "Create a store account →" : "Sign in instead →"}
                 </button>
               </div>
             </div>
 
             <div className="mt-4 flex items-center justify-center gap-2 text-[11px] text-[#71717A]">
               <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
-              <span>Your key stays in this browser session · Never share it publicly</span>
+              <span>Protected by HttpOnly session cookies · Server API keys managed in Settings</span>
             </div>
           </div>
         </div>

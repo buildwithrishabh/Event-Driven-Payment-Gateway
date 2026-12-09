@@ -1,4 +1,6 @@
 import express from "express";
+import cookieParser from "cookie-parser";
+import authRoutes from "../../src/modules/auth/auth.routes.js";
 import merchantsRoutes from "../../src/modules/merchants/merchant.routes.js";
 import paymentRoutes from "../../src/modules/payments/payment.routes.js";
 import ledgerRoutes from "../../src/modules/ledger/ledger.routes.js";
@@ -17,6 +19,7 @@ import {
 export function createTestApp() {
   const app = express();
 
+  app.use(cookieParser());
   app.use(
     express.json({
       verify: (req, res, buf) => {
@@ -25,6 +28,7 @@ export function createTestApp() {
     }),
   );
 
+  app.use("/v1/auth", authRoutes);
   app.use("/v1/merchants", merchantsRoutes);
   app.use("/v1/payments", paymentRoutes);
   app.use("/v1/ledger", ledgerRoutes);

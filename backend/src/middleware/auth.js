@@ -1,3 +1,4 @@
+import jwt from "jsonwebtoken";
 import { Merchant } from "../modules/merchants/merchant.model.js";
 import { hashKey } from "../modules/merchants/merchant.controller.js";
 import { redisClient } from "../config/redis.js";
@@ -28,6 +29,7 @@ export async function authenticateApiKey(req, res, next) {
     const merchant = await Merchant.findOne({
       apiKeyHash: keyHash,
       status: "ACTIVE",
+      isEmailVerified: true,
     });
 
     if (!merchant) {
@@ -59,4 +61,52 @@ export async function authenticateApiKey(req, res, next) {
     });
     return res.status(500).json({ error: "Authentication internal failure" });
   }
+}
+
+export async function authenticateJwt(req, res, next) {
+  const authHeader = req.header("authorization");
+  const token = authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : null;
+
+  if (!token) {
+    return res
+      .status(401)
+      .json({ error: "Unauthorized: Missing Bearer token" });
+  }
+
+  try {
+    const payload = jwt.verify(token, process.env.JWT_ACCESS_SECRET);
+    const merchant = await Merchant.findOne({
+      _id: payload.sub,
+      status: "ACTIVE",
+      isEmailVerified: true,
+    });
+
+    if (!merchant) {
+      return res
+        .status(401)
+        .json({ error: "Unauthorized: Account inactive or unverified" });
+    }
+
+    req.merchant = {
+      _id: merchant._id.toString(),
+      name: merchant.name,
+      email: merchant.email,
+      webhookUrl: merchant.webhookUrl,
+      webhookSecret: merchant.webhookSecret,
+      status: merchant.status,
+    };
+    return next();
+  } catch {
+    return res
+      .status(401)
+      .json({ error: "Unauthorized: Invalid or expired token" });
+  }
+}
+
+// Use this on routes shared by both the Dashboard (JWT) and Merchant Servers (x-api-key)
+export async function authenticate(req, res, next) {
+  if (req.header("x-api-key")) {
+    return authenticateApiKey(req, res, next);
+  }
+  return authenticateJwt(req, res, next);
 }

@@ -1,81 +1,119 @@
 import crypto from "crypto";
 import { Merchant } from "./merchant.model.js";
+import { redisClient } from "../../config/redis.js";
 import { logger } from "../../config/logger.js";
-import { validateWebhookUrl } from "../../utils/ssrfValidator.js";
 
 // Helper function to hash raw string using sha-256
 export function hashKey(rawKey) {
   return crypto.createHash("sha256").update(rawKey).digest("hex");
 }
 
-// POST /v1/merchants
-export async function registerMerchant(req, res) {
+// POST /v1/merchants/api-key (Generate or Rotate — JWT only)
+export async function generateApiKey(req, res) {
   try {
-    const { name, email, webhookUrl } = req.body;
-
-    if (!name || !email) {
-      return res.status(400).json({ error: "name and email are required" });
+    const merchant = await Merchant.findById(req.merchant._id).select(
+      "+apiKeyHash",
+    );
+    if (
+      !merchant ||
+      merchant.status !== "ACTIVE" ||
+      !merchant.isEmailVerified
+    ) {
+      return res.status(403).json({
+        error:
+          "Email verification and an active account are required to generate an API key",
+      });
     }
 
-    if (webhookUrl) {
-      try {
-        await validateWebhookUrl(webhookUrl);
-      } catch (validationErr) {
-        return res
-          .status(400)
-          .json({ error: `Invalid webhookUrl: ${validationErr.message}` });
-      }
-    }
-
-    const existing = await Merchant.findOne({ email });
-
-    if (existing) {
-      return res
-        .status(409)
-        .json({ error: "Merchant with this email already exists" });
-    }
-
-    // Generate raw secure API key and webhook secret
+    const oldKeyHash = merchant.apiKeyHash;
     const rawApiKey = `key_${crypto.randomBytes(24).toString("hex")}`;
-    const rawWebhookSecret = `whsec_${crypto.randomBytes(24).toString("hex")}`;
-    const apiKeyHash = hashKey(rawApiKey);
+    const newKeyHash = hashKey(rawApiKey);
 
-    const merchant = await Merchant.create({
-      name,
-      email,
-      apiKeyHash,
-      webhookUrl: webhookUrl || null,
-      webhookSecret: rawWebhookSecret,
-      status: "ACTIVE",
-    });
+    merchant.apiKeyHash = newKeyHash;
+    merchant.apiKeyPrefix = rawApiKey.slice(0, 8);
+    merchant.apiKeyLast4 = rawApiKey.slice(-4);
+    merchant.apiKeyCreatedAt = new Date();
+    await merchant.save();
 
-    // Important: return rawApiKey only once during creation!
+    // Immediately invalidate previous key in Redis cache if rotating
+    if (oldKeyHash) {
+      await redisClient.del(`auth:merchant:${oldKeyHash}`);
+    }
+
+    // Never log rawApiKey; return it once in the response
     return res.status(201).json({
-      message:
-        "Merchant registered successfully. Save your API key now; it will not be shown again.",
-      merchantId: merchant._id,
-      name: merchant.name,
-      email: merchant.email,
+      message: "API key generated. Save it now; it will not be shown again.",
       apiKey: rawApiKey,
-      webhookSecret: rawWebhookSecret,
+      apiKeyPrefix: merchant.apiKeyPrefix,
+      apiKeyLast4: merchant.apiKeyLast4,
+      apiKeyCreatedAt: merchant.apiKeyCreatedAt,
     });
   } catch (error) {
-    logger.error("Merchant registration failed", {
-      email: req.body?.email,
+    logger.error("Failed to generate API key", {
+      merchantId: req.merchant?._id,
       error: error.message,
-      code: error.code,
     });
-    return res.status(500).json({ error: "Internal Server Error" });
+    return res.status(500).json({ error: "Failed to generate API key" });
   }
 }
 
-// GET /v1/merchants/me (Protected route)
+// DELETE /v1/merchants/api-key (Revoke — JWT only)
+export async function revokeApiKey(req, res) {
+  try {
+    const merchant = await Merchant.findById(req.merchant._id).select(
+      "+apiKeyHash",
+    );
+    if (!merchant) {
+      return res.status(404).json({ error: "Merchant not found" });
+    }
+
+    const oldKeyHash = merchant.apiKeyHash;
+    merchant.apiKeyHash = null;
+    merchant.apiKeyPrefix = null;
+    merchant.apiKeyLast4 = null;
+    merchant.apiKeyCreatedAt = null;
+    await merchant.save();
+
+    // Immediately invalidate Redis auth cache so revoked key fails right away
+    if (oldKeyHash) {
+      await redisClient.del(`auth:merchant:${oldKeyHash}`);
+    }
+
+    return res.json({ message: "API key revoked successfully" });
+  } catch (error) {
+    logger.error("Failed to revoke API key", {
+      merchantId: req.merchant?._id,
+      error: error.message,
+    });
+    return res.status(500).json({ error: "Failed to revoke API key" });
+  }
+}
+
+// GET /v1/merchants/me (Dual auth: JWT or x-api-key)
 export async function getMerchantProfile(req, res) {
-  return res.json({
-    merchantId: req.merchant._id,
-    name: req.merchant.name,
-    email: req.merchant.email,
-    webhookUrl: req.merchant.webhookUrl,
-    status: req.merchant.status,
-  });
+  try {
+    const merchant = await Merchant.findById(req.merchant._id);
+    if (!merchant) {
+      return res.status(404).json({ error: "Merchant not found" });
+    }
+
+    return res.json({
+      merchantId: merchant._id,
+      name: merchant.name,
+      email: merchant.email,
+      isEmailVerified: merchant.isEmailVerified,
+      webhookUrl: merchant.webhookUrl,
+      status: merchant.status,
+      hasApiKey: Boolean(merchant.apiKeyPrefix && merchant.apiKeyLast4),
+      apiKeyPrefix: merchant.apiKeyPrefix,
+      apiKeyLast4: merchant.apiKeyLast4,
+      apiKeyCreatedAt: merchant.apiKeyCreatedAt,
+    });
+  } catch (error) {
+    logger.error("Failed to fetch merchant profile", {
+      merchantId: req.merchant?._id,
+      error: error.message,
+    });
+    return res.status(500).json({ error: "Failed to fetch merchant profile" });
+  }
 }

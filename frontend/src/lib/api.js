@@ -9,8 +9,14 @@
  *
  * Implemented backend routes:
  *   GET  /health                        -> health()
- *   POST /v1/merchants                  -> registerMerchant()
+ *   POST /v1/auth/register              -> register()
+ *   GET  /v1/auth/verify-email          -> verifyEmail()
+ *   POST /v1/auth/login                 -> login()
+ *   POST /v1/auth/refresh               -> refreshSession()
+ *   POST /v1/auth/logout                -> logoutSession()
  *   GET  /v1/merchants/me               -> getProfile()
+ *   POST /v1/merchants/api-key          -> generateApiKey()
+ *   DELETE /v1/merchants/api-key        -> revokeApiKey()
  *   POST /v1/payments                   -> createPayment()
  *   GET  /v1/payments                   -> getPayments()
  *   GET  /v1/payments/:id               -> getPayment()
@@ -41,6 +47,7 @@ export class ApiError extends Error {
  * @param {string} [options.method] - HTTP method, defaults to GET.
  * @param {object} [options.body] - JSON-serializable request body.
  * @param {object} [options.headers] - Extra headers.
+ * @param {string} [options.accessToken] - When provided, sent as Authorization: Bearer <token>.
  * @param {string} [options.apiKey] - When provided, sent as the x-api-key header.
  * @param {string} [options.idempotencyKey] - When provided, sent as Idempotency-Key.
  */
@@ -49,6 +56,7 @@ export async function request(path, options = {}) {
     method = "GET",
     body,
     headers = {},
+    accessToken,
     apiKey,
     idempotencyKey,
     timeoutMs = 15000,
@@ -57,6 +65,7 @@ export async function request(path, options = {}) {
 
   const finalHeaders = { Accept: "application/json", ...headers };
   if (body !== undefined) finalHeaders["Content-Type"] = "application/json";
+  if (accessToken) finalHeaders.Authorization = `Bearer ${accessToken}`;
   if (apiKey) finalHeaders["x-api-key"] = apiKey;
   if (idempotencyKey) finalHeaders["Idempotency-Key"] = idempotencyKey;
 
@@ -84,6 +93,7 @@ export async function request(path, options = {}) {
     response = await fetch(`${API_BASE_URL}${path}`, {
       method,
       headers: finalHeaders,
+      credentials: "include",
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: controller.signal,
     });
@@ -141,68 +151,105 @@ export function health() {
   return request("/health");
 }
 
+/* -------------------------------------------------------------------------- */
+/* Auth & API Key Management                                                  */
+/* -------------------------------------------------------------------------- */
+
 /**
- * POST /v1/merchants — register a merchant. Returns the raw apiKey + webhookSecret ONCE.
- * @param {{ name: string, email: string, webhookUrl?: string }} payload
+ * POST /v1/auth/register — create merchant account and send verification email.
+ * @param {{ name: string, email: string, password: string, webhookUrl?: string }} payload
  */
-export function registerMerchant(payload) {
-  return request("/v1/merchants", { method: "POST", body: payload });
+export function register(payload) {
+  return request("/v1/auth/register", { method: "POST", body: payload });
 }
 
-/** GET /v1/merchants/me — current merchant profile (requires x-api-key). */
-export function getProfile(apiKey) {
-  return request("/v1/merchants/me", { apiKey });
+/** GET /v1/auth/verify-email?token=... — verify merchant email address. */
+export function verifyEmail(token) {
+  return request(`/v1/auth/verify-email?token=${encodeURIComponent(token)}`);
 }
 
 /**
- * POST /v1/payments — create a payment (requires x-api-key + Idempotency-Key).
+ * POST /v1/auth/login — sign in with email + password; sets HttpOnly refresh cookie.
+ * @param {{ email: string, password: string }} payload
+ */
+export function login(payload) {
+  return request("/v1/auth/login", { method: "POST", body: payload });
+}
+
+/** POST /v1/auth/refresh — exchange HttpOnly refresh cookie for a fresh accessToken. */
+export function refreshSession() {
+  return request("/v1/auth/refresh", { method: "POST" });
+}
+
+/** POST /v1/auth/logout — revoke refresh token and clear cookie. */
+export function logoutSession() {
+  return request("/v1/auth/logout", { method: "POST" });
+}
+
+/** GET /v1/merchants/me — current merchant profile (JWT or x-api-key). */
+export function getProfile(accessToken) {
+  return request("/v1/merchants/me", { accessToken });
+}
+
+/** POST /v1/merchants/api-key — generate or rotate server API key (JWT only). */
+export function generateApiKey(accessToken) {
+  return request("/v1/merchants/api-key", { method: "POST", accessToken });
+}
+
+/** DELETE /v1/merchants/api-key — revoke active server API key (JWT only). */
+export function revokeApiKey(accessToken) {
+  return request("/v1/merchants/api-key", { method: "DELETE", accessToken });
+}
+
+/**
+ * POST /v1/payments — create a payment (requires auth + Idempotency-Key).
  * @param {{ amount: number, currency?: string, customerName: string, customerEmail: string, customerPhone?: string }} payload
  */
-export function createPayment(payload, apiKey, idempotencyKey) {
+export function createPayment(payload, accessToken, idempotencyKey) {
   return request("/v1/payments", {
     method: "POST",
     body: payload,
-    apiKey,
+    accessToken,
     idempotencyKey,
   });
 }
 
 /** GET /v1/payments/:id — fetch a single payment by its Mongo ObjectId. */
-export function getPayment(id, apiKey) {
-  return request(`/v1/payments/${encodeURIComponent(id)}`, { apiKey });
+export function getPayment(id, accessToken) {
+  return request(`/v1/payments/${encodeURIComponent(id)}`, { accessToken });
 }
 
 /**
  * GET /v1/payments — list payments for the authenticated merchant.
- * @param {string} apiKey
+ * @param {string} accessToken
  * @param {{ status?: string, search?: string, page?: number, limit?: number }} [params]
  */
-export function getPayments(apiKey, params = {}) {
+export function getPayments(accessToken, params = {}) {
   const queryParams = new URLSearchParams();
   if (params.status) queryParams.set("status", params.status);
   if (params.search) queryParams.set("search", params.search);
   if (params.page) queryParams.set("page", String(params.page));
   if (params.limit) queryParams.set("limit", String(params.limit));
   const query = queryParams.toString() ? `?${queryParams.toString()}` : "";
-  return request(`/v1/payments${query}`, { apiKey });
+  return request(`/v1/payments${query}`, { accessToken });
 }
 
 /** GET /v1/ledger/balance — aggregated merchant balance for the first currency group. */
-export function getBalance(apiKey) {
-  return request("/v1/ledger/balance", { apiKey });
+export function getBalance(accessToken) {
+  return request("/v1/ledger/balance", { accessToken });
 }
 
 /**
  * GET /v1/ledger/entries — list double-entry journal records.
- * @param {string} apiKey
+ * @param {string} accessToken
  * @param {{ page?: number, limit?: number }} [params]
  */
-export function getLedgerEntries(apiKey, params = {}) {
+export function getLedgerEntries(accessToken, params = {}) {
   const queryParams = new URLSearchParams();
   if (params.page) queryParams.set("page", String(params.page));
   if (params.limit) queryParams.set("limit", String(params.limit));
   const query = queryParams.toString() ? `?${queryParams.toString()}` : "";
-  return request(`/v1/ledger/entries${query}`, { apiKey });
+  return request(`/v1/ledger/entries${query}`, { accessToken });
 }
 
 /* -------------------------------------------------------------------------- */
@@ -210,16 +257,16 @@ export function getLedgerEntries(apiKey, params = {}) {
 /* -------------------------------------------------------------------------- */
 
 /**
- * POST /v1/refunds — initiate a refund (requires x-api-key + Idempotency-Key).
+ * POST /v1/refunds — initiate a refund (requires auth + Idempotency-Key).
  * @param {{ paymentId: string, amount?: number, reason?: string }} payload
- * @param {string} apiKey
+ * @param {string} accessToken
  * @param {string} idempotencyKey
  */
-export function createRefund(payload, apiKey, idempotencyKey) {
+export function createRefund(payload, accessToken, idempotencyKey) {
   return request("/v1/refunds", {
     method: "POST",
     body: payload,
-    apiKey,
+    accessToken,
     idempotencyKey,
   });
 }
@@ -227,38 +274,38 @@ export function createRefund(payload, apiKey, idempotencyKey) {
 /**
  * GET /v1/refunds/:id — fetch a single refund by ID for the authenticated merchant.
  * @param {string} id
- * @param {string} apiKey
+ * @param {string} accessToken
  */
-export function getRefund(id, apiKey) {
-  return request(`/v1/refunds/${encodeURIComponent(id)}`, { apiKey });
+export function getRefund(id, accessToken) {
+  return request(`/v1/refunds/${encodeURIComponent(id)}`, { accessToken });
 }
 
 /**
  * GET /v1/refunds/payment/:paymentId — fetch all refunds for a specific payment.
  * @param {string} paymentId
- * @param {string} apiKey
+ * @param {string} accessToken
  */
-export function getPaymentRefunds(paymentId, apiKey) {
-  return request(`/v1/refunds/payment/${encodeURIComponent(paymentId)}`, { apiKey });
+export function getPaymentRefunds(paymentId, accessToken) {
+  return request(`/v1/refunds/payment/${encodeURIComponent(paymentId)}`, { accessToken });
 }
 
 /**
  * GET /v1/refunds — list all refunds for the authenticated merchant.
- * @param {string} apiKey
+ * @param {string} accessToken
  * @param {{ status?: string, search?: string, page?: number, limit?: number }} [params]
  */
-export function getRefunds(apiKey, params = {}) {
+export function getRefunds(accessToken, params = {}) {
   const queryParams = new URLSearchParams();
   if (params.status) queryParams.set("status", params.status);
   if (params.search) queryParams.set("search", params.search);
   if (params.page) queryParams.set("page", String(params.page));
   if (params.limit) queryParams.set("limit", String(params.limit));
   const query = queryParams.toString() ? `?${queryParams.toString()}` : "";
-  return request(`/v1/refunds${query}`, { apiKey });
+  return request(`/v1/refunds${query}`, { accessToken });
 }
 
-export function getAnalytics(apiKey, range = "30d") {
-  return request(`/v1/ledger/analytics?range=${encodeURIComponent(range)}`, { apiKey });
+export function getAnalytics(accessToken, range = "30d") {
+  return request(`/v1/ledger/analytics?range=${encodeURIComponent(range)}`, { accessToken });
 }
 
 /* -------------------------------------------------------------------------- */

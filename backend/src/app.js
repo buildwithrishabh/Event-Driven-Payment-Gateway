@@ -22,6 +22,8 @@ import {
   notFoundHandler,
   errorHandler,
 } from "./middleware/error.middleware.js";
+import cookieParser from "cookie-parser";
+import authRoutes from "./modules/auth/auth.routes.js";
 import merchantsRoutes from "./modules/merchants/merchant.routes.js";
 import paymentRoutes from "./modules/payments/payment.routes.js";
 import ledgerRoutes from "./modules/ledger/ledger.routes.js";
@@ -34,6 +36,7 @@ import { startReconciliationWorker } from "./workers/reconciliation.worker.js";
 import checkoutRoutes from "./modules/checkout/checkout.routes.js";
 import refundRoutes from "./modules/refunds/refund.routes.js";
 import mongoose from "mongoose";
+import { emailWorker } from "./workers/email.worker.js";
 
 const app = express();
 
@@ -41,6 +44,10 @@ const PORT = process.env.PORT || 3000;
 
 // security and parsing middleware
 app.use(helmet());
+
+// For Cookie-parser 
+app.use(cookieParser());
+
 
 const allowedOrigins = [
   "http://localhost:5173",
@@ -51,6 +58,7 @@ const allowedOrigins = [
 app.use(
   cors({
     origin: allowedOrigins,
+    credentials: true // Required for HttpOnly cookies
   }),
 );
 
@@ -101,6 +109,7 @@ app.get("/metrics", async (req, res) => {
   }
 });
 
+app.use("/v1/auth", authRoutes);
 app.use("/v1/merchants", merchantsRoutes);
 app.use("/v1/payments", paymentRoutes);
 app.use("/v1/ledger", ledgerRoutes);
@@ -146,6 +155,7 @@ async function gracefulShutdown(signal, server, timers) {
         paymentWorker.close(),
         webhookWorker.close(),
         refundWorker.close(),
+        emailWorker.close(),
       ]);
       logger.info("All BullMQ workers stopped");
 

@@ -17,12 +17,12 @@ import { Card, CardBody, CardHeader } from "../components/ui/Card.jsx";
 import { SkeletonCard, SkeletonRows } from "../components/ui/Skeleton.jsx";
 
 export default function LedgerPage() {
-  const { apiKey, isConnected } = useAuth();
+  const { accessToken, isConnected } = useAuth();
   const [page, setPage] = useState(1);
-  const balance = useFetch(() => getBalance(apiKey), [apiKey], { enabled: isConnected });
+  const balance = useFetch(() => getBalance(accessToken), [accessToken], { enabled: isConnected });
   const entriesFetch = useFetch(
-    () => getLedgerEntries(apiKey, { page, limit: 20 }),
-    [apiKey, page],
+    () => getLedgerEntries(accessToken, { page, limit: 20 }),
+    [accessToken, page],
     { enabled: isConnected },
   );
 

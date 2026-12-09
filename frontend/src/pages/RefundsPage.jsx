@@ -25,7 +25,7 @@ import { Card, CardBody, CardHeader } from "../components/ui/Card.jsx";
 import RefundModal from "../components/refunds/RefundModal.jsx";
 
 export default function RefundsPage() {
-  const { apiKey } = useAuth();
+  const { accessToken } = useAuth();
   const toast = useToast();
 
   const [statusFilter, setStatusFilter] = useState("ALL");
@@ -49,7 +49,7 @@ export default function RefundsPage() {
   const refundsFetch = useFetch(
     async () => {
       try {
-        const res = await getRefunds(apiKey, {
+        const res = await getRefunds(accessToken, {
           limit: 50,
           status: statusFilter === "ALL" ? undefined : statusFilter,
           search: debouncedSearch.trim() || undefined,
@@ -63,8 +63,8 @@ export default function RefundsPage() {
         throw err;
       }
     },
-    [apiKey, statusFilter, debouncedSearch],
-    { enabled: Boolean(apiKey) }
+    [accessToken, statusFilter, debouncedSearch],
+    { enabled: Boolean(accessToken) }
   );
 
   const isEndpointMissing = Boolean(refundsFetch.data?.notImplemented);
@@ -149,12 +149,12 @@ export default function RefundsPage() {
     const interval = setInterval(async () => {
       try {
         if (directResult.type === "single") {
-          const { refund } = await getRefund(directLookupId.trim(), apiKey);
+          const { refund } = await getRefund(directLookupId.trim(), accessToken);
           if (refund) {
             setDirectResult({ type: "single", item: refund });
           }
         } else if (directResult.type === "payment") {
-          const { refunds } = await getPaymentRefunds(directLookupId.trim(), apiKey);
+          const { refunds } = await getPaymentRefunds(directLookupId.trim(), accessToken);
           if (refunds) {
             setDirectResult({ type: "payment", list: refunds, paymentId: directLookupId.trim() });
           }
@@ -165,7 +165,7 @@ export default function RefundsPage() {
     }, 2500);
 
     return () => clearInterval(interval);
-  }, [hasInFlightDirect, directLookupId, apiKey, directResult?.type]);
+  }, [hasInFlightDirect, directLookupId, accessToken, directResult?.type]);
 
   async function handleDirectLookup(e) {
     e.preventDefault();
@@ -179,7 +179,7 @@ export default function RefundsPage() {
     try {
       // First attempt single refund lookup
       try {
-        const { refund } = await getRefund(id, apiKey);
+        const { refund } = await getRefund(id, accessToken);
         if (refund) {
           setDirectResult({ type: "single", item: refund });
           toast.success("Refund found", `Refund ${shortId(refund._id)}`);
@@ -188,7 +188,7 @@ export default function RefundsPage() {
       } catch (singleErr) {
         // If not found as refund ID, try looking up as payment ID
         try {
-          const { refunds } = await getPaymentRefunds(id, apiKey);
+          const { refunds } = await getPaymentRefunds(id, accessToken);
           if (refunds && refunds.length > 0) {
             setDirectResult({ type: "payment", list: refunds, paymentId: id });
             toast.success("Payment refunds found", `Found ${refunds.length} refund(s)`);

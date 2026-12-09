@@ -5,7 +5,7 @@ import {
   getPaymentById,
   verifyPayment,
 } from "./payment.controller.js";
-import { authenticateApiKey } from "../../middleware/auth.js";
+import { authenticate } from "../../middleware/auth.js";
 import { idempotency } from "../../middleware/idempotency.js";
 import { validate } from "../../middleware/validate.middleware.js";
 import {
@@ -18,15 +18,15 @@ import {
 const router = Router();
 
 // Require authentication AND validation on routes
-router.get("/", authenticateApiKey, validate(listPaymentsQuerySchema), getPayment);
+router.get("/", authenticate, validate(listPaymentsQuerySchema), getPayment);
 router.post(
   "/",
-  authenticateApiKey,
+  authenticate,
   validate(createPaymentSchema),
   idempotency(),
   createPayment,
 );
-router.post("/verify", authenticateApiKey, validate(verifyPaymentSchema), verifyPayment);
-router.get("/:id", authenticateApiKey, validate(getPaymentByIdSchema), getPaymentById);
+router.post("/verify", authenticate, validate(verifyPaymentSchema), verifyPayment);
+router.get("/:id", authenticate, validate(getPaymentByIdSchema), getPaymentById);
 
 export default router;

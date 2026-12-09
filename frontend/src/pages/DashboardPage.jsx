@@ -27,11 +27,11 @@ import { Card, CardBody, CardHeader } from "../components/ui/Card.jsx";
 import { SkeletonCard } from "../components/ui/Skeleton.jsx";
 
 export default function DashboardPage() {
-  const { apiKey, isConnected, merchant } = useAuth();
-  const balance = useFetch(() => getBalance(apiKey), [apiKey], { enabled: isConnected });
+  const { accessToken, isConnected, merchant } = useAuth();
+  const balance = useFetch(() => getBalance(accessToken), [accessToken], { enabled: isConnected });
   const paymentsFetch = useFetch(
-    () => getPayments(apiKey, { limit: 10 }),
-    [apiKey],
+    () => getPayments(accessToken, { limit: 10 }),
+    [accessToken],
     { enabled: isConnected },
   );
   const health = useHealth();

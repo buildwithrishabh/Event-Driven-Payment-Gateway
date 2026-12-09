@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { getBalance, getLedgerEntries, getAnalytics } from "./ledger.service.js";
-import { authenticateApiKey } from "../../middleware/auth.js";
+import { authenticate } from "../../middleware/auth.js";
 import { validate } from "../../middleware/validate.middleware.js";
 import { listLedgerEntriesQuerySchema } from "../../validations/index.js";
 import { logger } from "../../config/logger.js";
@@ -8,7 +8,7 @@ import { logger } from "../../config/logger.js";
 const router = Router();
 
 // GET /v1/ledger/balance
-router.get("/balance", authenticateApiKey, async (req, res) => {
+router.get("/balance", authenticate, async (req, res) => {
   try {
     const balance = await getBalance(req.merchant._id);
     return res.json({
@@ -24,7 +24,7 @@ router.get("/balance", authenticateApiKey, async (req, res) => {
   }
 });
 
-router.get("/entries", authenticateApiKey, validate(listLedgerEntriesQuerySchema), async (req, res) => {
+router.get("/entries", authenticate, validate(listLedgerEntriesQuerySchema), async (req, res) => {
   try {
     const result = await getLedgerEntries(req.merchant._id, req.query);
     return res.json(result);
@@ -38,7 +38,7 @@ router.get("/entries", authenticateApiKey, validate(listLedgerEntriesQuerySchema
 });
 
 // GET /v1/ledger/analytics?range=7d|30d|90d
-router.get("/analytics", authenticateApiKey, async (req, res) => {
+router.get("/analytics", authenticate, async (req, res) => {
   try {
     const range = ["7d", "30d", "90d"].includes(req.query.range)
       ? req.query.range

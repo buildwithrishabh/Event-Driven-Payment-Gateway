@@ -22,19 +22,19 @@ import RefundModal from "../components/refunds/RefundModal.jsx";
 
 export default function PaymentDetailPage() {
   const { id } = useParams();
-  const { apiKey } = useAuth();
+  const { accessToken } = useAuth();
   const [refundModalOpen, setRefundModalOpen] = useState(false);
 
   const { data: payment, loading, error, refresh } = useFetch(
-    () => getPayment(id, apiKey),
-    [id, apiKey],
-    { enabled: Boolean(id && apiKey) }
+    () => getPayment(id, accessToken),
+    [id, accessToken],
+    { enabled: Boolean(id && accessToken) }
   );
 
   const refundsFetch = useFetch(
-    () => getPaymentRefunds(payment?._id || id, apiKey),
-    [payment?._id || id, apiKey],
-    { enabled: Boolean((payment?._id || id) && apiKey) }
+    () => getPaymentRefunds(payment?._id || id, accessToken),
+    [payment?._id || id, accessToken],
+    { enabled: Boolean((payment?._id || id) && accessToken) }
   );
 
   useEffect(() => {

@@ -10,6 +10,7 @@ import { useAuth } from "./context/AuthContext.jsx";
 
 const LandingPage = lazy(() => import("./pages/LandingPage.jsx"));
 const ConnectPage = lazy(() => import("./pages/ConnectPage.jsx"));
+const VerifyEmailPage = lazy(() => import("./pages/VerifyEmailPage.jsx"));
 const DashboardPage = lazy(() => import("./pages/DashboardPage.jsx"));
 const AnalyticsPage = lazy(() => import("./pages/AnalyticsPage.jsx"));
 const PaymentsPage = lazy(() => import("./pages/PaymentsPage.jsx"));
@@ -41,8 +42,8 @@ function PageSuspenseFallback() {
 
 /** The connect screen bounces to the dashboard when a key is already valid. */
 function ConnectRoute() {
-  const { isConnected, status, apiKey } = useAuth();
-  if (status === "checking" && apiKey) {
+  const { isConnected, status } = useAuth();
+  if (status === "checking") {
     return (
       <div className="grid min-h-screen place-items-center bg-[#0C0D0E]">
         <LoadingBlock label="Restoring your session…" />
@@ -91,8 +92,8 @@ function PublicDocsLayout() {
 
 /** Shows the public landing page when disconnected, or the authenticated dashboard when connected. */
 function HomeRoute() {
-  const { isConnected, status, apiKey } = useAuth();
-  if (status === "checking" && apiKey) {
+  const { isConnected, status } = useAuth();
+  if (status === "checking") {
     return (
       <div className="grid min-h-screen place-items-center bg-[#0C0D0E]">
         <LoadingBlock label="Restoring your session…" />
@@ -118,6 +119,7 @@ export default function App() {
           <Route path="/landing" element={<LandingPage />} />
           <Route path="/docs" element={<PublicDocsLayout />} />
           <Route path="/connect" element={<ConnectRoute />} />
+          <Route path="/verify-email" element={<VerifyEmailPage />} />
           <Route path="/checkout/:id" element={<CheckoutPage />} />
           <Route path="/pay/:id" element={<CheckoutPage />} />
 
