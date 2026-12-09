@@ -2,6 +2,7 @@ import crypto from "crypto";
 import { Merchant } from "./merchant.model.js";
 import { redisClient } from "../../config/redis.js";
 import { logger } from "../../config/logger.js";
+import bcrypt from "bcryptjs";
 
 // Helper function to hash raw string using sha-256
 export function hashKey(rawKey) {
@@ -12,7 +13,7 @@ export function hashKey(rawKey) {
 export async function generateApiKey(req, res) {
   try {
     const merchant = await Merchant.findById(req.merchant._id).select(
-      "+apiKeyHash",
+      "+apiKeyHash +passwordHash",
     );
     if (
       !merchant ||
@@ -23,6 +24,20 @@ export async function generateApiKey(req, res) {
         error:
           "Email verification and an active account are required to generate an API key",
       });
+    }
+
+    // If Already have key Means we are rotating then we have to verify the password
+    if (merchant.apiKeyHash) {
+      const { password } = req.body || {};
+      if (
+        !password ||
+        !(await bcrypt.compare(String(password), merchant.passwordHash))
+      ) {
+        return res.status(401).json({
+          error:
+            "invalid password. Please confirm your password to rotate you API Key",
+        });
+      }
     }
 
     const oldKeyHash = merchant.apiKeyHash;
@@ -61,10 +76,21 @@ export async function generateApiKey(req, res) {
 export async function revokeApiKey(req, res) {
   try {
     const merchant = await Merchant.findById(req.merchant._id).select(
-      "+apiKeyHash",
+      "+apiKeyHash +passwordHash",
     );
     if (!merchant) {
       return res.status(404).json({ error: "Merchant not found" });
+    }
+
+    const { password } = req.body || {};
+    if (
+      !password ||
+      !(await bcrypt.compare(String(password), merchant.passwordHash))
+    ) {
+      return res.status(401).json({
+        error:
+          "Invalid password. Please confirm your password to revoke your API key.",
+      });
     }
 
     const oldKeyHash = merchant.apiKeyHash;

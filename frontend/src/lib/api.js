@@ -192,13 +192,21 @@ export function getProfile(accessToken) {
 }
 
 /** POST /v1/merchants/api-key — generate or rotate server API key (JWT only). */
-export function generateApiKey(accessToken) {
-  return request("/v1/merchants/api-key", { method: "POST", accessToken });
+export function generateApiKey(accessToken, password) {
+  return request("/v1/merchants/api-key", {
+    method: "POST",
+    accessToken,
+    ...(password ? { body: { password } } : {}),
+  });
 }
 
 /** DELETE /v1/merchants/api-key — revoke active server API key (JWT only). */
-export function revokeApiKey(accessToken) {
-  return request("/v1/merchants/api-key", { method: "DELETE", accessToken });
+export function revokeApiKey(accessToken, password) {
+  return request("/v1/merchants/api-key", {
+    method: "DELETE",
+    accessToken,
+    body: { password },
+  });
 }
 
 /**

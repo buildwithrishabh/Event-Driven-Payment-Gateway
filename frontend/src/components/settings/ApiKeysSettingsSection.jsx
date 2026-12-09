@@ -7,6 +7,7 @@ import { useToast } from "../../context/ToastContext.jsx";
 import AlertBanner from "../ui/AlertBanner.jsx";
 import Button from "../ui/Button.jsx";
 import CopyButton from "../ui/CopyButton.jsx";
+import Input from "../ui/Input.jsx";
 
 export default function ApiKeysSettingsSection() {
   const { merchant, accessToken, refresh } = useAuth();
@@ -15,23 +16,43 @@ export default function ApiKeysSettingsSection() {
   const [revealedKey, setRevealedKey] = useState("");
   const [busyAction, setBusyAction] = useState(""); // "" | "generate" | "revoke"
   const [confirmAction, setConfirmAction] = useState(""); // "" | "rotate" | "revoke"
+  const [password, setPassword] = useState("");
+  const [passwordError, setPasswordError] = useState("");
 
   const hasApiKey = Boolean(merchant?.hasApiKey);
   const canManageKey = Boolean(merchant?.isEmailVerified);
 
-  // Clear one-time raw key when leaving this section
-  useEffect(() => () => setRevealedKey(""), []);
+  // Clear one-time raw key and password when leaving this section
+  useEffect(
+    () => () => {
+      setRevealedKey("");
+      setPassword("");
+      setPasswordError("");
+    },
+    [],
+  );
 
-  async function handleGenerateOrRotate() {
+  function openConfirm(action) {
+    setConfirmAction(action);
+    setPassword("");
+    setPasswordError("");
+  }
+
+  function closeConfirm() {
+    setConfirmAction("");
+    setPassword("");
+    setPasswordError("");
+  }
+
+  async function handleGenerateInitial() {
     if (busyAction || !accessToken) return;
     setBusyAction("generate");
-    setConfirmAction("");
     try {
       const { data } = await generateApiKey(accessToken);
       setRevealedKey(data.apiKey);
       await refresh();
       toast.success(
-        hasApiKey ? "API key rotated" : "API key generated",
+        "API key generated",
         "Copy your key now — it will not be shown again.",
       );
     } catch (err) {
@@ -41,17 +62,49 @@ export default function ApiKeysSettingsSection() {
     }
   }
 
-  async function handleRevoke() {
+  async function handleConfirmAction(event) {
+    event.preventDefault();
     if (busyAction || !accessToken) return;
-    setBusyAction("revoke");
-    setConfirmAction("");
+
+    if (!password.trim()) {
+      setPasswordError("Please enter your account password to continue.");
+      return;
+    }
+
+    const action = confirmAction;
+    setBusyAction(action === "rotate" ? "generate" : "revoke");
+    setPasswordError("");
+
     try {
-      await revokeApiKey(accessToken);
-      setRevealedKey("");
-      await refresh();
-      toast.success("API key revoked", "Server requests using the old key are now blocked.");
+      if (action === "rotate") {
+        const { data } = await generateApiKey(accessToken, password);
+        setRevealedKey(data.apiKey);
+        await refresh();
+        toast.success(
+          "API key rotated",
+          "Copy your key now — it will not be shown again.",
+        );
+      } else {
+        await revokeApiKey(accessToken, password);
+        setRevealedKey("");
+        await refresh();
+        toast.success(
+          "API key revoked",
+          "Server requests using the old key are now blocked.",
+        );
+      }
+      closeConfirm();
     } catch (err) {
-      toast.error("Could not revoke API key", err.message);
+      if (err.status === 401) {
+        setPasswordError(err.message);
+      } else {
+        toast.error(
+          action === "rotate"
+            ? "Could not rotate API key"
+            : "Could not revoke API key",
+          err.message,
+        );
+      }
     } finally {
       setBusyAction("");
     }
@@ -139,36 +192,59 @@ export default function ApiKeysSettingsSection() {
           </div>
 
           {confirmAction ? (
-            <div className="flex flex-wrap items-center gap-2.5 rounded-lg border border-fin-border bg-fin-inset p-3.5">
-              <span className="flex-1 text-xs font-medium text-[#FBBF24]">
+            <form
+              onSubmit={handleConfirmAction}
+              className="space-y-3 rounded-lg border border-fin-border bg-fin-inset p-4"
+            >
+              <p className="text-xs font-medium text-[#FBBF24]">
                 {confirmAction === "rotate"
-                  ? "Rotating immediately invalidates the current key. Continue?"
-                  : "Revoking immediately blocks all x-api-key requests. Continue?"}
-              </span>
-              <Button
-                variant={confirmAction === "revoke" ? "danger" : "primary"}
-                size="sm"
-                loading={Boolean(busyAction)}
-                onClick={confirmAction === "rotate" ? handleGenerateOrRotate : handleRevoke}
-              >
-                Confirm
-              </Button>
-              <Button
-                variant="secondary"
-                size="sm"
+                  ? "Rotating immediately invalidates your current API key. Enter your password to confirm."
+                  : "Revoking immediately blocks all x-api-key requests. Enter your password to confirm."}
+              </p>
+
+              <Input
+                type="password"
+                label="Account password"
+                placeholder="Enter your password"
+                autoComplete="current-password"
+                autoFocus
+                value={password}
+                error={passwordError}
                 disabled={Boolean(busyAction)}
-                onClick={() => setConfirmAction("")}
-              >
-                Cancel
-              </Button>
-            </div>
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (passwordError) setPasswordError("");
+                }}
+              />
+
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <Button
+                  type="submit"
+                  variant={confirmAction === "revoke" ? "danger" : "primary"}
+                  size="sm"
+                  loading={Boolean(busyAction)}
+                  disabled={!password.trim() || Boolean(busyAction)}
+                >
+                  {confirmAction === "rotate" ? "Confirm rotation" : "Confirm revocation"}
+                </Button>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  disabled={Boolean(busyAction)}
+                  onClick={closeConfirm}
+                >
+                  Cancel
+                </Button>
+              </div>
+            </form>
           ) : (
             <div className="flex flex-wrap items-center gap-2.5">
               <Button
                 variant="secondary"
                 size="sm"
                 disabled={!canManageKey || Boolean(busyAction)}
-                onClick={() => setConfirmAction("rotate")}
+                onClick={() => openConfirm("rotate")}
               >
                 <RefreshCw className="h-3.5 w-3.5" />
                 Rotate API key
@@ -177,7 +253,7 @@ export default function ApiKeysSettingsSection() {
                 variant="danger"
                 size="sm"
                 disabled={Boolean(busyAction)}
-                onClick={() => setConfirmAction("revoke")}
+                onClick={() => openConfirm("revoke")}
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 Revoke key
@@ -195,7 +271,7 @@ export default function ApiKeysSettingsSection() {
             size="sm"
             loading={busyAction === "generate"}
             disabled={!canManageKey || Boolean(busyAction)}
-            onClick={handleGenerateOrRotate}
+            onClick={handleGenerateInitial}
           >
             <KeyRound className="h-3.5 w-3.5" />
             Generate API key
