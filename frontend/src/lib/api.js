@@ -29,6 +29,33 @@ export const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL || "http://localhost:3000"
 ).replace(/\/+$/, "");
 
+let tokenRefreshHandler = null;
+let pendingRefreshPromise = null;
+
+/** Register a callback to keep AuthContext in sync when request() refreshes an expired JWT. */
+export function setTokenRefreshHandler(handler) {
+  tokenRefreshHandler = handler;
+}
+
+async function refreshAccessTokenSingleFlight() {
+  if (!pendingRefreshPromise) {
+    pendingRefreshPromise = request("/v1/auth/refresh", { method: "POST" })
+      .then(({ data }) => {
+        const nextToken = data?.accessToken || "";
+        tokenRefreshHandler?.(nextToken || null);
+        return nextToken;
+      })
+      .catch((err) => {
+        tokenRefreshHandler?.(null);
+        throw err;
+      })
+      .finally(() => {
+        pendingRefreshPromise = null;
+      });
+  }
+  return pendingRefreshPromise;
+}
+
 /** Error type that preserves the HTTP status and the backend `{ error }` message. */
 export class ApiError extends Error {
   constructor(message, { status = 0, payload = null, isNetworkError = false } = {}) {
@@ -132,6 +159,26 @@ export async function request(path, options = {}) {
       (payload && typeof payload === "object" && payload.error) ||
       (typeof payload === "string" && payload) ||
       `Request failed with status ${response.status}`;
+
+    const isExpiredToken =
+      response.status === 401 &&
+      Boolean(accessToken) &&
+      !options._retried &&
+      path !== "/v1/auth/refresh" &&
+      path !== "/v1/auth/login" &&
+      /token/i.test(message);
+
+    if (isExpiredToken) {
+      try {
+        const nextToken = await refreshAccessTokenSingleFlight();
+        if (nextToken) {
+          return request(path, { ...options, accessToken: nextToken, _retried: true });
+        }
+      } catch {
+        // Fall through and throw the original 401 ApiError
+      }
+    }
+
     throw new ApiError(message, { status: response.status, payload });
   }
 

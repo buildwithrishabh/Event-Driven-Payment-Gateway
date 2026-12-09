@@ -6,6 +6,7 @@ import {
   logoutSession,
   refreshSession,
   register as registerRequest,
+  setTokenRefreshHandler,
 } from "../lib/api.js";
 import { clearSessionPayments } from "../lib/paymentStore.js";
 
@@ -91,6 +92,20 @@ export function AuthProvider({ children }) {
       throw err;
     }
   }, [loadProfile]);
+
+  // Keep in-memory accessToken in sync when api.js silently refreshes an expired token
+  useEffect(() => {
+    setTokenRefreshHandler((nextToken) => {
+      if (nextToken) {
+        setAccessToken(nextToken);
+      } else {
+        setAccessToken("");
+        setMerchant(null);
+        setStatus("idle");
+      }
+    });
+    return () => setTokenRefreshHandler(null);
+  }, []);
 
   // Attempt silent session restore via HttpOnly refresh cookie on boot.
   useEffect(() => {

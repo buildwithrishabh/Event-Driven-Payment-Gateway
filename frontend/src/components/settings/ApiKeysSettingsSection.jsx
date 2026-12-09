@@ -95,7 +95,7 @@ export default function ApiKeysSettingsSection() {
       }
       closeConfirm();
     } catch (err) {
-      if (err.status === 401) {
+      if (err.status === 401 && /password/i.test(err.message || "")) {
         setPasswordError(err.message);
       } else {
         toast.error(
