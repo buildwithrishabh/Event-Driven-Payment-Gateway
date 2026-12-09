@@ -79,8 +79,6 @@ export const NAV_ITEMS = [
   { to: "/payments", label: "Payments", icon: "CreditCard" },
   { to: "/refunds", label: "Refunds", icon: "RotateCcw" },
   { to: "/ledger", label: "Ledger", icon: "BookText" },
-  { to: "/webhooks", label: "Webhooks", icon: "Webhook" },
-  { to: "/api", label: "API Reference", icon: "Code2" },
   { to: "/settings", label: "Settings", icon: "Settings" },
 ];
 
