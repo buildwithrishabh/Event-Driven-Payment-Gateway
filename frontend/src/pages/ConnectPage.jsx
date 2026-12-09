@@ -300,10 +300,10 @@ export default function ConnectPage() {
       <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
         <div className="grid w-full items-center gap-10 lg:grid-cols-12 lg:gap-14">
           {/* Left Column: Operational Trust Panel */}
-          <div className="hidden lg:col-span-5 lg:block space-y-7">
+          <div className="hero-enter hidden lg:col-span-5 lg:block space-y-7">
             <div className="space-y-4">
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/[0.07] bg-[#111114] px-3 py-1 text-xs font-medium text-zinc-300 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              <div className="inline-flex items-center gap-2 rounded-full border border-fin-border bg-fin-card px-3 py-1 text-xs font-medium text-fin-primary shadow-fin-card">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#34D399] animate-pulse" />
                 Razorpay Live &amp; Test Mode Ready
               </div>
               <h1 className="text-3xl font-semibold tracking-[-0.03em] leading-[1.08] text-[#FAFAFA] xl:text-[2.25rem]">
@@ -357,7 +357,10 @@ export default function ConnectPage() {
           </div>
 
           {/* Right Column: Auth Card */}
-          <div className="mx-auto w-full max-w-[460px] lg:col-span-7 lg:ml-auto lg:mr-0">
+          <div
+            className="hero-enter mx-auto w-full max-w-[460px] lg:col-span-7 lg:ml-auto lg:mr-0"
+            style={{ animationDelay: "80ms" }}
+          >
             <div className="mb-6 lg:hidden">
               <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/[0.07] bg-[#111114] px-2.5 py-1 text-[11px] font-medium text-zinc-300">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
@@ -419,7 +422,7 @@ export default function ConnectPage() {
               </div>
 
               {/* Form Body */}
-              <div className="p-5 sm:p-7">
+              <div key={tab} className="animate-fade-in p-5 sm:p-7">
                 {tab === "login" ? (
                   <SignInForm onSuccess={() => navigate(redirectTo, { replace: true })} />
                 ) : (

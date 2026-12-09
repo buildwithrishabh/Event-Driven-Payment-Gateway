@@ -264,6 +264,26 @@ export default function LandingPage() {
   const [refundDraftRupees, setRefundDraftRupees] = useState("1200");
   const [codeTab, setCodeTab] = useState("curl");
   const [copiedCode, setCopiedCode] = useState(false);
+  const [tilt, setTilt] = useState({ x: 0, y: 0, active: false });
+
+  function handlePreviewPointerMove(e) {
+    if (typeof window === "undefined") return;
+    const canHover = window.matchMedia?.("(hover: hover) and (pointer: fine)")?.matches;
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    if (!canHover || reduced) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    setTilt({
+      x: Number((-ny * 4).toFixed(2)),
+      y: Number((nx * 5).toFixed(2)),
+      active: true,
+    });
+  }
+
+  function handlePreviewPointerLeave() {
+    setTilt({ x: 0, y: 0, active: false });
+  }
 
   const consolePath = isConnected ? "/" : "/connect";
   const consoleLabel = isConnected ? "Open Console" : "Connect Store";
@@ -411,21 +431,30 @@ export default function LandingPage() {
           <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
             <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
               <div className="lg:col-span-6 space-y-6">
-                <div className="inline-flex items-center gap-2 rounded-full border border-fin-border bg-fin-card px-3 py-1 text-xs font-medium text-fin-primary shadow-fin-card">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#34D399]" />
+                <div className="hero-enter inline-flex items-center gap-2 rounded-full border border-fin-border bg-fin-card px-3 py-1 text-xs font-medium text-fin-primary shadow-fin-card">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#34D399] animate-pulse" />
                   Indian B2B Payments &amp; Double-Entry Ledger
                 </div>
 
-                <h1 className="text-3xl font-semibold tracking-tight leading-[1.08] text-fin-primary sm:text-4xl lg:text-[2.75rem]">
+                <h1
+                  className="hero-enter text-3xl font-semibold tracking-tight leading-[1.08] text-fin-primary sm:text-4xl lg:text-[2.75rem]"
+                  style={{ animationDelay: "60ms" }}
+                >
                   Accept payments, issue refunds, and reconcile every rupee.
                 </h1>
 
-                <p className="max-w-lg text-sm leading-relaxed text-fin-secondary sm:text-base">
+                <p
+                  className="hero-enter max-w-lg text-sm leading-relaxed text-fin-secondary sm:text-base"
+                  style={{ animationDelay: "120ms" }}
+                >
                   Create hosted Razorpay checkout links in seconds, verify every UPI and card
                   settlement cryptographically, and track an immutable credit-debit ledger.
                 </p>
 
-                <div className="flex flex-wrap items-center gap-3 pt-1">
+                <div
+                  className="hero-enter flex flex-wrap items-center gap-3 pt-1"
+                  style={{ animationDelay: "170ms" }}
+                >
                   <Link
                     to={consolePath}
                     className={buttonClassName({ variant: "primary", size: "lg", className: "group" })}
@@ -442,7 +471,10 @@ export default function LandingPage() {
                   </Link>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 font-mono text-[11px] text-fin-muted">
+                <div
+                  className="hero-enter flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 font-mono text-[11px] text-fin-muted"
+                  style={{ animationDelay: "220ms" }}
+                >
                   <span>UPI · Cards · NetBanking</span>
                   <span>HMAC-SHA256 Webhooks</span>
                   <span>INR Minor-Unit Precision</span>
@@ -450,12 +482,25 @@ export default function LandingPage() {
               </div>
 
               {/* Right: Interactive Hero Ledger Widget */}
-              <div className="relative min-w-0 lg:col-span-6">
+              <div
+                className="hero-enter perspective-1200 relative min-w-0 lg:col-span-6"
+                style={{ animationDelay: "140ms" }}
+                onPointerMove={handlePreviewPointerMove}
+                onPointerLeave={handlePreviewPointerLeave}
+              >
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute -inset-8 bg-cobalt-glow"
                 />
-                <div className="relative overflow-hidden rounded-xl border border-fin-border bg-fin-card shadow-fin-card">
+                <div
+                  className="preserve-3d relative overflow-hidden rounded-xl border border-fin-border bg-fin-card shadow-fin-card"
+                  style={{
+                    transform: `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
+                    transition: tilt.active
+                      ? "transform 90ms ease-out, border-color 200ms ease"
+                      : "transform 320ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease",
+                  }}
+                >
                   {/* Topbar with Interactive Tabs */}
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-fin-border bg-fin-chrome px-4 py-2.5">
                     <div
@@ -521,7 +566,7 @@ export default function LandingPage() {
 
                   {/* Interactive Tab Body */}
                   {previewTab === "payments" ? (
-                    <div>
+                    <div key="payments" className="animate-fade-in">
                       <div className="divide-y divide-fin-border">
                         {SAMPLE_PAYMENTS.map((row) => {
                           const isSelected = row.id === selectedSample.id;
@@ -568,7 +613,7 @@ export default function LandingPage() {
                       </div>
                     </div>
                   ) : (
-                    <div>
+                    <div key="balance" className="animate-fade-in">
                       <div className="divide-y divide-fin-border">
                         {SAMPLE_LEDGER.map((entry) => {
                           const isCredit = entry.type === "CREDIT";
@@ -682,7 +727,10 @@ export default function LandingPage() {
               </div>
 
               {/* Active Step Detail Strip */}
-              <div className="mt-8 rounded-xl border border-fin-border border-l-2 border-l-[#2DD4BF] bg-fin-card p-6 shadow-fin-card">
+              <div
+                key={activeStep.step}
+                className="animate-fade-in mt-8 rounded-xl border border-fin-border border-l-2 border-l-[#2DD4BF] bg-fin-card p-6 shadow-fin-card"
+              >
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                   <div className="space-y-1.5 max-w-2xl">
                     <p className="font-mono text-[11px] font-medium text-[#2DD4BF]">
@@ -830,7 +878,7 @@ export default function LandingPage() {
                     <div className="space-y-2">
                       <div className="h-2 w-full overflow-hidden rounded-full bg-fin-inset border border-fin-border">
                         <div
-                          className="h-full bg-[#FB7185]"
+                          className="h-full bg-[#FB7185] transition-[width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
                           style={{ width: `${(refundedMinor / paidMinor) * 100}%` }}
                         />
                       </div>
@@ -954,7 +1002,7 @@ export default function LandingPage() {
               {SAFEGUARDS.map((item) => (
                 <div
                   key={item.title}
-                  className="rounded-xl border border-fin-border bg-fin-card p-6 shadow-fin-card transition-colors duration-150 hover:border-fin-borderBtn"
+                  className="hover-lift rounded-xl border border-fin-border bg-fin-card p-6 shadow-fin-card"
                 >
                   <div className="flex items-start gap-3">
                     <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md border border-fin-border bg-fin-navActive text-fin-secondary">
@@ -1042,7 +1090,10 @@ export default function LandingPage() {
                       )}
                     </button>
                   </div>
-                  <pre className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-fin-secondary">
+                  <pre
+                    key={codeTab}
+                    className="animate-fade-in overflow-x-auto p-4 font-mono text-xs leading-relaxed text-fin-secondary"
+                  >
                     <code>{CODE_SNIPPETS[codeTab]}</code>
                   </pre>
                 </div>

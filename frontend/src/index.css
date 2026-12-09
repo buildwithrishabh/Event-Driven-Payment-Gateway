@@ -6,24 +6,24 @@
   :root {
     color-scheme: dark;
 
-    /* Midnight Teal & Platinum Fintech Design System */
-    --bg-canvas: #101b20;
-    --bg-chrome: #142127;
-    --bg-card: #17262c;
-    --bg-inset: #0d171c;
-    --bg-nav-active: #1c2d33;
-    --bg-secondary-btn: #1c2d33;
-    --border-subtle: #26383d;
-    --border-secondary-btn: #34474d;
+    /* Obsidian Black & Precision Teal Fintech Design System */
+    --bg-canvas: #050709;
+    --bg-chrome: #090c10;
+    --bg-card: #0e1318;
+    --bg-inset: #070a0d;
+    --bg-nav-active: #131c21;
+    --bg-secondary-btn: #11191e;
+    --border-subtle: #182228;
+    --border-secondary-btn: #25333b;
     --accent-primary: #2dd4bf;
     --accent-primary-hover: #14b8a6;
     --accent-primary-highlight: #5eead4;
-    --text-primary: #e5e7eb;
-    --text-secondary: #a3b3b8;
-    --text-muted: #829399;
+    --text-primary: #eef2f5;
+    --text-secondary: #9aaab1;
+    --text-muted: #6f828a;
     --text-secondary-btn: #d1d5db;
-    --shadow-card-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
-    --glow-cobalt: radial-gradient(ellipse 65% 55% at 50% 0%, rgba(45, 212, 191, 0.1), transparent 72%);
+    --shadow-card-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.045), 0 12px 32px -12px rgba(0, 0, 0, 0.65);
+    --glow-cobalt: radial-gradient(ellipse 65% 55% at 50% 0%, rgba(45, 212, 191, 0.09), transparent 72%);
   }
 
   html {
@@ -106,7 +106,7 @@
 
   .card-hover:hover {
     border-color: var(--border-secondary-btn);
-    background-color: #1b2d34;
+    background-color: #121920;
   }
 
   .card-dark {
@@ -253,26 +253,26 @@
     font-variant-numeric: tabular-nums;
   }
   thead {
-    background-color: #111214;
+    background-color: var(--bg-inset);
     font-size: 11px;
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: #71717a;
-    border-bottom: 1px solid #232529;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border-subtle);
   }
   thead th {
     white-space: nowrap;
     font-weight: 600;
   }
   tbody tr {
-    border-bottom: 1px solid #1e2024;
-    transition: background-color 140ms cubic-bezier(0.4, 0, 0.2, 1);
+    border-bottom: 1px solid var(--border-subtle);
+    transition: background-color 150ms cubic-bezier(0.16, 1, 0.3, 1);
   }
   tbody tr:last-child {
     border-bottom: none;
   }
   tbody tr:hover {
-    background-color: rgba(255, 255, 255, 0.025);
+    background-color: rgba(45, 212, 191, 0.03);
   }
 }
 

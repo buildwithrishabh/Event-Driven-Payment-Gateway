@@ -71,17 +71,17 @@ export default {
           muted: "var(--text-muted)",
           btnSecondaryText: "var(--text-secondary-btn)",
         },
-        // Explicit dark tokens for Midnight Teal & Platinum fintech design
+        // Explicit dark tokens for Obsidian Black & Precision Teal fintech design
         dark: {
-          bg: "#101B20",
-          sidebar: "#142127",
-          card: "#17262C",
-          cardElevated: "#1C2D33",
-          well: "#0D171C",
-          border: "#26383D",
-          borderSubtle: "rgba(255, 255, 255, 0.04)",
-          borderHover: "#34474D",
-          hover: "#1C2D33",
+          bg: "#050709",
+          sidebar: "#090C10",
+          card: "#0E1318",
+          cardElevated: "#131C21",
+          well: "#070A0D",
+          border: "#182228",
+          borderSubtle: "rgba(255, 255, 255, 0.045)",
+          borderHover: "#25333B",
+          hover: "#131C21",
         },
       },
       backgroundImage: {
