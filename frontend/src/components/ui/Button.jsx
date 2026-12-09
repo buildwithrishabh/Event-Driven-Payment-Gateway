@@ -3,18 +3,18 @@ import { Loader2 } from "lucide-react";
 
 const VARIANTS = {
   primary:
-    "bg-[#2563EB] text-white hover:bg-[#1D4ED8] active:bg-[#1E40AF] border border-[#3B82F6]/60 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)]",
+    "bg-[#2DD4BF] text-[#0D171C] font-semibold hover:bg-[#14B8A6] active:bg-[#0D9488] border border-[#5EEAD4]/80 shadow-[inset_0_1px_0_0_rgba(94,234,212,0.5)]",
   secondary:
-    "bg-[#161F30] text-[#E2E8F0] border border-[#26334D] hover:bg-[#1E293B] hover:border-[#334155] hover:text-[#F8FAFC] active:bg-[#0F172A]",
+    "bg-[#1C2D33] text-[#D1D5DB] border border-[#34474D] hover:bg-[#26383D] hover:text-[#E5E7EB] active:bg-[#142127]",
   subtle:
-    "bg-[#0B101B] text-[#E2E8F0] hover:bg-[#162033] hover:text-[#F8FAFC] border border-[#1E293B]",
+    "bg-[#0D171C] text-[#D1D5DB] hover:bg-[#1C2D33] hover:text-[#E5E7EB] border border-[#26383D]",
   danger:
     "bg-rose-500/10 text-[#FB7185] border border-rose-500/25 hover:bg-rose-500/15 hover:border-rose-500/40",
   success:
     "bg-emerald-500/15 text-[#34D399] border border-emerald-500/25 hover:bg-emerald-500/20",
   ghost:
-    "bg-transparent text-[#94A3B8] hover:bg-[#162033] hover:text-[#F8FAFC] border border-transparent",
-  link: "bg-transparent text-[#3B82F6] underline-offset-4 hover:text-[#60A5FA] hover:underline p-0 h-auto border-transparent",
+    "bg-transparent text-[#A3B3B8] hover:bg-[#1C2D33] hover:text-[#E5E7EB] border border-transparent",
+  link: "bg-transparent text-[#2DD4BF] underline-offset-4 hover:text-[#5EEAD4] hover:underline p-0 h-auto border-transparent",
 };
 
 const SIZES = {
@@ -27,7 +27,7 @@ const SIZES = {
 };
 
 const BASE =
-  "inline-flex items-center justify-center font-medium transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 disabled:opacity-45 disabled:pointer-events-none disabled:cursor-not-allowed whitespace-nowrap select-none";
+  "inline-flex items-center justify-center font-medium transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400/25 disabled:opacity-45 disabled:pointer-events-none disabled:cursor-not-allowed whitespace-nowrap select-none";
 
 /**
  * Shared class builder so `<Link>` elements can match `<Button>` styling.

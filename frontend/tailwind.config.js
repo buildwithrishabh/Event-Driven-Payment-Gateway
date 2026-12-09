@@ -25,19 +25,19 @@ export default {
         ],
       },
       colors: {
-        // Primary product accent — precision slate-blue
+        // Primary product accent — Precision Teal
         brand: {
-          50: "rgba(37, 99, 235, 0.08)",
-          100: "rgba(37, 99, 235, 0.14)",
-          200: "rgba(37, 99, 235, 0.22)",
-          300: "#93c5fd",
-          400: "#60a5fa",
-          500: "#3b82f6",
-          600: "#2563eb",
-          700: "#1d4ed8",
-          800: "#1e40af",
-          900: "#1e3a8a",
-          950: "#172554",
+          50: "rgba(45, 212, 191, 0.08)",
+          100: "rgba(45, 212, 191, 0.14)",
+          200: "rgba(45, 212, 191, 0.22)",
+          300: "#5eead4",
+          400: "#2dd4bf",
+          500: "#14b8a6",
+          600: "#0d9488",
+          700: "#0f766e",
+          800: "#115e59",
+          900: "#134e4a",
+          950: "#042f2e",
         },
         // Premium Neutral Charcoal Palette (Linear / Stripe / Vercel dark theme)
         ink: {
@@ -71,26 +71,26 @@ export default {
           muted: "var(--text-muted)",
           btnSecondaryText: "var(--text-secondary-btn)",
         },
-        // Explicit dark tokens for obsidian-slate fintech design
+        // Explicit dark tokens for Midnight Teal & Platinum fintech design
         dark: {
-          bg: "#090D16",
-          sidebar: "#0D1320",
-          card: "#111827",
-          cardElevated: "#162033",
-          well: "#0B101B",
-          border: "#1E293B",
-          borderSubtle: "rgba(255, 255, 255, 0.05)",
-          borderHover: "#26334D",
-          hover: "#162033",
+          bg: "#101B20",
+          sidebar: "#142127",
+          card: "#17262C",
+          cardElevated: "#1C2D33",
+          well: "#0D171C",
+          border: "#26383D",
+          borderSubtle: "rgba(255, 255, 255, 0.04)",
+          borderHover: "#34474D",
+          hover: "#1C2D33",
         },
       },
       backgroundImage: {
-        "brand-gradient": "linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)",
+        "brand-gradient": "linear-gradient(135deg, #2dd4bf 0%, #14b8a6 100%)",
         "brand-gradient-soft":
-          "linear-gradient(135deg, rgba(37,99,235,0.12) 0%, rgba(59,130,246,0.06) 100%)",
+          "linear-gradient(135deg, rgba(45,212,191,0.12) 0%, rgba(20,184,166,0.06) 100%)",
         "grid-pattern":
           "linear-gradient(to right, rgba(255,255,255,0.025) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.025) 1px, transparent 1px)",
-        "dot-texture": "radial-gradient(#1E293B 1px, transparent 1px)",
+        "dot-texture": "radial-gradient(#26383D 1px, transparent 1px)",
         "cobalt-glow": "var(--glow-cobalt)",
       },
       backgroundSize: {

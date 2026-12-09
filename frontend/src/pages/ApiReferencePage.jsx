@@ -47,7 +47,7 @@ function EndpointRow({ endpoint }) {
           <Lock className="h-3 w-3 text-fin-muted" />
           {endpoint.auth}
         </span>
-        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#3B82F6] hover:text-[#60A5FA] transition-colors">
+        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#2DD4BF] hover:text-[#5EEAD4] transition-colors">
           {open ? "Hide sample" : "View sample"}
           <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-150 ${open ? "rotate-180" : ""}`} />
         </span>

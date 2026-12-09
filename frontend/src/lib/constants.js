@@ -42,7 +42,7 @@ export const REFUND_STATUS_STYLES = {
 export const PAYMENT_REFUND_STATUS_STYLES = {
   NONE: { label: "Not Refunded", className: "border-fin-border bg-fin-inset text-fin-secondary" },
   PARTIAL: { label: "Partially Refunded", className: "border-amber-500/25 bg-amber-500/10 text-[#FBBF24]" },
-  FULL: { label: "Fully Refunded", className: "border-blue-500/25 bg-blue-500/10 text-[#60A5FA]" },
+  FULL: { label: "Fully Refunded", className: "border-teal-400/25 bg-teal-400/10 text-[#2DD4BF]" },
 };
 
 export const MERCHANT_STATUS_STYLES = {

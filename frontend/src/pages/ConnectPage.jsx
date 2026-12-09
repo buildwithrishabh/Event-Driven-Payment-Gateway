@@ -169,7 +169,7 @@ function RegisterForm({ onSwitchToLogin }) {
               </p>
               <CopyButton value={created.webhookSecret} label="Copy secret" showLabel />
             </div>
-            <code className="block break-all font-mono text-xs text-blue-400">
+            <code className="block break-all font-mono text-xs text-[#2DD4BF]">
               {created.webhookSecret}
             </code>
           </div>
@@ -394,7 +394,7 @@ export default function ConnectPage() {
                     onClick={() => setTab("login")}
                     className={`flex min-h-[40px] sm:min-h-[38px] items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                       tab === "login"
-                        ? "bg-fin-navActive text-fin-primary border-l-2 border-[#3B82F6]"
+                        ? "bg-fin-navActive text-fin-primary border-l-2 border-[#2DD4BF]"
                         : "text-fin-secondary hover:text-fin-primary"
                     }`}
                   >
@@ -408,7 +408,7 @@ export default function ConnectPage() {
                     onClick={() => setTab("register")}
                     className={`flex min-h-[40px] sm:min-h-[38px] items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                       tab === "register"
-                        ? "bg-fin-navActive text-fin-primary border-l-2 border-[#3B82F6]"
+                        ? "bg-fin-navActive text-fin-primary border-l-2 border-[#2DD4BF]"
                         : "text-fin-secondary hover:text-fin-primary"
                     }`}
                   >

@@ -470,7 +470,7 @@ export default function LandingPage() {
                         onClick={() => setPreviewTab("payments")}
                         className={`rounded-md px-2.5 py-1 text-xs font-medium transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                           previewTab === "payments"
-                            ? "bg-fin-navActive text-fin-primary border-l-2 border-[#3B82F6]"
+                            ? "bg-fin-navActive text-fin-primary border-l-2 border-[#2DD4BF]"
                             : "text-fin-secondary hover:text-fin-primary"
                         }`}
                       >
@@ -483,7 +483,7 @@ export default function LandingPage() {
                         onClick={() => setPreviewTab("balance")}
                         className={`rounded-md px-2.5 py-1 text-xs font-medium transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                           previewTab === "balance"
-                            ? "bg-fin-navActive text-fin-primary border-l-2 border-[#3B82F6]"
+                            ? "bg-fin-navActive text-fin-primary border-l-2 border-[#2DD4BF]"
                             : "text-fin-secondary hover:text-fin-primary"
                         }`}
                       >
@@ -660,7 +660,7 @@ export default function LandingPage() {
                       <span
                         className={`relative z-10 grid h-10 w-10 place-items-center rounded-full border font-mono text-xs font-semibold transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                           isActive
-                            ? "border-[#3B82F6]/60 bg-fin-accent text-white shadow-[0_0_0_4px_rgba(37,99,235,0.18)]"
+                            ? "border-[#5EEAD4]/70 bg-[#2DD4BF] text-[#0D171C] shadow-[0_0_0_4px_rgba(45,212,191,0.16)]"
                             : "border-fin-border bg-fin-card text-fin-secondary group-hover:border-fin-borderBtn group-hover:text-fin-primary"
                         }`}
                       >
@@ -682,10 +682,10 @@ export default function LandingPage() {
               </div>
 
               {/* Active Step Detail Strip */}
-              <div className="mt-8 rounded-xl border border-fin-border border-l-2 border-l-[#3B82F6] bg-fin-card p-6 shadow-fin-card">
+              <div className="mt-8 rounded-xl border border-fin-border border-l-2 border-l-[#2DD4BF] bg-fin-card p-6 shadow-fin-card">
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                   <div className="space-y-1.5 max-w-2xl">
-                    <p className="font-mono text-[11px] font-medium text-[#3B82F6]">
+                    <p className="font-mono text-[11px] font-medium text-[#2DD4BF]">
                       STEP {activeStep.step} · {activeStep.title.toUpperCase()}
                     </p>
                     <p className="text-sm leading-relaxed text-fin-secondary">{activeStep.detail}</p>
@@ -751,13 +751,13 @@ export default function LandingPage() {
                               onClick={() => setCheckoutMethod(m.id)}
                               className={`flex flex-col items-start rounded-lg border p-3 text-left transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                                 selected
-                                  ? "border-[#3B82F6] bg-fin-navActive text-fin-primary"
+                                  ? "border-[#2DD4BF] bg-fin-navActive text-fin-primary"
                                   : "border-fin-border bg-fin-inset text-fin-secondary hover:border-fin-borderBtn hover:text-fin-primary"
                               }`}
                             >
                               <Icon
                                 className={`h-4 w-4 mb-2 ${
-                                  selected ? "text-[#3B82F6]" : "text-fin-muted"
+                                  selected ? "text-[#2DD4BF]" : "text-fin-muted"
                                 }`}
                               />
                               <span className="text-xs font-medium">{m.label}</span>
@@ -770,7 +770,7 @@ export default function LandingPage() {
                       {checkoutMethod === "upi" ? (
                         <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-fin-border bg-fin-inset px-4 py-3">
                           <div className="flex items-center gap-3">
-                            <span className="grid h-9 w-9 place-items-center rounded-md border border-fin-border bg-fin-navActive text-[#3B82F6]">
+                            <span className="grid h-9 w-9 place-items-center rounded-md border border-fin-border bg-fin-navActive text-[#2DD4BF]">
                               <QrCode className="h-4 w-4" />
                             </span>
                             <div>
@@ -978,7 +978,7 @@ export default function LandingPage() {
           <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6 lg:px-8">
             <div className="grid gap-10 rounded-2xl border border-fin-border bg-fin-card p-6 sm:p-10 lg:grid-cols-12 lg:items-center shadow-fin-card">
               <div className="lg:col-span-5 space-y-5">
-                <p className="font-mono text-xs font-medium uppercase tracking-wider text-[#3B82F6]">
+                <p className="font-mono text-xs font-medium uppercase tracking-wider text-[#2DD4BF]">
                   Start Building
                 </p>
                 <h2 className="text-2xl font-semibold tracking-tight leading-[1.08] text-fin-primary sm:text-3xl">
@@ -1016,7 +1016,7 @@ export default function LandingPage() {
                           onClick={() => setCodeTab(lang)}
                           className={`rounded-md px-2.5 py-1 font-mono text-[11px] font-medium transition-all duration-150 ${
                             codeTab === lang
-                              ? "bg-fin-navActive text-fin-primary border-l-2 border-[#3B82F6]"
+                              ? "bg-fin-navActive text-fin-primary border-l-2 border-[#2DD4BF]"
                               : "text-fin-muted hover:text-fin-primary"
                           }`}
                         >

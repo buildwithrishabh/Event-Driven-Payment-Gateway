@@ -17,8 +17,8 @@ function NavItem({ item, onNavigate }) {
       className={({ isActive }) =>
         `group flex min-h-[44px] lg:min-h-0 items-center gap-2.5 rounded-r-lg px-2.5 py-2 text-[13px] font-medium transition-all duration-150 ${
           isActive
-            ? "border-l-2 border-[#3B82F6] bg-[#162033] text-[#F8FAFC]"
-            : "border-l-2 border-transparent rounded-lg text-[#94A3B8] hover:bg-[#162033]/50 hover:text-[#F8FAFC]"
+            ? "border-l-2 border-[#2DD4BF] bg-[#1C2D33] text-[#E5E7EB]"
+            : "border-l-2 border-transparent rounded-lg text-[#A3B3B8] hover:bg-[#1C2D33]/50 hover:text-[#E5E7EB]"
         }`
       }
     >
@@ -26,7 +26,7 @@ function NavItem({ item, onNavigate }) {
         <>
           <Icon
             className={`h-4 w-4 shrink-0 transition-colors ${
-              isActive ? "text-[#3B82F6]" : "text-[#64748B] group-hover:text-[#94A3B8]"
+              isActive ? "text-[#2DD4BF]" : "text-[#829399] group-hover:text-[#A3B3B8]"
             }`}
           />
           <span>{item.label}</span>
@@ -66,7 +66,7 @@ function SidebarInner({ onNavigate, showVersion = true }) {
       {isConnected && (
         <div className="border-t border-fin-border p-3">
           <div className="flex items-center gap-2.5 rounded-lg border border-fin-border bg-fin-card p-2.5 shadow-fin-card transition-colors hover:border-fin-borderBtn">
-            <div className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-fin-navActive text-xs font-semibold text-[#3B82F6] border border-fin-border">
+            <div className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-fin-navActive text-xs font-semibold text-[#2DD4BF] border border-fin-border">
               {initial}
             </div>
             <div className="min-w-0 flex-1">
