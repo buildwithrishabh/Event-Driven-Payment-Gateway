@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -205,7 +205,7 @@ function StatusPill({ status }) {
   };
   return (
     <span
-      className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-medium ${
+      className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors duration-300 ${
         styles[status] || "border-fin-border bg-fin-inset text-fin-secondary"
       }`}
     >
@@ -214,81 +214,40 @@ function StatusPill({ status }) {
   );
 }
 
-function Reveal({ children, delay = 0, className = "" }) {
-  const ref = useRef(null);
-  const [visible, setVisible] = useState(() => {
-    if (typeof window === "undefined") return true;
-    return window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
-  });
-
-  useEffect(() => {
-    if (visible) return;
-    const node = ref.current;
-    if (!node || typeof IntersectionObserver === "undefined") {
-      setVisible(true);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.12, rootMargin: "0px 0px -32px 0px" },
-    );
-
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [visible]);
-
-  return (
-    <div
-      ref={ref}
-      style={delay ? { transitionDelay: `${delay}ms` } : undefined}
-      className={`reveal ${visible ? "reveal-visible" : ""} ${className}`}
-    >
-      {children}
-    </div>
-  );
-}
-
 export default function LandingPage() {
   const { isConnected } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [previewTab, setPreviewTab] = useState("payments");
+  const [priyaSettled, setPriyaSettled] = useState(() => {
+    if (typeof window === "undefined") return true;
+    return window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
+  });
   const [selectedSampleId, setSelectedSampleId] = useState(SAMPLE_PAYMENTS[0].id);
   const [activeWorkflowIdx, setActiveWorkflowIdx] = useState(0);
   const [checkoutMethod, setCheckoutMethod] = useState("upi");
   const [refundDraftRupees, setRefundDraftRupees] = useState("1200");
   const [codeTab, setCodeTab] = useState("curl");
   const [copiedCode, setCopiedCode] = useState(false);
-  const [tilt, setTilt] = useState({ x: 0, y: 0, active: false });
 
-  function handlePreviewPointerMove(e) {
-    if (typeof window === "undefined") return;
-    const canHover = window.matchMedia?.("(hover: hover) and (pointer: fine)")?.matches;
-    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-    if (!canHover || reduced) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({
-      x: Number((-ny * 4).toFixed(2)),
-      y: Number((nx * 5).toFixed(2)),
-      active: true,
-    });
-  }
+  // Realistic single webhook settlement transition for the in-flight UPI payment
+  useEffect(() => {
+    if (priyaSettled) return;
+    const timer = setTimeout(() => setPriyaSettled(true), 1800);
+    return () => clearTimeout(timer);
+  }, [priyaSettled]);
 
-  function handlePreviewPointerLeave() {
-    setTilt({ x: 0, y: 0, active: false });
-  }
+  const livePayments = SAMPLE_PAYMENTS.map((row) =>
+    row.id === "pay_67114592" && priyaSettled
+      ? { ...row, status: "SUCCEEDED", utr: "UTR 431908269910" }
+      : row,
+  );
+  const netSettledMinor = priyaSettled ? 434800 : 344900;
+  const grossCreditsMinor = priyaSettled ? 484800 : 394900;
 
   const consolePath = isConnected ? "/" : "/connect";
   const consoleLabel = isConnected ? "Open Console" : "Connect Store";
   const selectedSample =
-    SAMPLE_PAYMENTS.find((p) => p.id === selectedSampleId) || SAMPLE_PAYMENTS[0];
+    livePayments.find((p) => p.id === selectedSampleId) || livePayments[0];
   const activeStep = WORKFLOW_STEPS[activeWorkflowIdx];
 
   const paidMinor = 145000;
@@ -426,35 +385,30 @@ export default function LandingPage() {
       </header>
 
       <main className="relative z-10 flex-1">
-        {/* 1. Hero: 12-Col Split + Interactive Ledger Console with Radial Cobalt Glow */}
-        <section className="border-b border-fin-border">
-          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+        {/* 1. Hero: 12-Col Split + Static Teal Radial Depth + Hero Dashboard */}
+        <section className="relative border-b border-fin-border overflow-hidden">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-cobalt-glow"
+          />
+          <div className="relative mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
             <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
               <div className="lg:col-span-6 space-y-6">
-                <div className="hero-enter inline-flex items-center gap-2 rounded-full border border-fin-border bg-fin-card px-3 py-1 text-xs font-medium text-fin-primary shadow-fin-card">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#34D399] animate-pulse" />
+                <div className="inline-flex items-center gap-2 rounded-full border border-fin-border bg-fin-card px-3 py-1 text-xs font-medium text-fin-primary shadow-fin-card">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#34D399]" />
                   Indian B2B Payments &amp; Double-Entry Ledger
                 </div>
 
-                <h1
-                  className="hero-enter text-3xl font-semibold tracking-tight leading-[1.08] text-fin-primary sm:text-4xl lg:text-[2.75rem]"
-                  style={{ animationDelay: "60ms" }}
-                >
+                <h1 className="text-3xl font-semibold tracking-tight leading-[1.08] text-fin-primary sm:text-4xl lg:text-[2.75rem]">
                   Accept payments, issue refunds, and reconcile every rupee.
                 </h1>
 
-                <p
-                  className="hero-enter max-w-lg text-sm leading-relaxed text-fin-secondary sm:text-base"
-                  style={{ animationDelay: "120ms" }}
-                >
+                <p className="max-w-lg text-sm leading-relaxed text-fin-secondary sm:text-base">
                   Create hosted Razorpay checkout links in seconds, verify every UPI and card
                   settlement cryptographically, and track an immutable credit-debit ledger.
                 </p>
 
-                <div
-                  className="hero-enter flex flex-wrap items-center gap-3 pt-1"
-                  style={{ animationDelay: "170ms" }}
-                >
+                <div className="flex flex-wrap items-center gap-3 pt-1">
                   <Link
                     to={consolePath}
                     className={buttonClassName({ variant: "primary", size: "lg", className: "group" })}
@@ -471,36 +425,16 @@ export default function LandingPage() {
                   </Link>
                 </div>
 
-                <div
-                  className="hero-enter flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 font-mono text-[11px] text-fin-muted"
-                  style={{ animationDelay: "220ms" }}
-                >
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 font-mono text-[11px] text-fin-muted">
                   <span>UPI · Cards · NetBanking</span>
                   <span>HMAC-SHA256 Webhooks</span>
                   <span>INR Minor-Unit Precision</span>
                 </div>
               </div>
 
-              {/* Right: Interactive Hero Ledger Widget */}
-              <div
-                className="hero-enter perspective-1200 relative min-w-0 lg:col-span-6"
-                style={{ animationDelay: "140ms" }}
-                onPointerMove={handlePreviewPointerMove}
-                onPointerLeave={handlePreviewPointerLeave}
-              >
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -inset-8 bg-cobalt-glow"
-                />
-                <div
-                  className="preserve-3d relative overflow-hidden rounded-xl border border-fin-border bg-fin-card shadow-fin-card"
-                  style={{
-                    transform: `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
-                    transition: tilt.active
-                      ? "transform 90ms ease-out, border-color 200ms ease"
-                      : "transform 320ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease",
-                  }}
-                >
+              {/* Right: Hero Ledger Widget */}
+              <div className="hero-enter relative min-w-0 lg:col-span-6">
+                <div className="relative overflow-hidden rounded-xl border border-fin-border bg-fin-card shadow-fin-card">
                   {/* Topbar with Interactive Tabs */}
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-fin-border bg-fin-chrome px-4 py-2.5">
                     <div
@@ -547,13 +481,13 @@ export default function LandingPage() {
                     <div className="px-4 py-3">
                       <p className="text-[11px] text-fin-muted">Net Settled</p>
                       <p className="mt-1 font-mono text-sm font-semibold text-fin-primary">
-                        <MoneyDisplay minor={344900} />
+                        <MoneyDisplay minor={netSettledMinor} />
                       </p>
                     </div>
                     <div className="px-4 py-3">
                       <p className="text-[11px] text-fin-muted">Gross Credits</p>
                       <p className="mt-1 font-mono text-sm font-semibold text-[#34D399]">
-                        <MoneyDisplay minor={394900} sign="+" />
+                        <MoneyDisplay minor={grossCreditsMinor} sign="+" />
                       </p>
                     </div>
                     <div className="px-4 py-3">
@@ -568,7 +502,7 @@ export default function LandingPage() {
                   {previewTab === "payments" ? (
                     <div key="payments" className="animate-fade-in">
                       <div className="divide-y divide-fin-border">
-                        {SAMPLE_PAYMENTS.map((row) => {
+                        {livePayments.map((row) => {
                           const isSelected = row.id === selectedSample.id;
                           return (
                             <button
@@ -673,18 +607,16 @@ export default function LandingPage() {
         </section>
 
         {/* 2. Interactive 4-Step Horizontal Stepper */}
-        <section id="workflow" className="border-b border-fin-border">
-          <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6 lg:px-8">
-            <Reveal>
-              <div className="max-w-2xl space-y-3">
-                <p className="font-mono text-xs font-medium uppercase tracking-wider text-fin-muted">
-                  Workflow
-                </p>
-                <h2 className="text-2xl font-semibold tracking-tight leading-[1.08] text-fin-primary sm:text-3xl">
-                  From checkout link to settled ledger in four steps.
-                </h2>
-              </div>
-            </Reveal>
+        <section id="workflow" className="border-b border-fin-border bg-fin-chrome/45">
+          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24 lg:px-8">
+            <div className="max-w-2xl space-y-3">
+              <p className="font-mono text-xs font-medium uppercase tracking-wider text-fin-muted">
+                Workflow
+              </p>
+              <h2 className="text-2xl font-semibold tracking-tight leading-[1.08] text-fin-primary sm:text-3xl">
+                From checkout link to settled ledger in four steps.
+              </h2>
+            </div>
 
             <div className="mt-12">
               <div className="relative grid gap-3 md:grid-cols-4 md:gap-0">
@@ -751,8 +683,7 @@ export default function LandingPage() {
         <section id="features" className="border-b border-fin-border">
           <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6 lg:px-8 space-y-24">
             {/* Feature A: Hosted Checkout Link Preview */}
-            <Reveal>
-              <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
+            <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
                 <div className="lg:col-span-5 space-y-4">
                   <p className="font-mono text-xs font-medium uppercase tracking-wider text-fin-muted">
                     Hosted Checkout
@@ -852,12 +783,10 @@ export default function LandingPage() {
                     </div>
                   </div>
                 </div>
-              </div>
-            </Reveal>
+            </div>
 
             {/* Feature B: Refund Guardrail Card */}
-            <Reveal>
-              <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
+            <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
                 <div className="lg:col-span-7 order-2 lg:order-1">
                   <div className="overflow-hidden rounded-xl border border-fin-border bg-fin-card p-6 shadow-fin-card space-y-5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -980,29 +909,26 @@ export default function LandingPage() {
                   </p>
                 </div>
               </div>
-            </Reveal>
           </div>
         </section>
 
         {/* 4. Architecture & Operational Safeguards */}
-        <section id="trust" className="border-b border-fin-border">
-          <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6 lg:px-8">
-            <Reveal>
-              <div className="max-w-2xl space-y-3">
-                <p className="font-mono text-xs font-medium uppercase tracking-wider text-fin-muted">
-                  Architecture
-                </p>
-                <h2 className="text-2xl font-semibold tracking-tight leading-[1.08] text-fin-primary sm:text-3xl">
-                  Built for financial correctness, not best-effort webhooks.
-                </h2>
-              </div>
-            </Reveal>
+        <section id="trust" className="border-b border-fin-border bg-fin-chrome/45">
+          <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-24 lg:px-8">
+            <div className="max-w-2xl space-y-3">
+              <p className="font-mono text-xs font-medium uppercase tracking-wider text-fin-muted">
+                Architecture
+              </p>
+              <h2 className="text-2xl font-semibold tracking-tight leading-[1.08] text-fin-primary sm:text-3xl">
+                Built for financial correctness, not best-effort webhooks.
+              </h2>
+            </div>
 
             <div className="mt-12 grid gap-4 sm:grid-cols-2">
               {SAFEGUARDS.map((item) => (
                 <div
                   key={item.title}
-                  className="hover-lift rounded-xl border border-fin-border bg-fin-card p-6 shadow-fin-card"
+                  className="rounded-xl border border-fin-border bg-fin-card p-6 shadow-fin-card transition-colors duration-150 hover:border-fin-borderBtn"
                 >
                   <div className="flex items-start gap-3">
                     <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md border border-fin-border bg-fin-navActive text-fin-secondary">
