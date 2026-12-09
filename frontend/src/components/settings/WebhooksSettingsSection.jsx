@@ -1,8 +1,12 @@
+import { useEffect, useState } from "react";
 import { ArrowDownToLine, ArrowUpFromLine } from "lucide-react";
-import { API_BASE_URL } from "../../lib/api.js";
+import { API_BASE_URL, updateWebhookUrl } from "../../lib/api.js";
 import { useAuth } from "../../context/AuthContext.jsx";
+import AlertBanner from "../ui/AlertBanner.jsx";
 import Badge from "../ui/Badge.jsx";
+import Button from "../ui/Button.jsx";
 import CopyButton from "../ui/CopyButton.jsx";
+import Input from "../ui/Input.jsx";
 
 const EVENT_SAMPLE = `{
   "event": "payment.succeeded",
@@ -35,9 +39,52 @@ function EndpointRow({ label, value, configured = true }) {
 }
 
 export default function WebhooksSettingsSection() {
-  const { merchant } = useAuth();
-  const outboundUrl = merchant?.webhookUrl;
+  const { merchant, accessToken, reloadProfile } = useAuth();
+  const outboundUrl = merchant?.webhookUrl || "";
   const inboundUrl = `${API_BASE_URL}/v1/webhooks/razorpay`;
+
+  const [urlInput, setUrlInput] = useState(outboundUrl);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  useEffect(() => {
+    setUrlInput(outboundUrl);
+  }, [outboundUrl]);
+
+  const isDirty = urlInput.trim() !== outboundUrl;
+
+  async function handleSave(e) {
+    e.preventDefault();
+    setError("");
+    setSuccess("");
+    setSaving(true);
+    try {
+      const { data } = await updateWebhookUrl(accessToken, urlInput.trim());
+      await reloadProfile();
+      setSuccess(data.message || "Webhook URL updated successfully");
+    } catch (err) {
+      setError(err.message || "Failed to update webhook URL");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleRemove() {
+    setError("");
+    setSuccess("");
+    setSaving(true);
+    try {
+      const { data } = await updateWebhookUrl(accessToken, "");
+      await reloadProfile();
+      setUrlInput("");
+      setSuccess(data.message || "Webhook URL removed");
+    } catch (err) {
+      setError(err.message || "Failed to remove webhook URL");
+    } finally {
+      setSaving(false);
+    }
+  }
 
   return (
     <div className="space-y-8">
@@ -62,11 +109,45 @@ export default function WebhooksSettingsSection() {
           </Badge>
         </div>
 
-        <EndpointRow
-          label="Destination URL"
-          value={outboundUrl || "No webhook URL configured during store registration"}
-          configured={Boolean(outboundUrl)}
-        />
+        <form onSubmit={handleSave} className="space-y-3">
+          <Input
+            label="Destination URL"
+            type="url"
+            placeholder="https://your-domain.com/webhooks/clearledger"
+            value={urlInput}
+            onChange={(e) => {
+              setUrlInput(e.target.value);
+              if (error) setError("");
+              if (success) setSuccess("");
+            }}
+            hint="Must be a public HTTP(S) URL. Private/localhost addresses are blocked by SSRF protection."
+            disabled={saving}
+          />
+
+          {error && <AlertBanner tone="error" description={error} />}
+          {success && <AlertBanner tone="success" description={success} />}
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Button type="submit" variant="primary" size="md" loading={saving} disabled={!isDirty}>
+              {outboundUrl ? "Update webhook URL" : "Save webhook URL"}
+            </Button>
+            {outboundUrl && (
+              <Button
+                type="button"
+                variant="danger"
+                size="md"
+                disabled={saving}
+                onClick={handleRemove}
+              >
+                Remove URL
+              </Button>
+            )}
+          </div>
+        </form>
+
+        {outboundUrl && (
+          <EndpointRow label="Active Destination URL" value={outboundUrl} configured />
+        )}
 
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="rounded-lg border border-fin-border bg-fin-inset p-3.5 text-xs space-y-1.5">
@@ -87,10 +168,6 @@ export default function WebhooksSettingsSection() {
             </p>
           </div>
         </div>
-
-        <p className="text-[11px] text-fin-muted">
-          Destination URLs are registered at onboarding and protected against private-network SSRF.
-        </p>
 
         <details className="group rounded-lg border border-fin-border bg-fin-inset p-3.5 transition-colors">
           <summary className="flex cursor-pointer items-center justify-between text-xs font-semibold text-fin-primary select-none">

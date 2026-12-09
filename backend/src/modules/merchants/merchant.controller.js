@@ -3,6 +3,7 @@ import { Merchant } from "./merchant.model.js";
 import { redisClient } from "../../config/redis.js";
 import { logger } from "../../config/logger.js";
 import bcrypt from "bcryptjs";
+import { validateWebhookUrl } from "../../utils/ssrfValidator.js";
 
 // Helper function to hash raw string using sha-256
 export function hashKey(rawKey) {
@@ -141,5 +142,55 @@ export async function getMerchantProfile(req, res) {
       error: error.message,
     });
     return res.status(500).json({ error: "Failed to fetch merchant profile" });
+  }
+}
+
+export async function updateWebhookUrl(req, res) {
+  try {
+    const { webhookUrl } = req.body || {};
+    if (
+      webhookUrl !== undefined &&
+      webhookUrl !== null &&
+      typeof webhookUrl !== "string"
+    ) {
+      return res.status(400).json({ error: "webhookUrl must be a string" });
+    }
+
+    const trimmedUrl = typeof webhookUrl === "string" ? webhookUrl.trim() : "";
+    if (trimmedUrl) {
+      try {
+        await validateWebhookUrl(trimmedUrl);
+      } catch (err) {
+        return res.status(400).json({ error: err.message });
+      }
+    }
+
+    const merchant = await Merchant.findById(req.merchant._id).select(
+      "+apiKeyHash",
+    );
+    if (!merchant) {
+      return res.status(404).json({ error: "Merchant not found" });
+    }
+
+    merchant.webhookUrl = trimmedUrl || null;
+    await merchant.save();
+
+    // Invalidate Redis auth cachec so x-api-key request see the updated URL immediately
+    if (merchant.apiKeyHash) {
+      await redisClient.del(`auth:merchant:${merchant.apiKeyHash}`);
+    }
+
+    return res.json({
+      message: merchant.webhookUrl
+        ? "Webhook URL updated successfully"
+        : "Webhook URL removed",
+      webhookUrl: merchant.webhookUrl,
+    });
+  } catch (error) {
+    logger.error("Failed to update webhook URL", {
+      merchantId: req.merchant?._id,
+      error: error.message,
+    });
+    return res.status(500).json({ error: "Failed to update webhook URL" });
   }
 }

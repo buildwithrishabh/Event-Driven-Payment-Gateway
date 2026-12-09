@@ -191,6 +191,15 @@ export function getProfile(accessToken) {
   return request("/v1/merchants/me", { accessToken });
 }
 
+/** PATCH /v1/merchants/webhook — set, update, or clear merchant outbound webhook URL (JWT only). */
+export function updateWebhookUrl(accessToken, webhookUrl) {
+  return request("/v1/merchants/webhook", {
+    method: "PATCH",
+    accessToken,
+    body: { webhookUrl: webhookUrl ?? "" },
+  });
+}
+
 /** POST /v1/merchants/api-key — generate or rotate server API key (JWT only). */
 export function generateApiKey(accessToken, password) {
   return request("/v1/merchants/api-key", {

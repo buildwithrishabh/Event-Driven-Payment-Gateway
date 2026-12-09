@@ -30,6 +30,11 @@ export function AuthProvider({ children }) {
     return data;
   }, []);
 
+  const reloadProfile = useCallback(async () => {
+    if (!accessToken) return null;
+    return loadProfile(accessToken);
+  }, [accessToken, loadProfile]);
+
   const login = useCallback(
     async ({ email, password }) => {
       setStatus("checking");
@@ -127,8 +132,9 @@ export function AuthProvider({ children }) {
       logout,
       disconnect: logout,
       refresh,
+      reloadProfile,
     }),
-    [accessToken, merchant, status, error, login, register, logout, refresh],
+    [accessToken, merchant, status, error, login, register, logout, refresh, reloadProfile],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

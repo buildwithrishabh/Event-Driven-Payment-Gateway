@@ -1,0 +1,172 @@
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { Eye, EyeOff, KeyRound, ShieldAlert, X } from "lucide-react";
+import Button from "../ui/Button.jsx";
+import Input from "../ui/Input.jsx";
+
+export default function PasswordConfirmModal({
+  isOpen,
+  mode, // "rotate" | "revoke"
+  password,
+  error,
+  loading = false,
+  onPasswordChange,
+  onConfirm,
+  onClose,
+}) {
+  const [showPassword, setShowPassword] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) {
+      setShowPassword(false);
+      return;
+    }
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    function handleKeyDown(e) {
+      if (e.key === "Escape" && !loading) {
+        onClose();
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen, loading, onClose]);
+
+  if (!isOpen) return null;
+
+  const isRevoke = mode === "revoke";
+
+  return createPortal(
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 animate-fade-in overflow-y-auto">
+      {/* Backdrop */}
+      <div
+        className="fixed inset-0 bg-black/75 backdrop-blur-sm transition-opacity"
+        onClick={() => {
+          if (!loading) onClose();
+        }}
+        aria-hidden="true"
+      />
+
+      {/* Modal Dialog */}
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="password-confirm-title"
+        className="relative z-10 w-full max-w-md overflow-hidden rounded-xl border border-fin-border bg-fin-card shadow-pop animate-scale-in"
+      >
+        {/* Header */}
+        <div className="flex items-start justify-between gap-3 border-b border-fin-border bg-fin-chrome px-5 py-4">
+          <div className="flex items-center gap-3">
+            <span
+              className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg border ${
+                isRevoke
+                  ? "border-rose-500/25 bg-rose-500/10 text-[#FB7185]"
+                  : "border-teal-400/25 bg-teal-400/10 text-[#2DD4BF]"
+              }`}
+            >
+              {isRevoke ? (
+                <ShieldAlert className="h-4 w-4" />
+              ) : (
+                <KeyRound className="h-4 w-4" />
+              )}
+            </span>
+            <div>
+              <h2
+                id="password-confirm-title"
+                className="text-sm font-semibold text-fin-primary"
+              >
+                {isRevoke ? "Revoke server API key" : "Rotate server API key"}
+              </h2>
+              <p className="mt-0.5 text-xs text-fin-secondary">
+                {isRevoke
+                  ? "Verify your identity to disable this key."
+                  : "Verify your identity to issue a new key."}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={loading}
+            aria-label="Close dialog"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-fin-muted transition-colors hover:bg-fin-navActive hover:text-fin-primary disabled:opacity-40"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        {/* Body */}
+        <form onSubmit={onConfirm} className="space-y-4 p-5">
+          <div
+            className={`rounded-lg border px-3.5 py-2.5 text-xs leading-relaxed ${
+              isRevoke
+                ? "border-rose-500/25 bg-rose-500/[0.07] text-rose-200/90"
+                : "border-amber-500/25 bg-amber-500/[0.07] text-amber-200/90"
+            }`}
+          >
+            {isRevoke
+              ? "All backend requests using this x-api-key will fail immediately."
+              : "Your current API key will stop working immediately once rotated."}
+          </div>
+
+          <div className="relative">
+            <Input
+              type={showPassword ? "text" : "password"}
+              label="Account password"
+              placeholder="Enter your password"
+              autoComplete="current-password"
+              autoFocus
+              required
+              value={password}
+              error={error}
+              disabled={loading}
+              className="pr-10"
+              onChange={(e) => onPasswordChange(e.target.value)}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              className="absolute right-2.5 top-[31px] grid h-7 w-7 place-items-center rounded-md text-fin-muted transition-colors hover:text-fin-primary"
+            >
+              {showPassword ? (
+                <EyeOff className="h-3.5 w-3.5" />
+              ) : (
+                <Eye className="h-3.5 w-3.5" />
+              )}
+            </button>
+          </div>
+
+          {/* Footer */}
+          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-fin-border pt-4">
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              disabled={loading}
+              onClick={onClose}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              variant={isRevoke ? "danger" : "primary"}
+              size="sm"
+              loading={loading}
+              disabled={!password.trim() || loading}
+            >
+              {isRevoke ? "Confirm revocation" : "Confirm rotation"}
+            </Button>
+          </div>
+        </form>
+      </div>
+    </div>,
+    document.body,
+  );
+}
