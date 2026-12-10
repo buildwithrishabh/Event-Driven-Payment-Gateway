@@ -35,6 +35,9 @@ import webhookRoutes from "./modules/webhooks/webhook.routes.js";
 import { startReconciliationWorker } from "./workers/reconciliation.worker.js";
 import checkoutRoutes from "./modules/checkout/checkout.routes.js";
 import refundRoutes from "./modules/refunds/refund.routes.js";
+import settlementRoutes from "./settlement/settlement.routes.js";
+import adminRoutes from "./modules/admin/admin.routes.js";
+import { settlementWorker } from "./workers/settlement.worker.js";
 import mongoose from "mongoose";
 import { emailWorker } from "./workers/email.worker.js";
 
@@ -116,6 +119,8 @@ app.use("/v1/ledger", ledgerRoutes);
 app.use("/v1/webhooks", webhookRoutes);
 app.use("/v1/checkout", checkoutRoutes);
 app.use("/v1/refunds", refundRoutes);
+app.use("/v1/settlements", settlementRoutes);
+app.use("/v1/admin", adminRoutes);
 
 // Catch-all 404 handler for undefined routes
 app.use(notFoundHandler);

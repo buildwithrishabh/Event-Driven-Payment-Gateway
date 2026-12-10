@@ -1,20 +1,21 @@
 import mongoose from "mongoose";
 
-const outboxSchema = new mongoose.Schema({
-  aggregateType: {
-    type: String,
-    required: true,
-    default: "PAYMENT",
-  },
-  aggregateId: {
-    type: String,
-    required: true,
-    index: true,
-  },
-  eventType: {
-    type: String,
-    required: true,
-  },
+const outboxSchema = new mongoose.Schema(
+  {
+    aggregateType: {
+      type: String,
+      required: true,
+      default: "PAYMENT",
+    },
+    aggregateId: {
+      type: String,
+      required: true,
+      index: true,
+    },
+    eventType: {
+      type: String,
+      required: true,
+    },
     payload: {
       type: Object,
       required: true,
@@ -32,7 +33,7 @@ const outboxSchema = new mongoose.Schema({
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 // Compound index to quickly fetch pending events in FIFO order

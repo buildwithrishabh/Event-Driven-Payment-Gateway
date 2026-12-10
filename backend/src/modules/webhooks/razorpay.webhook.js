@@ -2,6 +2,8 @@ import crypto from "crypto";
 import { Payment } from "../payments/payment.model.js";
 import { finalizePayment } from "../payments/payment.service.js";
 import { webhookQueue } from "../../queues/webhook.queue.js";
+import { Settlement } from "../../settlement/settlement.model.js";
+import { reverseSettlementFunds } from "../../settlement/settlement.service.js";
 import { logger } from "../../config/logger.js";
 
 export async function handleRazorpayWebhook(req, res) {
@@ -104,6 +106,43 @@ export async function handleRazorpayWebhook(req, res) {
           },
         });
       }
+    } else if (
+      event === "payout.processed" ||
+      event === "payout.failed" ||
+      event === "payout.reversed"
+    ) {
+      const payoutEntity = payload.payout?.entity;
+      if (!payoutEntity?.id) {
+        return res.status(200).json({ status: "ignored_no_payout_id" });
+      }
+
+      const settlement = await Settlement.findOne({
+        $or: [
+          { processorPayoutId: payoutEntity.id },
+          ...(payoutEntity.reference_id ? [{ _id: payoutEntity.reference_id }] : []),
+        ],
+      });
+
+      if (!settlement) {
+        return res.status(200).json({ status: "ignored_settlement_not_found" });
+      }
+
+      if (event === "payout.processed") {
+        settlement.status = "SUCCEEDED";
+        settlement.processorPayoutId = payoutEntity.id;
+        await settlement.save();
+      } else {
+        const targetStatus = event === "payout.reversed" ? "REVERSED" : "FAILED";
+        await reverseSettlementFunds({
+          settlementId: settlement._id,
+          status: targetStatus,
+          reason:
+            payoutEntity.status_details?.description ||
+            payoutEntity.failure_reason ||
+            `Razorpay ${event}`,
+        });
+      }
+      return res.status(200).json({ status: "processed" });
     }
 
     return res.status(200).json({ status: "ok" });

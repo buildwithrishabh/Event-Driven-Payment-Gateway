@@ -123,7 +123,43 @@ Ensure all secrets are stored in your hosting provider's Secret Manager (never c
 
 ---
 
-## 6. Pre-Launch Production Checklist
+## 6. Phase 5: Admin Dashboard & Platform Operations Console
+
+A dedicated operator console (separate from the merchant-facing ClearLedger dashboard) for KYC review, merchant lifecycle management, settlement approvals, platform revenue tracking, and worker/outbox observability.
+
+### Step 5.1: Admin Authentication & RBAC
+- **Backend (`backend/src/middleware/adminAuth.js`, `backend/src/modules/admin/`):**
+  - Add `role` (`"MERCHANT" | "ADMIN"`) to `Merchant` (or a dedicated `Admin` collection) and issue admin-scoped JWT cookies / `x-admin-key` verification with `crypto.timingSafeEqual()`.
+  - Add `requireAdmin` middleware that rejects non-admin sessions with `403 Forbidden`.
+  - Log every admin mutation (KYC decision, status change, commission edit, settlement action) to an append-only `AdminAuditLog` collection (`actorId`, `action`, `targetType`, `targetId`, `before`, `after`, `timestamp`).
+
+### Step 5.2: Admin Backend APIs (`/v1/admin/*`)
+- **Merchants & KYC (`backend/src/modules/admin/admin.merchants.controller.js`):**
+  - `GET /v1/admin/merchants`: Paginated, filterable by `kycStatus`, `status`, and search query.
+  - `PATCH /v1/admin/merchants/:id/kyc`: Approve (`VERIFIED`) or reject (`REJECTED`) KYC with optional rejection reason.
+  - `PATCH /v1/admin/merchants/:id/status`: Suspend (`SUSPENDED`) or activate (`ACTIVE`) a merchant and immediately invalidate `auth:merchant:<apiKeyHash>` in Redis.
+  - `PATCH /v1/admin/merchants/:id/commission`: Update `commissionRateBps` (0–5000 bps).
+- **Settlements & Payouts (`backend/src/modules/admin/admin.settlements.controller.js`):**
+  - `GET /v1/admin/settlements`: List cross-merchant settlements (`PENDING`, `PROCESSING`, `PROCESSED`, `FAILED`).
+  - `POST /v1/admin/settlements/:id/approve` & `.../fail`: Trigger payout processing or mark failed (with compensating `CREDIT` ledger entry if funds were reserved in `settlement.service.js`).
+- **Platform Metrics & System Health (`backend/src/modules/admin/admin.ops.controller.js`):**
+  - `GET /v1/admin/overview`: Cross-merchant GMV, total platform fee revenue (`PLATFORM_FEE` ledger entries), active/pending-KYC merchant counts, and refund rate.
+  - `GET /v1/admin/outbox`: Inspect `PENDING` / `FAILED` `OutboxEvent` records with a `POST /v1/admin/outbox/:id/retry` endpoint.
+  - `GET /v1/admin/queues`: Surface BullMQ queue counts (`waiting`, `active`, `failed`, `delayed`) for `payment`, `refund`, `webhook`, and `email` queues.
+
+### Step 5.3: Admin Frontend Console (`frontend/src/pages/admin/`)
+- **Routing & Auth (`frontend/src/App.jsx`, `frontend/src/context/AuthContext.jsx`):**
+  - Add an `AdminRoute` guard and `/admin/*` routes (`Overview`, `Merchants & KYC`, `Settlements`, `Transactions & Ledger`, `System & Queues`, `Audit Log`).
+  - Reuse existing UI primitives in `frontend/src/components/ui/` (`StatCard`, `Badge`, `PageHeader`, `Pagination`, `AlertBanner`, `Card`).
+- **Core Admin Views:**
+  - **Overview:** Platform GMV, net fee revenue, pending KYC queue, and pending settlements summary.
+  - **Merchants & KYC:** Queue of `PENDING` KYC merchants with bank account details (`beneficiaryName`, `ifsc`, masked `accountNumber`), one-click Verify/Reject, Suspend/Activate toggle, and `commissionRateBps` editor.
+  - **Settlements:** Filterable payout table with approve/fail actions and UTR/reference tracking.
+  - **Ops & Outbox Monitor:** Live `/health` + BullMQ queue depths, failed webhook/outbox event inspector, and manual retry controls.
+
+---
+
+## 7. Pre-Launch Production Checklist
 
 - [ ] Switch `RAZORPAY_KEY_ID` & `RAZORPAY_KEY_SECRET` from Test mode to Live mode.
 - [ ] Register production webhook URL (`https://api.yourdomain.com/v1/webhooks/razorpay`) in Razorpay Dashboard with `payment.captured`, `payment.failed`, `order.paid`, and payout events.

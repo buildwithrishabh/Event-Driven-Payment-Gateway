@@ -51,3 +51,69 @@ export function verifyPaymentSignature({ orderId, paymentId, signature }) {
 
     return expectedSignature === signature;
 }
+
+// Execute RazorpayX Payout (falls back to simulated payout in non-configured dev/test)
+export async function createPayout({
+  settlementId,
+  amount,
+  currency = "INR",
+  bankAccount,
+  merchantName,
+  merchantEmail,
+}) {
+  const accountNumber = process.env.RAZORPAYX_ACCOUNT_NUMBER;
+  const keyId = process.env.RAZORPAY_KEY_ID;
+  const keySecret = process.env.RAZORPAY_KEY_SECRET;
+
+  if (!accountNumber || !keyId || !keySecret) {
+    logger.warn("RAZORPAYX_ACCOUNT_NUMBER not set; simulating payout", {
+      settlementId: String(settlementId),
+    });
+    return {
+      id: `pout_sim_${crypto.randomBytes(8).toString("hex")}`,
+      status: "processing",
+      simulated: true,
+    };
+  }
+
+  const authHeader = `Basic ${Buffer.from(`${keyId}:${keySecret}`).toString("base64")}`;
+  const response = await fetch("https://api.razorpay.com/v1/payouts", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: authHeader,
+    },
+    body: JSON.stringify({
+      account_number: accountNumber,
+      amount: Math.round(amount),
+      currency: currency.toUpperCase(),
+      mode: "IMPS",
+      purpose: "payout",
+      queue_if_low_balance: true,
+      reference_id: String(settlementId),
+      narration: "ClearLedger Settlement",
+      fund_account: {
+        account_type: "bank_account",
+        bank_account: {
+          name: bankAccount.beneficiaryName,
+          ifsc: bankAccount.ifsc,
+          account_number: bankAccount.accountNumber,
+        },
+        contact: {
+          name: merchantName,
+          email: merchantEmail,
+          type: "vendor",
+        },
+      },
+    }),
+  });
+
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(
+      `RazorpayX Payout Error: ${data?.error?.description || response.statusText}`,
+    );
+  }
+
+  return data;
+}

@@ -7,6 +7,8 @@ import ledgerRoutes from "../../src/modules/ledger/ledger.routes.js";
 import webhookRoutes from "../../src/modules/webhooks/webhook.routes.js";
 import checkoutRoutes from "../../src/modules/checkout/checkout.routes.js";
 import refundRoutes from "../../src/modules/refunds/refund.routes.js";
+import settlementRoutes from "../../src/settlement/settlement.routes.js";
+import adminRoutes from "../../src/modules/admin/admin.routes.js";
 import {
   notFoundHandler,
   errorHandler,
@@ -35,6 +37,8 @@ export function createTestApp() {
   app.use("/v1/webhooks", webhookRoutes);
   app.use("/v1/checkout", checkoutRoutes);
   app.use("/v1/refunds", refundRoutes);
+  app.use("/v1/settlements", settlementRoutes);
+  app.use("/v1/admin", adminRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

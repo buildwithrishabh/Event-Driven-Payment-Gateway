@@ -40,6 +40,23 @@ const ledgerEntrySchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    settlementId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Settlement",
+      default: null,
+      index: true,
+    },
+    category: {
+      type: String,
+      enum: [
+        "PAYMENT_CREDIT",
+        "PLATFORM_FEE",
+        "REFUND_DEBIT",
+        "SETTLEMENT_PAYOUT",
+      ],
+      default: "PAYMENT_CREDIT",
+      index: true,
+    },
   },
   {
     timestamps: { createdAt: true, updatedAt: false }, // No UpdatedAt because entries can Never be changed!
@@ -49,7 +66,13 @@ const ledgerEntrySchema = new mongoose.Schema(
 // 1. Ek paymentId ka sirf ek hi credit ho sakta hai
 ledgerEntrySchema.index(
   { paymentId: 1, type: 1 },
-  { unique: true, partialFilterExpression: { type: "CREDIT" } },
+  {
+    unique: true,
+    partialFilterExpression: {
+      paymentId: { $type: "objectId" },
+      refundId: null,
+    },
+  },
 );
 
 // 2. Ek refundId ka sirf ek hi debit ho sakta hai

@@ -198,3 +198,29 @@ export async function getAnalytics(merchantId, range = "30d") {
 
   return { range, days, paymentStats, dailyLedger };
 }
+
+export async function recordPlatformFee(
+  { merchantId, paymentId, amount, currency },
+  { session } = {},
+) {
+  if (amount <= 0) return null;
+  const existing = await LedgerEntry.findOne({
+    paymentId,
+    type: "DEBIT",
+    category: "PLATFORM_FEE",
+  }).session(session || null);
+
+  if (existing) return existing;
+
+  const payload = {
+    merchantId,
+    paymentId,
+    type: "DEBIT",
+    amount,
+    currency,
+    description: `Platform fee for payment ${paymentId}`,
+  };
+
+  const [entry] = await LedgerEntry.create([payload], { session });
+  return entry;
+}

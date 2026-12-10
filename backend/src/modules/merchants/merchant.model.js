@@ -64,6 +64,31 @@ const merchantSchema = new mongoose.Schema(
       enum: ["ACTIVE", "SUSPENDED"],
       default: "ACTIVE",
     },
+    role: {
+      type: String,
+      enum: ["MERCHANT", "ADMIN"],
+      default: "MERCHANT",
+      index: true,
+    },
+    kycStatus: {
+      type: String,
+      enum: ["PENDING", "VERIFIED", "REJECTED"],
+      default: "PENDING",
+      index: true,
+    },
+    commissionRateBps: {
+      type: Number,
+      default: 200, // 200 bps = 2.00% platform fee
+      min: 0,
+      max: 5000,
+    },
+    bankAccount: {
+      beneficiaryName: { type: String, default: null },
+      accountNumber: { type: String, default: null },
+      ifsc: { type: String , default: null},
+      razorpayContactId: { type: String , default: null},
+      razorpayFundAccountId: {type: String , default: null}
+    },
   },
   {
     timestamps: true,

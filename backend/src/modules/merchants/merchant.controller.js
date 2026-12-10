@@ -194,3 +194,41 @@ export async function updateWebhookUrl(req, res) {
     return res.status(500).json({ error: "Failed to update webhook URL" });
   }
 }
+
+export async function updateBankAccount(req, res) {
+  try {
+    const { beneficiaryName, accountNumber, ifsc } = req.body;
+    if (!beneficiaryName || !accountNumber || !ifsc) {
+      return res.status(400).json({
+        error: "beneficiaryName, accountNumber, and ifsc are required",
+      });
+    }
+
+    const merchant = await Merchant.findByIdAndUpdate(
+      req.merchant._id,
+      {
+        bankAccount: {
+          beneficiaryName: beneficiaryName.trim(),
+          accountNumber: accountNumber.trim(),
+          ifsc: ifsc.trim().toUpperCase(),
+        },
+      },
+      { new: true },
+    );
+
+    return res.json({
+      message: "Bank account updated",
+      bankAccount: {
+        beneficiaryName: merchant.bankAccount.beneficiaryName,
+        ifsc: merchant.bankAccount.ifsc,
+        accountNumberLast4: merchant.bankAccount.accountNumber.slice(-4),
+      },
+    });
+  } catch (error) {
+    logger.error("Failed to update bank account", {
+      merchantId: req.merchant?._id,
+      error: error.message,
+    });
+    return res.status(500).json({ error: "Failed to update bank account" });
+  }
+}

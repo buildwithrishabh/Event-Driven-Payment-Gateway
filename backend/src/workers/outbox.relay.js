@@ -1,6 +1,7 @@
 import { OutboxEvent } from "../modules/payments/outbox.model.js";
 import { paymentQueue } from "../queues/payment.queue.js";
 import { refundQueue } from "../queues/refund.queue.js";
+import { settlementQueue } from "../queues/settlement.queue.js";
 import { outboxLagGauge } from "../config/metrics.js";
 import { logger } from "../config/logger.js";
 
@@ -44,6 +45,14 @@ export async function processOutboxBatch() {
             "process-refund",
             { refundId: event.payload.refundId },
             { jobId: `refund_${event.payload.refundId}` },
+          );
+          event.status = "PROCESSED";
+          await event.save();
+        } else if (event.eventType === "SETTLEMENT_CREATED") {
+          await settlementQueue.add(
+            "process-settlement",
+            { settlementId: event.payload.settlementId },
+            { jobId: `settlement_${event.payload.settlementId}` },
           );
           event.status = "PROCESSED";
           await event.save();
