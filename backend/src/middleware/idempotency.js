@@ -1,5 +1,15 @@
+import crypto from "node:crypto";
 import { redisClient } from "../config/redis.js";
 import { logger } from "../config/logger.js";
+
+function hashRequest(req) {
+  return crypto
+    .createHash("sha256")
+    .update(
+      `${req.method}:${req.baseUrl}${req.path}:${JSON.stringify(req.body ?? {})}`,
+    )
+    .digest("hex");
+}
 
 export function idempotency(options = { ttlSeconds: 86400 }) {
   // default cache 24 hours
@@ -24,16 +34,17 @@ export function idempotency(options = { ttlSeconds: 86400 }) {
     }
 
     const redisKey = `idempotency:${req.merchant._id}:${idempotencyKey}`;
+    const requestHash = hashRequest(req);
 
     try {
       // 1. Attempts to acquire an atomic lock using Redis SET NX
       // Value is "PROCESSING", lock expires in 120s to avoid deadlocks on crashes
       const lockAcquired = await redisClient.set(
         redisKey,
-        JSON.stringify({ state: "PROCESSING" }),
+        JSON.stringify({ state: "PROCESSING", requestHash }),
         "EX",
         120,
-        "NX"
+        "NX",
       );
 
       if (!lockAcquired) {
@@ -47,7 +58,15 @@ export function idempotency(options = { ttlSeconds: 86400 }) {
         try {
           cached = JSON.parse(rawCached);
         } catch {
-          return res.status(500).json({ error: "Corrupted idempotency record" });
+          return res
+            .status(500)
+            .json({ error: "Corrupted idempotency record" });
+        }
+
+        if (cached.requestHash && cached.requestHash !== requestHash) {
+          return res.status(422).json({
+            error: "Idempotency-Key reused with a different request payload",
+          });
         }
 
         if (cached.state === "PROCESSING") {
@@ -75,14 +94,12 @@ export function idempotency(options = { ttlSeconds: 86400 }) {
         // Do NOT cache internal server errors (5xx) as completed.
         // Delete the lock key so clients can safely retry once the server recovers.
         if (res.statusCode >= 500) {
-          redisClient
-            .del(redisKey)
-            .catch((error) => {
-              logger.warn("Failed to delete idempotency key after 5xx error", {
-                redisKey,
-                error: error.message,
-              });
+          redisClient.del(redisKey).catch((error) => {
+            logger.warn("Failed to delete idempotency key after 5xx error", {
+              redisKey,
+              error: error.message,
             });
+          });
           return originalJson(body);
         }
 
@@ -90,6 +107,7 @@ export function idempotency(options = { ttlSeconds: 86400 }) {
         const record = {
           state: "COMPLETED",
           statusCode: res.statusCode,
+          requestHash,
           body,
         };
 
