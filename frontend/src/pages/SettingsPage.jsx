@@ -1,14 +1,16 @@
 import { useRef } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Building2, Code2, KeyRound, Webhook } from "lucide-react";
+import { Building2, Code2, KeyRound, Landmark, Webhook } from "lucide-react";
 import PageHeader from "../components/ui/PageHeader.jsx";
 import GeneralSettingsSection from "../components/settings/GeneralSettingsSection.jsx";
+import BankAccountSettingsSection from "../components/settings/BankAccountSettingsSection.jsx";
 import ApiKeysSettingsSection from "../components/settings/ApiKeysSettingsSection.jsx";
 import WebhooksSettingsSection from "../components/settings/WebhooksSettingsSection.jsx";
 import ApiReferenceSettingsSection from "../components/settings/ApiReferenceSettingsSection.jsx";
 
 const SETTINGS_TABS = [
   { id: "general", label: "General", icon: Building2 },
+  { id: "bank", label: "Bank & KYC", icon: Landmark },
   { id: "webhooks", label: "Payment Notifications", icon: Webhook },
   { id: "api-keys", label: "API Keys (Developer)", icon: KeyRound },
   { id: "api-reference", label: "Developer Guide", icon: Code2 },
@@ -105,6 +107,7 @@ export default function SettingsPage() {
         {activeTab === "general" && (
           <GeneralSettingsSection onNavigateTab={selectTab} />
         )}
+        {activeTab === "bank" && <BankAccountSettingsSection />}
         {activeTab === "api-keys" && <ApiKeysSettingsSection />}
         {activeTab === "webhooks" && <WebhooksSettingsSection />}
         {activeTab === "api-reference" && <ApiReferenceSettingsSection />}

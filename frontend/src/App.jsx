@@ -16,6 +16,7 @@ const AnalyticsPage = lazy(() => import("./pages/AnalyticsPage.jsx"));
 const PaymentsPage = lazy(() => import("./pages/PaymentsPage.jsx"));
 const PaymentDetailPage = lazy(() => import("./pages/PaymentDetailPage.jsx"));
 const RefundsPage = lazy(() => import("./pages/RefundsPage.jsx"));
+const SettlementsPage = lazy(() => import("./pages/SettlementsPage.jsx"));
 const LedgerPage = lazy(() => import("./pages/LedgerPage.jsx"));
 const WebhooksPage = lazy(() => import("./pages/WebhooksPage.jsx"));
 const ApiReferencePage = lazy(() => import("./pages/ApiReferencePage.jsx"));
@@ -138,6 +139,7 @@ export default function App() {
             <Route path="payments" element={<PaymentsPage />} />
             <Route path="payments/:id" element={<PaymentDetailPage />} />
             <Route path="refunds" element={<RefundsPage />} />
+            <Route path="settlements" element={<SettlementsPage />} />
             <Route path="ledger" element={<LedgerPage />} />
             <Route path="webhooks" element={<WebhooksPage />} />
             <Route path="api" element={<ApiReferencePage />} />

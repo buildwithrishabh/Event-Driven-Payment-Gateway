@@ -1,11 +1,11 @@
 import { useEffect } from "react";
 import { NavLink } from "react-router-dom";
-import { BarChart3, BookText, CreditCard, LayoutDashboard, RotateCcw, Settings, X } from "lucide-react";
+import { BarChart3, BookText, CreditCard, Landmark, LayoutDashboard, RotateCcw, Settings, X } from "lucide-react";
 import { NAV_ITEMS } from "../../lib/constants.js";
 import { useAuth } from "../../context/AuthContext.jsx";
 import BrandMark from "../ui/BrandMark.jsx";
 
-const ICONS = { BarChart3, LayoutDashboard, CreditCard, RotateCcw, BookText, Settings };
+const ICONS = { BarChart3, LayoutDashboard, CreditCard, Landmark, RotateCcw, BookText, Settings };
 
 function NavItem({ item, onNavigate }) {
   const Icon = ICONS[item.icon] || Settings;

@@ -1,7 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, LogOut } from "lucide-react";
-import { MERCHANT_STATUS_STYLES, statusStyle } from "../../lib/constants.js";
+import {
+  KYC_STATUS_STYLES,
+  MERCHANT_STATUS_STYLES,
+  statusStyle,
+} from "../../lib/constants.js";
 import { useAuth } from "../../context/AuthContext.jsx";
 import Button from "../ui/Button.jsx";
 import { InfoRow } from "../ui/InfoRow.jsx";
@@ -12,6 +16,7 @@ export default function GeneralSettingsSection({ onNavigateTab }) {
   const [confirmSignOut, setConfirmSignOut] = useState(false);
 
   const merchantStyle = statusStyle(MERCHANT_STATUS_STYLES, merchant?.status);
+  const kycStyle = statusStyle(KYC_STATUS_STYLES, merchant?.kycStatus || "PENDING");
 
   async function handleSignOut() {
     await logout();
@@ -70,6 +75,21 @@ export default function GeneralSettingsSection({ onNavigateTab }) {
           </InfoRow>
           <InfoRow label="Account Status">
             <span className={`chip ${merchantStyle.className}`}>{merchantStyle.label}</span>
+          </InfoRow>
+          <InfoRow label="KYC Status">
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <span className={`chip ${kycStyle.className}`}>{kycStyle.label}</span>
+              {onNavigateTab && (
+                <button
+                  type="button"
+                  onClick={() => onNavigateTab("bank")}
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[#2DD4BF] hover:text-[#5EEAD4] transition-colors"
+                >
+                  Bank &amp; KYC
+                  <ArrowRight className="h-3 w-3" />
+                </button>
+              )}
+            </div>
           </InfoRow>
         </dl>
       </section>

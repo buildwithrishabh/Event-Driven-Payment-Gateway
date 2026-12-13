@@ -154,11 +154,21 @@ export async function request(path, options = {}) {
     }
   }
 
-  if (!response.ok) {
-    const message =
+    if (!response.ok) {
+    let message =
       (payload && typeof payload === "object" && payload.error) ||
       (typeof payload === "string" && payload) ||
       `Request failed with status ${response.status}`;
+
+    if (response.status === 429) {
+      const retrySec =
+        payload?.retryAfterSeconds ||
+        Number(response.headers.get("Retry-After")) ||
+        null;
+      message = retrySec
+        ? `Too many requests. Please wait ${retrySec}s and try again.`
+        : "Too many requests. Please wait a moment and try again.";
+    }
 
     const isExpiredToken =
       response.status === 401 &&
@@ -370,6 +380,49 @@ export function getRefunds(accessToken, params = {}) {
 
 export function getAnalytics(accessToken, range = "30d") {
   return request(`/v1/ledger/analytics?range=${encodeURIComponent(range)}`, { accessToken });
+}
+
+/* -------------------------------------------------------------------------- */
+/* Bank Account & Settlements                                                 */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * PATCH /v1/merchants/me/bank-account — update settlement bank details (JWT only).
+ * @param {string} accessToken
+ * @param {{ beneficiaryName: string, accountNumber: string, ifsc: string }} payload
+ */
+export function updateBankAccount(accessToken, payload) {
+  return request("/v1/merchants/me/bank-account", {
+    method: "PATCH",
+    accessToken,
+    body: payload,
+  });
+}
+
+/**
+ * GET /v1/settlements — list merchant settlements.
+ * @param {string} accessToken
+ * @param {{ page?: number, limit?: number }} [params]
+ */
+export function getSettlements(accessToken, params = {}) {
+  const queryParams = new URLSearchParams();
+  if (params.page) queryParams.set("page", String(params.page));
+  if (params.limit) queryParams.set("limit", String(params.limit));
+  const query = queryParams.toString() ? `?${queryParams.toString()}` : "";
+  return request(`/v1/settlements${query}`, { accessToken });
+}
+
+/**
+ * POST /v1/settlements — request a payout from available balance.
+ * @param {string} accessToken
+ * @param {{ amount?: number }} [payload]
+ */
+export function requestSettlement(accessToken, payload = {}) {
+  return request("/v1/settlements", {
+    method: "POST",
+    accessToken,
+    body: payload,
+  });
 }
 
 /* -------------------------------------------------------------------------- */

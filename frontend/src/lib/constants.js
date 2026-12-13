@@ -55,6 +55,27 @@ export const LEDGER_TYPE_STYLES = {
   DEBIT: { label: "Debit", className: "border-rose-500/25 bg-rose-500/10 text-[#FB7185]" },
 };
 
+export const LEDGER_CATEGORY_STYLES = {
+  PAYMENT_CREDIT: { label: "Payment", className: "border-emerald-500/25 bg-emerald-500/10 text-[#34D399]" },
+  PLATFORM_FEE: { label: "Platform Fee", className: "border-amber-500/25 bg-amber-500/10 text-[#FBBF24]" },
+  REFUND_DEBIT: { label: "Refund", className: "border-rose-500/25 bg-rose-500/10 text-[#FB7185]" },
+  SETTLEMENT_PAYOUT: { label: "Settlement", className: "border-sky-500/25 bg-sky-500/10 text-[#38BDF8]" },
+};
+
+export const KYC_STATUS_STYLES = {
+  PENDING: { label: "Pending Review", className: "border-amber-500/25 bg-amber-500/10 text-[#FBBF24]" },
+  VERIFIED: { label: "Verified", className: "border-emerald-500/25 bg-emerald-500/10 text-[#34D399]" },
+  REJECTED: { label: "Rejected", className: "border-rose-500/25 bg-rose-500/10 text-[#FB7185]" },
+};
+
+export const SETTLEMENT_STATUS_STYLES = {
+  PENDING: { label: "Pending", className: "border-amber-500/25 bg-amber-500/10 text-[#FBBF24]" },
+  PROCESSING: { label: "Processing", className: "border-sky-500/25 bg-sky-500/10 text-[#38BDF8]" },
+  SUCCEEDED: { label: "Succeeded", className: "border-emerald-500/25 bg-emerald-500/10 text-[#34D399]" },
+  FAILED: { label: "Failed", className: "border-rose-500/25 bg-rose-500/10 text-[#FB7185]" },
+  REVERSED: { label: "Reversed", className: "border-fin-border bg-fin-inset text-fin-secondary" },
+};
+
 export const WEBHOOK_STATUS_STYLES = {
   PENDING: { label: "Pending", className: "border-amber-500/25 bg-amber-500/10 text-[#FBBF24]" },
   SUCCESS: { label: "Success", className: "border-emerald-500/25 bg-emerald-500/10 text-[#34D399]" },
@@ -78,6 +99,7 @@ export const NAV_ITEMS = [
   { to: "/analytics", label: "Analytics", icon: "BarChart3" },
   { to: "/payments", label: "Payments", icon: "CreditCard" },
   { to: "/refunds", label: "Refunds", icon: "RotateCcw" },
+  { to: "/settlements", label: "Settlements", icon: "Landmark" },
   { to: "/ledger", label: "Ledger", icon: "BookText" },
   { to: "/settings", label: "Settings", icon: "Settings" },
 ];

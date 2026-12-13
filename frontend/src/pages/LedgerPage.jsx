@@ -3,7 +3,11 @@ import { Link } from "react-router-dom";
 import { BookText, RefreshCw, TrendingDown, TrendingUp, Wallet } from "lucide-react";
 import { getBalance, getLedgerEntries } from "../lib/api.js";
 import { formatDateTime, formatMoney, shortId } from "../lib/format.js";
-import { LEDGER_TYPE_STYLES, statusStyle } from "../lib/constants.js";
+import {
+  LEDGER_CATEGORY_STYLES,
+  LEDGER_TYPE_STYLES,
+  statusStyle,
+} from "../lib/constants.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useFetch } from "../hooks/useFetch.js";
 import PageHeader from "../components/ui/PageHeader.jsx";
@@ -174,7 +178,16 @@ export default function LedgerPage() {
                         </span>
                       </div>
                       <div className="flex items-center justify-between gap-2 text-xs">
-                        <span className={`chip ${typeStyle.className}`}>{typeStyle.label}</span>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className={`chip ${typeStyle.className}`}>{typeStyle.label}</span>
+                          {entry.category && (
+                            <span
+                              className={`chip ${statusStyle(LEDGER_CATEGORY_STYLES, entry.category).className}`}
+                            >
+                              {statusStyle(LEDGER_CATEGORY_STYLES, entry.category).label}
+                            </span>
+                          )}
+                        </div>
                         <span className="text-[11px] text-fin-muted">
                           {formatDateTime(entry.createdAt)}
                         </span>
@@ -236,9 +249,18 @@ export default function LedgerPage() {
                             <p className="mt-0.5 text-xs text-fin-secondary">{description}</p>
                           </td>
                           <td className="px-5 py-3.5">
-                            <span className={`chip ${typeStyle.className}`}>
-                              {typeStyle.label}
-                            </span>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className={`chip ${typeStyle.className}`}>
+                                {typeStyle.label}
+                              </span>
+                              {entry.category && (
+                                <span
+                                  className={`chip ${statusStyle(LEDGER_CATEGORY_STYLES, entry.category).className}`}
+                                >
+                                  {statusStyle(LEDGER_CATEGORY_STYLES, entry.category).label}
+                                </span>
+                              )}
+                            </div>
                           </td>
                           <td
                             className={`whitespace-nowrap px-5 py-3.5 text-xs font-bold ${

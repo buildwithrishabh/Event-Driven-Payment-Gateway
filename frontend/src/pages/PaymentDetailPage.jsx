@@ -399,6 +399,14 @@ export default function PaymentDetailPage() {
                         : "₹0.00 (Uncaptured)"}
                     </span>
                   </div>
+                  {payment.status === "SUCCEEDED" && payment.feeAmount > 0 && (
+                    <div className="flex items-center justify-between text-[#8E8E93]">
+                      <span>Platform Fee</span>
+                      <span className="font-semibold text-amber-400">
+                        -{formatMoney(payment.feeAmount, payment.currency)}
+                      </span>
+                    </div>
+                  )}
                   <div className="flex items-center justify-between text-[#8E8E93]">
                     <span>Total Refunded</span>
                     <span className="font-semibold text-rose-400">
@@ -409,7 +417,16 @@ export default function PaymentDetailPage() {
                     <span>Net Settled</span>
                     <span className={payment.status === "SUCCEEDED" ? "text-emerald-400" : "text-zinc-500"}>
                       {payment.status === "SUCCEEDED"
-                        ? formatMoney(Math.max(0, totalAmount - refundedAmount), payment.currency)
+                        ? formatMoney(
+                            Math.max(
+                              0,
+                              (typeof payment.netAmount === "number"
+                                ? payment.netAmount
+                                : totalAmount - (payment.feeAmount || 0)) -
+                                refundedAmount,
+                            ),
+                            payment.currency,
+                          )
                         : "₹0.00"}
                     </span>
                   </div>
