@@ -326,11 +326,11 @@ export default function PaymentsPage() {
 
       {/* Enhanced Success State with Copyable Payment Link */}
       {receipt && (
-        <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/[0.07] p-4 sm:p-5">
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 sm:p-5 dark:border-emerald-500/30 dark:bg-emerald-500/[0.07]">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="min-w-0 space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-[#34D399]">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300 bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-[#34D399]">
                   <Link2 className="h-3 w-3" />
                   {receipt.replay
                     ? "Duplicate prevented — existing link returned"
@@ -412,7 +412,7 @@ export default function PaymentsPage() {
                 disabled
                 hint="Domestic payments only (INR)"
               >
-                <option value="INR" className="bg-[#111215] text-[#F4F4F5]">
+                <option value="INR" className="bg-fin-card text-fin-primary">
                   INR (₹)
                 </option>
               </Select>
@@ -425,7 +425,7 @@ export default function PaymentsPage() {
                   <option
                     key={opt.value}
                     value={opt.value}
-                    className="bg-[#111215] text-[#F4F4F5]"
+                    className="bg-fin-card text-fin-primary"
                   >
                     {opt.label}
                   </option>
@@ -470,18 +470,18 @@ export default function PaymentsPage() {
             />
 
             {/* Duplicate-charge Protection */}
-            <details className="group rounded-lg border border-[#232529] bg-[#111215] p-3.5 transition-colors">
-              <summary className="flex cursor-pointer items-center justify-between text-xs font-medium text-[#D4D4D8] select-none">
+            <details className="group rounded-lg border border-fin-border bg-fin-inset/60 p-3.5 transition-colors">
+              <summary className="flex cursor-pointer items-center justify-between text-xs font-medium text-fin-primary select-none">
                 <span>Advanced: prevent duplicate payments (Optional)</span>
-                <span className="text-[#71717A] transition group-open:rotate-180">▾</span>
+                <span className="text-fin-muted transition group-open:rotate-180">▾</span>
               </summary>
-              <div className="mt-3 space-y-2 text-xs text-[#8E8E93]">
+              <div className="mt-3 space-y-2 text-xs text-fin-secondary">
                 <p>
                   This unique request ID prevents accidental double-charges if your
                   internet drops while submitting.
                 </p>
                 <div className="flex flex-wrap items-center gap-2 pt-1">
-                  <code className="min-w-0 flex-1 break-all rounded border border-[#282A30] bg-[#0E0F11] px-2.5 py-1.5 font-mono text-[11px] text-[#D4D4D8]">
+                  <code className="min-w-0 flex-1 break-all rounded border border-fin-border bg-fin-card px-2.5 py-1.5 font-mono text-[11px] text-fin-primary">
                     {idempotencyKey}
                   </code>
                   <Button
@@ -610,7 +610,7 @@ export default function PaymentsPage() {
                   onClick={() => setStatusFilter(filter.id)}
                   className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors ${
                     active
-                      ? "border-[#2DD4BF]/50 bg-[#1C2D33] text-[#2DD4BF]"
+                      ? "border-teal-300 bg-teal-50 text-teal-800 dark:border-[#2DD4BF]/50 dark:bg-[#1C2D33] dark:text-[#2DD4BF]"
                       : "border-fin-border bg-fin-card text-fin-secondary hover:border-fin-borderBtn hover:text-fin-primary"
                   }`}
                 >
@@ -618,7 +618,7 @@ export default function PaymentsPage() {
                   <span
                     className={`rounded px-1 py-0.5 font-mono text-[10px] leading-none ${
                       active
-                        ? "bg-[#2DD4BF]/15 text-[#5EEAD4]"
+                        ? "bg-teal-100 text-teal-900 dark:bg-[#2DD4BF]/15 dark:text-[#5EEAD4]"
                         : "bg-fin-inset text-fin-muted"
                     }`}
                   >
@@ -674,7 +674,7 @@ export default function PaymentsPage() {
                             className="flex flex-wrap items-center gap-1.5"
                             onClick={(e) => e.stopPropagation()}
                           >
-                            <span className="font-mono text-xs font-medium text-[#2DD4BF]">
+                            <span className="font-mono text-xs font-medium text-[#0D9488] dark:text-[#2DD4BF]">
                               {shortId(payment.paymentId)}
                             </span>
                             <CopyButton
@@ -683,19 +683,19 @@ export default function PaymentsPage() {
                               label="Copy payment ID"
                             />
                           </div>
-                          <p className="mt-1 truncate text-xs font-medium text-[#F4F4F5]">
+                          <p className="mt-1 truncate text-xs font-medium text-fin-primary">
                             {payment.customerName || "—"}
                           </p>
-                          <p className="truncate text-[11px] text-[#71717A]">
+                          <p className="truncate text-[11px] text-fin-muted">
                             {payment.customerEmail || "—"}
                           </p>
                         </div>
                         <div className="shrink-0 text-right">
-                          <p className="text-sm font-semibold text-[#F4F4F5] tabular-nums">
+                          <p className="text-sm font-semibold text-fin-primary tabular-nums">
                             {formatMoney(payment.amount, payment.currency)}
                           </p>
                           {payment.refundedAmount > 0 && (
-                            <p className="text-[11px] text-rose-400 tabular-nums">
+                            <p className="text-[11px] text-rose-600 dark:text-rose-400 tabular-nums">
                               -{formatMoney(payment.refundedAmount, payment.currency)} ref
                             </p>
                           )}
@@ -792,7 +792,7 @@ export default function PaymentsPage() {
                               className="flex items-center gap-1.5"
                               onClick={(e) => e.stopPropagation()}
                             >
-                              <span className="font-mono text-xs font-semibold text-[#2DD4BF]">
+                              <span className="font-mono text-xs font-semibold text-[#0D9488] dark:text-[#2DD4BF]">
                                 {shortId(payment.paymentId)}
                               </span>
                               <CopyButton

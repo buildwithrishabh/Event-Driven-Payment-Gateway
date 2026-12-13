@@ -1,24 +1,46 @@
 import { useEffect } from "react";
 import { NavLink } from "react-router-dom";
-import { BarChart3, BookText, Code2, CreditCard, Landmark, LayoutDashboard, RotateCcw, Settings, Webhook, X } from "lucide-react";
-import { DEV_NAV_ITEMS, NAV_ITEMS } from "../../lib/constants.js";
+import {
+  BarChart3,
+  BookText,
+  CreditCard,
+  Landmark,
+  LayoutDashboard,
+  PanelLeftClose,
+  PanelLeftOpen,
+  RotateCcw,
+  Settings,
+  X,
+} from "lucide-react";
+import { NAV_GROUPS } from "../../lib/constants.js";
 import { useAuth } from "../../context/AuthContext.jsx";
 import BrandMark from "../ui/BrandMark.jsx";
 
-const ICONS = { BarChart3, Code2, LayoutDashboard, CreditCard, Landmark, RotateCcw, BookText, Settings, Webhook };
+const ICONS = {
+  BarChart3,
+  LayoutDashboard,
+  CreditCard,
+  Landmark,
+  RotateCcw,
+  BookText,
+  Settings,
+};
 
-function NavItem({ item, onNavigate }) {
+function NavItem({ item, onNavigate, collapsed = false }) {
   const Icon = ICONS[item.icon] || Settings;
   return (
     <NavLink
       to={item.to}
       end={item.end}
       onClick={onNavigate}
+      title={collapsed ? item.label : undefined}
       className={({ isActive }) =>
-        `group flex min-h-[44px] lg:min-h-0 items-center gap-2.5 rounded-r-lg px-2.5 py-2 text-[13px] font-medium transition-all duration-150 ${
+        `group flex min-h-[44px] lg:min-h-0 items-center ${
+          collapsed ? "justify-center px-2 py-2" : "gap-2.5 px-2.5 py-2"
+        } rounded-lg text-[13px] font-medium transition-colors duration-150 ${
           isActive
-            ? "border-l-2 border-[#2DD4BF] bg-[#1C2D33] text-[#E5E7EB]"
-            : "border-l-2 border-transparent rounded-lg text-[#A3B3B8] hover:bg-[#1C2D33]/50 hover:text-[#E5E7EB]"
+            ? "bg-teal-50 text-teal-800 border border-teal-200/80 dark:bg-[#1C2D33] dark:text-[#E5E7EB] dark:border-teal-500/25"
+            : "border border-transparent text-fin-secondary hover:bg-fin-inset hover:text-fin-primary"
         }`
       }
     >
@@ -26,63 +48,114 @@ function NavItem({ item, onNavigate }) {
         <>
           <Icon
             className={`h-4 w-4 shrink-0 transition-colors ${
-              isActive ? "text-[#2DD4BF]" : "text-[#829399] group-hover:text-[#A3B3B8]"
+              isActive
+                ? "text-[#0D9488] dark:text-[#2DD4BF]"
+                : "text-fin-muted group-hover:text-fin-primary"
             }`}
           />
-          <span>{item.label}</span>
+          {!collapsed && <span className="truncate">{item.label}</span>}
         </>
       )}
     </NavLink>
   );
 }
 
-function SidebarInner({ onNavigate, showVersion = true }) {
+function SidebarInner({ onNavigate, collapsed = false, onToggleCollapse, showVersion = true }) {
   const { merchant, isConnected } = useAuth();
   const initial = merchant?.name ? merchant.name.charAt(0).toUpperCase() : "M";
 
   return (
     <div className="flex h-full flex-col overflow-hidden border-r border-fin-border bg-fin-chrome">
-      <div className="flex h-14 shrink-0 items-center justify-between border-b border-fin-border px-4 pr-14 lg:pr-4">
-        <div className="flex items-center gap-2.5">
+      <div
+        className={`flex h-14 shrink-0 items-center border-b border-fin-border ${
+          collapsed ? "justify-center px-2" : "justify-between px-4 pr-14 lg:pr-3"
+        }`}
+      >
+        <div className="flex min-w-0 items-center gap-2.5">
           <BrandMark size="md" />
-          <span className="text-sm font-semibold tracking-tight text-fin-primary">ClearLedger</span>
+          {!collapsed && (
+            <span className="truncate text-sm font-semibold tracking-tight text-fin-primary">
+              ClearLedger
+            </span>
+          )}
         </div>
-        {showVersion && (
-          <span className="rounded-md border border-fin-border bg-fin-inset px-1.5 py-0.5 font-mono text-[10px] font-medium text-fin-muted">
-            v1.0
-          </span>
+        {!collapsed && showVersion && (
+          <div className="flex items-center gap-1.5">
+            {onToggleCollapse ? (
+              <button
+                type="button"
+                onClick={onToggleCollapse}
+                title="Collapse sidebar"
+                aria-label="Collapse sidebar"
+                className="hidden h-7 w-7 items-center justify-center rounded-md text-fin-muted transition-colors hover:bg-fin-inset hover:text-fin-primary lg:inline-flex"
+              >
+                <PanelLeftClose className="h-4 w-4" />
+              </button>
+            ) : (
+              <span className="rounded-md border border-fin-border bg-fin-inset px-1.5 py-0.5 font-mono text-[10px] font-medium text-fin-muted">
+                v1.0
+              </span>
+            )}
+          </div>
         )}
       </div>
 
-      <nav aria-label="Main navigation" className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
-        <div className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-wider text-fin-muted">
-          Platform
-        </div>
-        {NAV_ITEMS.map((item) => (
-          <NavItem key={item.to} item={item} onNavigate={onNavigate} />
-        ))}
-
-        <div className="mb-2 mt-5 px-3 text-[10px] font-semibold uppercase tracking-wider text-fin-muted">
-          Developer
-        </div>
-        {DEV_NAV_ITEMS.map((item) => (
-          <NavItem key={item.to} item={item} onNavigate={onNavigate} />
+      <nav aria-label="Main navigation" className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
+        {NAV_GROUPS.map((group) => (
+          <div key={group.label} className="space-y-1">
+            {!collapsed ? (
+              <div className="mb-1.5 px-2.5 text-[10px] font-semibold uppercase tracking-wider text-fin-muted">
+                {group.label}
+              </div>
+            ) : (
+              <div className="mx-auto my-2 h-px w-6 bg-fin-border" aria-hidden="true" />
+            )}
+            {group.items.map((item) => (
+              <NavItem
+                key={item.to}
+                item={item}
+                onNavigate={onNavigate}
+                collapsed={collapsed}
+              />
+            ))}
+          </div>
         ))}
       </nav>
 
+      {collapsed && onToggleCollapse && (
+        <div className="hidden justify-center border-t border-fin-border py-2.5 lg:flex">
+          <button
+            type="button"
+            onClick={onToggleCollapse}
+            title="Expand sidebar"
+            aria-label="Expand sidebar"
+            className="grid h-8 w-8 place-items-center rounded-lg text-fin-muted transition-colors hover:bg-fin-inset hover:text-fin-primary"
+          >
+            <PanelLeftOpen className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+
       {isConnected && (
         <div className="border-t border-fin-border p-3">
-          <div className="flex items-center gap-2.5 rounded-lg border border-fin-border bg-fin-card p-2.5 shadow-fin-card transition-colors hover:border-fin-borderBtn">
-            <div className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-fin-navActive text-xs font-semibold text-[#2DD4BF] border border-fin-border">
+          <div
+            title={collapsed ? `${merchant?.name || ""} (${merchant?.email || ""})` : undefined}
+            className={`flex items-center rounded-lg border border-fin-border bg-fin-canvas p-2 transition-colors hover:border-fin-borderBtn ${
+              collapsed ? "justify-center" : "gap-2.5"
+            }`}
+          >
+            <div className="grid h-7 w-7 shrink-0 place-items-center rounded-md border border-teal-200 bg-teal-50 text-xs font-semibold text-teal-800 dark:border-fin-border dark:bg-fin-navActive dark:text-[#2DD4BF]">
               {initial}
             </div>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-xs font-semibold text-fin-primary">{merchant?.name}</p>
-              <div className="flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#34D399]" />
-                <p className="truncate text-[11px] text-fin-muted">{merchant?.email}</p>
+            {!collapsed && (
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-xs font-semibold text-fin-primary">{merchant?.name}</p>
+                <div className="flex items-center gap-1.5">
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />
+                  <p className="truncate text-[11px] text-fin-muted">{merchant?.email}</p>
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
       )}
@@ -90,11 +163,23 @@ function SidebarInner({ onNavigate, showVersion = true }) {
   );
 }
 
-export function Sidebar() {
+export function Sidebar({ collapsed = false, onToggleCollapse }) {
   return (
-    <aside className="hidden w-60 shrink-0 lg:block">
-      <div className="fixed inset-y-0 left-0 z-40 w-60">
-        <SidebarInner showVersion={true} />
+    <aside
+      className={`hidden shrink-0 transition-[width] duration-200 ease-out lg:block ${
+        collapsed ? "w-[68px]" : "w-60"
+      }`}
+    >
+      <div
+        className={`fixed inset-y-0 left-0 z-40 transition-[width] duration-200 ease-out ${
+          collapsed ? "w-[68px]" : "w-60"
+        }`}
+      >
+        <SidebarInner
+          showVersion={true}
+          collapsed={collapsed}
+          onToggleCollapse={onToggleCollapse}
+        />
       </div>
     </aside>
   );
@@ -125,15 +210,15 @@ export function MobileSidebar({ open, onClose }) {
     >
       <button
         type="button"
-        className="absolute inset-0 bg-black/70 backdrop-blur-sm transition-opacity"
+        className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity dark:bg-black/70"
         onClick={onClose}
         aria-label="Close navigation"
       />
-      <div className="animate-slide-in absolute inset-y-0 left-0 flex h-[100dvh] max-h-[100dvh] w-72 max-w-[85vw] flex-col overflow-hidden pb-[env(safe-area-inset-bottom)] shadow-pop">
+      <div className="animate-slide-in absolute inset-y-0 left-0 flex h-[100dvh] max-h-[100dvh] w-72 max-w-[85vw] flex-col overflow-hidden pb-[env(safe-area-inset-bottom)] shadow-xl">
         <button
           type="button"
           onClick={onClose}
-          className="absolute right-2 top-1.5 z-10 grid h-11 w-11 place-items-center rounded-lg text-zinc-400 transition-colors hover:bg-white/10 hover:text-white"
+          className="absolute right-2 top-1.5 z-10 grid h-11 w-11 place-items-center rounded-lg text-fin-muted transition-colors hover:bg-fin-inset hover:text-fin-primary"
           aria-label="Close navigation"
         >
           <X className="h-5 w-5" />

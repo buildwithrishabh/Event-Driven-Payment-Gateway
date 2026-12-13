@@ -1,9 +1,11 @@
-import { Menu, Search } from "lucide-react";
+import { Menu, Moon, Search, Sun } from "lucide-react";
 import Button from "../ui/Button.jsx";
 import { useHealth } from "../../hooks/useHealth.js";
+import { useTheme } from "../../context/ThemeContext.jsx";
 
 export default function Topbar({ onOpenSidebar, onOpenSearch }) {
   const { loading, apiUp, redisUp } = useHealth();
+  const { isDark, toggleTheme } = useTheme();
 
   const statusConfig = loading
     ? {
@@ -12,22 +14,25 @@ export default function Topbar({ onOpenSidebar, onOpenSearch }) {
         pillClass: "border-fin-border bg-fin-inset text-fin-secondary",
       }
     : apiUp && redisUp
-    ? {
-        label: "Systems Ready",
-        dotClass: "bg-[#34D399]",
-        pillClass: "border-emerald-500/25 bg-emerald-500/10 text-[#34D399]",
-      }
-    : apiUp && !redisUp
-    ? {
-        label: "Processing Delayed",
-        dotClass: "bg-[#FBBF24]",
-        pillClass: "border-amber-500/25 bg-amber-500/10 text-[#FBBF24]",
-      }
-    : {
-        label: "Connection Issue",
-        dotClass: "bg-[#FB7185]",
-        pillClass: "border-rose-500/25 bg-rose-500/10 text-[#FB7185]",
-      };
+      ? {
+          label: "Systems Ready",
+          dotClass: "bg-emerald-500",
+          pillClass:
+            "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#34D399]",
+        }
+      : apiUp && !redisUp
+        ? {
+            label: "Processing Delayed",
+            dotClass: "bg-amber-500",
+            pillClass:
+              "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-[#FBBF24]",
+          }
+        : {
+            label: "Connection Issue",
+            dotClass: "bg-rose-500",
+            pillClass:
+              "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-[#FB7185]",
+          };
 
   return (
     <header className="sticky top-0 z-30 border-b border-fin-border bg-fin-chrome/90 backdrop-blur-md">
@@ -42,21 +47,19 @@ export default function Topbar({ onOpenSidebar, onOpenSearch }) {
           >
             <Menu className="h-5 w-5" />
           </Button>
-          <div className="flex items-center gap-2">
-            <span
-              className={`flex items-center gap-1.5 rounded-full border px-2 sm:px-2.5 py-0.5 text-[11px] font-medium transition-colors whitespace-nowrap ${statusConfig.pillClass}`}
-            >
-              <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${statusConfig.dotClass}`} />
-              <span className="truncate max-w-[115px] sm:max-w-none">{statusConfig.label}</span>
-            </span>
-          </div>
+          <span
+            className={`flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors whitespace-nowrap ${statusConfig.pillClass}`}
+          >
+            <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${statusConfig.dotClass}`} />
+            <span className="truncate max-w-[125px] sm:max-w-none">{statusConfig.label}</span>
+          </span>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+        <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
             onClick={onOpenSearch}
-            className="inline-flex h-11 w-11 sm:h-8 sm:w-auto items-center justify-center gap-2 rounded-lg border border-fin-border bg-fin-inset px-2.5 sm:px-3 text-xs text-fin-secondary transition-colors hover:border-fin-borderBtn hover:bg-fin-navActive hover:text-fin-primary"
+            className="inline-flex h-10 w-10 sm:h-8 sm:w-auto items-center justify-center gap-2 rounded-lg border border-fin-border bg-fin-canvas px-2.5 sm:px-3 text-xs text-fin-secondary transition-colors hover:border-fin-borderBtn hover:text-fin-primary"
             aria-label="Search payments or pages"
           >
             <Search className="h-4 w-4 sm:h-3.5 sm:w-3.5 text-fin-muted" />
@@ -64,6 +67,16 @@ export default function Topbar({ onOpenSidebar, onOpenSearch }) {
             <kbd className="hidden rounded border border-fin-border bg-fin-card px-1.5 py-0.5 font-mono text-[9px] font-medium text-fin-muted sm:inline">
               Ctrl K
             </kbd>
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            title={isDark ? "Switch to light theme" : "Switch to dark theme"}
+            aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
+            className="inline-flex h-10 w-10 sm:h-8 sm:w-8 items-center justify-center rounded-lg border border-fin-border bg-fin-canvas text-fin-secondary transition-colors hover:border-fin-borderBtn hover:text-fin-primary"
+          >
+            {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
         </div>
       </div>

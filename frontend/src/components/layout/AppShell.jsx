@@ -4,9 +4,18 @@ import { Sidebar, MobileSidebar } from "./Sidebar.jsx";
 import Topbar from "./Topbar.jsx";
 import SearchModal from "./SearchModal.jsx";
 
+const SIDEBAR_STORAGE_KEY = "clearledger:sidebar-collapsed";
+
 export default function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return window.localStorage.getItem(SIDEBAR_STORAGE_KEY) === "true";
+    } catch {
+      return false;
+    }
+  });
 
   useEffect(() => {
     const openSearch = () => setSearchOpen(true);
@@ -14,9 +23,21 @@ export default function AppShell() {
     return () => window.removeEventListener("gateway:open-search", openSearch);
   }, []);
 
+  function toggleCollapse() {
+    setCollapsed((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(SIDEBAR_STORAGE_KEY, String(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  }
+
   return (
     <div className="relative flex min-h-screen bg-fin-canvas text-fin-secondary">
-      <Sidebar />
+      <Sidebar collapsed={collapsed} onToggleCollapse={toggleCollapse} />
       <MobileSidebar open={mobileOpen} onClose={() => setMobileOpen(false)} />
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar onOpenSidebar={() => setMobileOpen(true)} onOpenSearch={() => setSearchOpen(true)} />

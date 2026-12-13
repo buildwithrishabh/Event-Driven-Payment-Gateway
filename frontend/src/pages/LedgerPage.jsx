@@ -421,14 +421,16 @@ export default function LedgerPage() {
                   onClick={() => setTypeFilter(filter.id)}
                   className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors ${
                     active
-                      ? "border-[#2DD4BF]/50 bg-[#1C2D33] text-[#2DD4BF]"
+                      ? "border-teal-300 bg-teal-50 text-teal-800 dark:border-[#2DD4BF]/50 dark:bg-[#1C2D33] dark:text-[#2DD4BF]"
                       : "border-fin-border bg-fin-card text-fin-secondary hover:border-fin-borderBtn hover:text-fin-primary"
                   }`}
                 >
                   <span>{filter.label}</span>
                   <span
                     className={`rounded px-1 py-0.5 font-mono text-[10px] leading-none ${
-                      active ? "bg-[#2DD4BF]/15 text-[#5EEAD4]" : "bg-fin-inset text-fin-muted"
+                      active
+                        ? "bg-teal-100 text-teal-900 dark:bg-[#2DD4BF]/15 dark:text-[#5EEAD4]"
+                        : "bg-fin-inset text-fin-muted"
                     }`}
                   >
                     {filterCounts[filter.id]}

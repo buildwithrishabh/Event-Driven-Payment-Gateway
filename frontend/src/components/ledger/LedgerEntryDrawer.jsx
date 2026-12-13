@@ -88,7 +88,7 @@ export default function LedgerEntryDrawer({
         type="button"
         aria-label="Close transaction drawer"
         onClick={onClose}
-        className="fixed inset-0 bg-black/60 backdrop-blur-[2px] transition-opacity"
+        className="fixed inset-0 bg-slate-900/50 dark:bg-black/60 backdrop-blur-[2px] transition-opacity"
       />
 
       {/* Drawer Panel */}
@@ -100,8 +100,8 @@ export default function LedgerEntryDrawer({
               <span
                 className={`grid h-7 w-7 shrink-0 place-items-center rounded-md border ${
                   isCredit
-                    ? "border-emerald-500/25 bg-emerald-500/10 text-[#34D399]"
-                    : "border-rose-500/25 bg-rose-500/10 text-[#FB7185]"
+                    ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#34D399]"
+                    : "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-[#FB7185]"
                 }`}
               >
                 {isCredit ? (
@@ -139,14 +139,14 @@ export default function LedgerEntryDrawer({
               <span className="text-[11px] font-medium uppercase tracking-wider text-fin-muted">
                 Ledger impact
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-[#34D399]">
+              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#34D399]">
                 <CheckCircle2 className="h-3 w-3" />
                 Posted
               </span>
             </div>
             <p
               className={`mt-2 text-2xl font-bold tracking-tight tabular-nums ${
-                isCredit ? "text-[#34D399]" : "text-[#FB7185]"
+                isCredit ? "text-emerald-700 dark:text-[#34D399]" : "text-rose-600 dark:text-[#FB7185]"
               }`}
             >
               {isCredit ? "+" : "-"}
@@ -184,7 +184,7 @@ export default function LedgerEntryDrawer({
                 {paymentRefId && (
                   <InfoRow label="Payment Reference">
                     <div className="flex items-center justify-end gap-1.5">
-                      <span className="font-mono text-xs text-[#2DD4BF]">
+                      <span className="font-mono text-xs text-[#0D9488] dark:text-[#2DD4BF]">
                         {shortId(paymentRefId)}
                       </span>
                       <CopyButton
@@ -289,7 +289,7 @@ export default function LedgerEntryDrawer({
                       </div>
                       <span
                         className={`shrink-0 text-xs font-bold tabular-nums ${
-                          relIsCredit ? "text-[#34D399]" : "text-[#FB7185]"
+                          relIsCredit ? "text-emerald-700 dark:text-[#34D399]" : "text-rose-600 dark:text-[#FB7185]"
                         }`}
                       >
                         {relIsCredit ? "+" : "-"}

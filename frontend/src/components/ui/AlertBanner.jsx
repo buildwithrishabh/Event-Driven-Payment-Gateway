@@ -2,32 +2,36 @@ import { AlertCircle, CheckCircle2, Info, AlertTriangle } from "lucide-react";
 
 const TONES = {
   error: {
-    container: "border-rose-500/25 bg-rose-500/[0.07]",
+    container:
+      "border-rose-200 bg-rose-50 dark:border-rose-500/25 dark:bg-rose-500/[0.08]",
     icon: AlertCircle,
-    iconColor: "text-[#FB7185]",
-    titleColor: "text-fin-primary",
-    descColor: "text-rose-200/85",
+    iconColor: "text-rose-600 dark:text-[#FB7185]",
+    titleColor: "text-rose-900 dark:text-fin-primary",
+    descColor: "text-rose-700 dark:text-rose-200/85",
   },
   warning: {
-    container: "border-amber-500/25 bg-amber-500/[0.07]",
+    container:
+      "border-amber-200 bg-amber-50 dark:border-amber-500/25 dark:bg-amber-500/[0.08]",
     icon: AlertTriangle,
-    iconColor: "text-[#FBBF24]",
-    titleColor: "text-fin-primary",
-    descColor: "text-amber-200/85",
+    iconColor: "text-amber-600 dark:text-[#FBBF24]",
+    titleColor: "text-amber-900 dark:text-fin-primary",
+    descColor: "text-amber-800 dark:text-amber-200/85",
   },
   success: {
-    container: "border-emerald-500/25 bg-emerald-500/[0.08]",
+    container:
+      "border-emerald-200 bg-emerald-50 dark:border-emerald-500/25 dark:bg-emerald-500/[0.08]",
     icon: CheckCircle2,
-    iconColor: "text-[#34D399]",
-    titleColor: "text-fin-primary",
-    descColor: "text-emerald-200/85",
+    iconColor: "text-emerald-600 dark:text-[#34D399]",
+    titleColor: "text-emerald-900 dark:text-fin-primary",
+    descColor: "text-emerald-800 dark:text-emerald-200/85",
   },
   info: {
-    container: "border-teal-400/25 bg-teal-400/[0.06]",
+    container:
+      "border-teal-200 bg-teal-50 dark:border-teal-400/25 dark:bg-teal-400/[0.07]",
     icon: Info,
-    iconColor: "text-[#2DD4BF]",
-    titleColor: "text-fin-primary",
-    descColor: "text-fin-secondary",
+    iconColor: "text-teal-700 dark:text-[#2DD4BF]",
+    titleColor: "text-teal-950 dark:text-fin-primary",
+    descColor: "text-teal-800 dark:text-fin-secondary",
   },
 };
 
@@ -48,7 +52,7 @@ export default function AlertBanner({
   return (
     <div
       role={tone === "error" ? "alert" : undefined}
-      className={`flex flex-wrap items-center justify-between gap-3 rounded-[0.625rem] border px-4 py-3.5 ${cfg.container} ${className}`}
+      className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3.5 ${cfg.container} ${className}`}
     >
       <div className="flex min-w-0 items-start gap-3">
         <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${cfg.iconColor}`} aria-hidden="true" />

@@ -46,7 +46,7 @@ export default function PasswordConfirmModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 animate-fade-in overflow-y-auto">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/75 backdrop-blur-sm transition-opacity"
+        className="fixed inset-0 bg-slate-900/50 dark:bg-black/75 backdrop-blur-sm transition-opacity"
         onClick={() => {
           if (!loading) onClose();
         }}
@@ -106,8 +106,8 @@ export default function PasswordConfirmModal({
           <div
             className={`rounded-lg border px-3.5 py-2.5 text-xs leading-relaxed ${
               isRevoke
-                ? "border-rose-500/25 bg-rose-500/[0.07] text-rose-200/90"
-                : "border-amber-500/25 bg-amber-500/[0.07] text-amber-200/90"
+                ? "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/25 dark:bg-rose-500/[0.07] dark:text-rose-200/90"
+                : "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-500/25 dark:bg-amber-500/[0.07] dark:text-amber-200/90"
             }`}
           >
             {isRevoke

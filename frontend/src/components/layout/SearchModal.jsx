@@ -108,7 +108,7 @@ export default function SearchModal({ isOpen, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-4 sm:pt-24 px-3 sm:px-4 pb-4 bg-black/75 backdrop-blur-md animate-fade-in"
+      className="fixed inset-0 z-50 flex items-start justify-center pt-4 sm:pt-24 px-3 sm:px-4 pb-4 bg-slate-900/50 dark:bg-black/75 backdrop-blur-md animate-fade-in"
       onClick={onClose}
       role="presentation"
     >
@@ -116,12 +116,12 @@ export default function SearchModal({ isOpen, onClose }) {
         role="dialog"
         aria-modal="true"
         aria-label="Search payments or pages"
-        className="w-full max-w-xl max-h-[85dvh] flex flex-col overflow-hidden rounded-xl border border-[#282A30] bg-[#16171A] shadow-pop transition-all"
+        className="w-full max-w-xl max-h-[85dvh] flex flex-col overflow-hidden rounded-xl border border-fin-border bg-fin-card shadow-xl transition-all"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Search header */}
-        <div className="relative flex items-center border-b border-[#232529] px-4 py-3 bg-[#111215]">
-          <Search className="h-4 w-4 text-[#71717A] mr-3 shrink-0" />
+        <div className="relative flex items-center border-b border-fin-border px-4 py-3 bg-fin-inset/60">
+          <Search className="h-4 w-4 text-fin-muted mr-3 shrink-0" />
           <form onSubmit={handleDirectLookup} className="flex-1">
             <input
               ref={inputRef}
@@ -129,20 +129,20 @@ export default function SearchModal({ isOpen, onClose }) {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search pages, recent payments, or paste a payment ID..."
-              className="w-full bg-transparent text-base sm:text-sm text-[#F4F4F5] placeholder:text-[#71717A] focus:outline-none"
+              className="w-full bg-transparent text-base sm:text-sm text-fin-primary placeholder:text-fin-muted focus:outline-none focus:shadow-none"
             />
           </form>
           {query && (
             <button
               type="button"
               onClick={() => setQuery("")}
-              className="rounded-lg p-1 text-[#8E8E93] hover:bg-[#232529] hover:text-[#F4F4F5]"
+              className="rounded-lg p-1 text-fin-muted hover:bg-fin-inset hover:text-fin-primary"
               aria-label="Clear search"
             >
               <X className="h-4 w-4" />
             </button>
           )}
-          <kbd className="hidden sm:inline-block ml-2 rounded border border-[#2D3037] bg-[#18191D] px-1.5 py-0.5 text-[10px] font-medium text-[#71717A]">
+          <kbd className="hidden sm:inline-block ml-2 rounded border border-fin-border bg-fin-card px-1.5 py-0.5 text-[10px] font-medium text-fin-muted">
             ESC
           </kbd>
         </div>
@@ -154,21 +154,21 @@ export default function SearchModal({ isOpen, onClose }) {
             <button
               type="button"
               onClick={handleDirectLookup}
-              className="flex w-full items-center justify-between rounded-lg p-3 text-left bg-teal-400/10 border border-teal-400/25 text-[#5EEAD4] hover:bg-teal-400/15 transition-colors"
+              className="flex w-full items-center justify-between rounded-lg p-3 text-left bg-teal-50 border border-teal-200 text-teal-800 hover:bg-teal-100/70 dark:bg-teal-400/10 dark:border-teal-400/25 dark:text-[#5EEAD4] dark:hover:bg-teal-400/15 transition-colors"
             >
               <div className="flex items-center gap-2.5">
-                <Search className="h-4 w-4 text-[#2DD4BF] shrink-0" />
+                <Search className="h-4 w-4 text-[#0D9488] dark:text-[#2DD4BF] shrink-0" />
                 <span className="text-xs font-medium">
                   Look up payment ID: <strong className="font-mono text-fin-primary">{q}</strong>
                 </span>
               </div>
-              <ArrowRight className="h-4 w-4 text-[#2DD4BF]" />
+              <ArrowRight className="h-4 w-4 text-[#0D9488] dark:text-[#2DD4BF]" />
             </button>
           )}
 
           {/* Pages */}
           <div>
-            <p className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#636366]">
+            <p className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-fin-muted">
               Quick Navigation
             </p>
             <div className="space-y-0.5">
@@ -179,13 +179,13 @@ export default function SearchModal({ isOpen, onClose }) {
                     key={page.path}
                     type="button"
                     onClick={() => handleSelectPage(page.path)}
-                    className="flex min-h-[44px] sm:min-h-0 w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-medium text-[#D4D4D8] hover:bg-[#1C1D21] hover:text-[#FFFFFF] transition-colors"
+                    className="flex min-h-[44px] sm:min-h-0 w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-medium text-fin-primary hover:bg-fin-inset transition-colors"
                   >
                     <div className="flex items-center gap-2.5">
-                      <Icon className="h-4 w-4 text-[#71717A]" />
+                      <Icon className="h-4 w-4 text-fin-muted" />
                       <span>{page.title}</span>
                     </div>
-                    <span className="text-[10px] font-mono text-[#636366]">{page.path}</span>
+                    <span className="text-[10px] font-mono text-fin-muted">{page.path}</span>
                   </button>
                 );
               })}
@@ -195,7 +195,7 @@ export default function SearchModal({ isOpen, onClose }) {
           {/* Recent Payments in this session */}
           {matchedPayments.length > 0 && (
             <div>
-              <p className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#636366]">
+              <p className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-fin-muted">
                 Recent payments ({matchedPayments.length})
               </p>
               <div className="space-y-1">
@@ -206,22 +206,22 @@ export default function SearchModal({ isOpen, onClose }) {
                       key={payment.paymentId}
                       type="button"
                       onClick={() => handleSelectPayment(payment.paymentId)}
-                      className="flex w-full items-center justify-between rounded-lg p-2.5 text-left border border-[#232529] bg-[#111215] hover:border-[#33363D] hover:bg-[#151619] transition-colors group"
+                      className="flex w-full items-center justify-between rounded-lg p-2.5 text-left border border-fin-border bg-fin-canvas hover:border-fin-borderBtn hover:bg-fin-inset transition-colors group"
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-xs font-semibold text-[#E4E4E7] group-hover:text-indigo-400">
+                          <span className="font-mono text-xs font-semibold text-fin-primary group-hover:text-[#0D9488] dark:group-hover:text-[#2DD4BF]">
                             {shortId(payment.paymentId)}
                           </span>
                           <span className={`rounded border px-1.5 py-0.5 text-[10px] font-medium ${st.className}`}>
                             {st.label}
                           </span>
                         </div>
-                        <p className="mt-0.5 truncate text-[11px] text-[#8E8E93]">
+                        <p className="mt-0.5 truncate text-[11px] text-fin-muted">
                           {payment.customerEmail || "No email"} · {timeAgo(payment.createdAt)}
                         </p>
                       </div>
-                      <span className="font-mono text-xs font-semibold text-[#F4F4F5]">
+                      <span className="font-mono text-xs font-semibold text-fin-primary">
                         {formatMoney(payment.amount, payment.currency)}
                       </span>
                     </button>
@@ -232,13 +232,13 @@ export default function SearchModal({ isOpen, onClose }) {
           )}
 
           {q && !looksLikePaymentId && matchedPages.length === 0 && matchedPayments.length === 0 && (
-            <p className="px-3 py-6 text-center text-sm text-[#8E8E93]">No matching pages or saved payments.</p>
+            <p className="px-3 py-6 text-center text-sm text-fin-muted">No matching pages or saved payments.</p>
           )}
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between border-t border-[#232529] bg-[#111215] px-4 py-2 text-[11px] text-[#71717A]">
-          <span>Tip: Press <strong className="text-[#A1A1AA]">⌘K</strong> anytime to open search</span>
+        <div className="flex items-center justify-between border-t border-fin-border bg-fin-inset/60 px-4 py-2 text-[11px] text-fin-muted">
+          <span>Tip: Press <strong className="text-fin-primary">Ctrl K</strong> anytime to open search</span>
         </div>
       </div>
     </div>

@@ -15,11 +15,26 @@ export const PAYMENT_STATUS = {
 };
 
 export const PAYMENT_STATUS_STYLES = {
-  CREATED: { label: "Created", className: "border-fin-border bg-fin-inset text-fin-secondary" },
-  PROCESSING: { label: "Processing", className: "border-amber-500/25 bg-amber-500/10 text-[#FBBF24]" },
-  SUCCEEDED: { label: "Succeeded", className: "border-emerald-500/25 bg-emerald-500/10 text-[#34D399]" },
-  FAILED: { label: "Failed", className: "border-rose-500/25 bg-rose-500/10 text-[#FB7185]" },
-  CANCELLED: { label: "Cancelled", className: "border-fin-border bg-fin-inset text-fin-muted" },
+  CREATED: {
+    label: "Created",
+    className: "border-slate-200 bg-slate-100 text-slate-700 dark:border-fin-border dark:bg-fin-inset dark:text-fin-secondary",
+  },
+  PROCESSING: {
+    label: "Processing",
+    className: "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-[#FBBF24]",
+  },
+  SUCCEEDED: {
+    label: "Succeeded",
+    className: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#34D399]",
+  },
+  FAILED: {
+    label: "Failed",
+    className: "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-[#FB7185]",
+  },
+  CANCELLED: {
+    label: "Cancelled",
+    className: "border-slate-200 bg-slate-100 text-slate-500 dark:border-fin-border dark:bg-fin-inset dark:text-fin-muted",
+  },
 };
 
 /* -------------------------------------------------------------------------- */
@@ -33,57 +48,141 @@ export const REFUND_STATUS = {
 };
 
 export const REFUND_STATUS_STYLES = {
-  PENDING: { label: "Pending", className: "border-amber-500/25 bg-amber-500/10 text-[#FBBF24]" },
-  PROCESSING: { label: "Processing", className: "border-sky-500/25 bg-sky-500/10 text-[#38BDF8]" },
-  SUCCEEDED: { label: "Succeeded", className: "border-emerald-500/25 bg-emerald-500/10 text-[#34D399]" },
-  FAILED: { label: "Failed", className: "border-rose-500/25 bg-rose-500/10 text-[#FB7185]" },
+  PENDING: {
+    label: "Pending",
+    className: "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-[#FBBF24]",
+  },
+  PROCESSING: {
+    label: "Processing",
+    className: "border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-500/25 dark:bg-sky-500/10 dark:text-[#38BDF8]",
+  },
+  SUCCEEDED: {
+    label: "Succeeded",
+    className: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#34D399]",
+  },
+  FAILED: {
+    label: "Failed",
+    className: "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-[#FB7185]",
+  },
 };
 
 export const PAYMENT_REFUND_STATUS_STYLES = {
-  NONE: { label: "Not Refunded", className: "border-fin-border bg-fin-inset text-fin-secondary" },
-  PARTIAL: { label: "Partially Refunded", className: "border-amber-500/25 bg-amber-500/10 text-[#FBBF24]" },
-  FULL: { label: "Fully Refunded", className: "border-teal-400/25 bg-teal-400/10 text-[#2DD4BF]" },
+  NONE: {
+    label: "Not Refunded",
+    className: "border-slate-200 bg-slate-100 text-slate-700 dark:border-fin-border dark:bg-fin-inset dark:text-fin-secondary",
+  },
+  PARTIAL: {
+    label: "Partially Refunded",
+    className: "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-[#FBBF24]",
+  },
+  FULL: {
+    label: "Fully Refunded",
+    className: "border-teal-200 bg-teal-50 text-teal-700 dark:border-teal-400/25 dark:bg-teal-400/10 dark:text-[#2DD4BF]",
+  },
 };
 
 export const MERCHANT_STATUS_STYLES = {
-  ACTIVE: { label: "Active", className: "border-emerald-500/25 bg-emerald-500/10 text-[#34D399]" },
-  SUSPENDED: { label: "Suspended", className: "border-rose-500/25 bg-rose-500/10 text-[#FB7185]" },
+  ACTIVE: {
+    label: "Active",
+    className: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#34D399]",
+  },
+  SUSPENDED: {
+    label: "Suspended",
+    className: "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-[#FB7185]",
+  },
 };
 
 export const LEDGER_TYPE_STYLES = {
-  CREDIT: { label: "Credit", className: "border-emerald-500/25 bg-emerald-500/10 text-[#34D399]" },
-  DEBIT: { label: "Debit", className: "border-rose-500/25 bg-rose-500/10 text-[#FB7185]" },
+  CREDIT: {
+    label: "Credit",
+    className: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#34D399]",
+  },
+  DEBIT: {
+    label: "Debit",
+    className: "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-[#FB7185]",
+  },
 };
 
 export const LEDGER_CATEGORY_STYLES = {
-  PAYMENT_CREDIT: { label: "Payment", className: "border-emerald-500/25 bg-emerald-500/10 text-[#34D399]" },
-  PLATFORM_FEE: { label: "Platform Fee", className: "border-amber-500/25 bg-amber-500/10 text-[#FBBF24]" },
-  REFUND_DEBIT: { label: "Refund", className: "border-rose-500/25 bg-rose-500/10 text-[#FB7185]" },
-  SETTLEMENT_PAYOUT: { label: "Settlement", className: "border-sky-500/25 bg-sky-500/10 text-[#38BDF8]" },
+  PAYMENT_CREDIT: {
+    label: "Payment",
+    className: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#34D399]",
+  },
+  PLATFORM_FEE: {
+    label: "Platform Fee",
+    className: "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-[#FBBF24]",
+  },
+  REFUND_DEBIT: {
+    label: "Refund",
+    className: "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-[#FB7185]",
+  },
+  SETTLEMENT_PAYOUT: {
+    label: "Settlement",
+    className: "border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-500/25 dark:bg-sky-500/10 dark:text-[#38BDF8]",
+  },
 };
 
 export const KYC_STATUS_STYLES = {
-  PENDING: { label: "Pending Review", className: "border-amber-500/25 bg-amber-500/10 text-[#FBBF24]" },
-  VERIFIED: { label: "Verified", className: "border-emerald-500/25 bg-emerald-500/10 text-[#34D399]" },
-  REJECTED: { label: "Rejected", className: "border-rose-500/25 bg-rose-500/10 text-[#FB7185]" },
+  PENDING: {
+    label: "Pending Review",
+    className: "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-[#FBBF24]",
+  },
+  VERIFIED: {
+    label: "Verified",
+    className: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#34D399]",
+  },
+  REJECTED: {
+    label: "Rejected",
+    className: "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-[#FB7185]",
+  },
 };
 
 export const SETTLEMENT_STATUS_STYLES = {
-  PENDING: { label: "Pending", className: "border-amber-500/25 bg-amber-500/10 text-[#FBBF24]" },
-  PROCESSING: { label: "Processing", className: "border-sky-500/25 bg-sky-500/10 text-[#38BDF8]" },
-  SUCCEEDED: { label: "Succeeded", className: "border-emerald-500/25 bg-emerald-500/10 text-[#34D399]" },
-  FAILED: { label: "Failed", className: "border-rose-500/25 bg-rose-500/10 text-[#FB7185]" },
-  REVERSED: { label: "Reversed", className: "border-fin-border bg-fin-inset text-fin-secondary" },
+  PENDING: {
+    label: "Pending",
+    className: "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-[#FBBF24]",
+  },
+  PROCESSING: {
+    label: "Processing",
+    className: "border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-500/25 dark:bg-sky-500/10 dark:text-[#38BDF8]",
+  },
+  SUCCEEDED: {
+    label: "Succeeded",
+    className: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#34D399]",
+  },
+  FAILED: {
+    label: "Failed",
+    className: "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-[#FB7185]",
+  },
+  REVERSED: {
+    label: "Reversed",
+    className: "border-slate-200 bg-slate-100 text-slate-700 dark:border-fin-border dark:bg-fin-inset dark:text-fin-secondary",
+  },
 };
 
 export const WEBHOOK_STATUS_STYLES = {
-  PENDING: { label: "Pending", className: "border-amber-500/25 bg-amber-500/10 text-[#FBBF24]" },
-  SUCCESS: { label: "Success", className: "border-emerald-500/25 bg-emerald-500/10 text-[#34D399]" },
-  FAILED: { label: "Failed", className: "border-rose-500/25 bg-rose-500/10 text-[#FB7185]" },
+  PENDING: {
+    label: "Pending",
+    className: "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-[#FBBF24]",
+  },
+  SUCCESS: {
+    label: "Success",
+    className: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#34D399]",
+  },
+  FAILED: {
+    label: "Failed",
+    className: "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-[#FB7185]",
+  },
 };
 
 export function statusStyle(map, status) {
-  return map[status] || { label: status || "Unknown", className: "border-fin-border bg-fin-inset text-fin-secondary" };
+  return (
+    map[status] || {
+      label: status || "Unknown",
+      className:
+        "border-slate-200 bg-slate-100 text-slate-700 dark:border-fin-border dark:bg-fin-inset dark:text-fin-secondary",
+    }
+  );
 }
 
 /* -------------------------------------------------------------------------- */
@@ -92,22 +191,32 @@ export function statusStyle(map, status) {
 export const CURRENCIES = ["INR"];
 
 /* -------------------------------------------------------------------------- */
-/* Navigation                                                                  */
+/* Navigation (Grouped for clear fintech hierarchy)                            */
 /* -------------------------------------------------------------------------- */
-export const NAV_ITEMS = [
-  { to: "/", label: "Overview", icon: "LayoutDashboard", end: true },
-  { to: "/analytics", label: "Analytics", icon: "BarChart3" },
-  { to: "/payments", label: "Payments", icon: "CreditCard" },
-  { to: "/refunds", label: "Refunds", icon: "RotateCcw" },
-  { to: "/settlements", label: "Settlements", icon: "Landmark" },
-  { to: "/ledger", label: "Ledger", icon: "BookText" },
-  { to: "/settings", label: "Settings", icon: "Settings" },
+export const NAV_GROUPS = [
+  {
+    label: "Overview",
+    items: [
+      { to: "/", label: "Dashboard", icon: "LayoutDashboard", end: true },
+      { to: "/analytics", label: "Analytics", icon: "BarChart3" },
+    ],
+  },
+  {
+    label: "Payments",
+    items: [
+      { to: "/payments", label: "Payments", icon: "CreditCard" },
+      { to: "/refunds", label: "Refunds", icon: "RotateCcw" },
+      { to: "/settlements", label: "Settlements", icon: "Landmark" },
+      { to: "/ledger", label: "Balance Activity", icon: "BookText" },
+    ],
+  },
+  {
+    label: "Account",
+    items: [{ to: "/settings", label: "Settings", icon: "Settings" }],
+  },
 ];
 
-export const DEV_NAV_ITEMS = [
-  { to: "/webhooks", label: "Webhooks", icon: "Webhook" },
-  { to: "/api", label: "API Reference", icon: "Code2" },
-];
+export const NAV_ITEMS = NAV_GROUPS.flatMap((g) => g.items);
 
 /* -------------------------------------------------------------------------- */
 /* Every endpoint actually shipped by the backend, for the API reference page. */

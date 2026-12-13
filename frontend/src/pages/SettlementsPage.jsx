@@ -141,7 +141,7 @@ export default function SettlementsPage() {
           action={
             <Link
               to="/settings?tab=bank"
-              className="text-xs font-semibold text-[#FBBF24] hover:underline"
+              className="text-xs font-semibold text-amber-800 hover:underline dark:text-[#FBBF24]"
             >
               Manage Bank &amp; KYC →
             </Link>
@@ -253,7 +253,7 @@ export default function SettlementsPage() {
                   onClick={() => setStatusFilter(f.id)}
                   className={`rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors ${
                     active
-                      ? "border-[#2DD4BF]/50 bg-[#1C2D33] text-[#2DD4BF]"
+                      ? "border-teal-300 bg-teal-50 text-teal-800 dark:border-[#2DD4BF]/50 dark:bg-[#1C2D33] dark:text-[#2DD4BF]"
                       : "border-fin-border bg-fin-card text-fin-secondary hover:border-fin-borderBtn hover:text-fin-primary"
                   }`}
                 >
@@ -327,7 +327,7 @@ export default function SettlementsPage() {
                         </span>
                       </div>
                       {s.failureReason && (
-                        <p className="text-[11px] text-[#FB7185]">{s.failureReason}</p>
+                        <p className="text-[11px] text-rose-600 dark:text-[#FB7185]">{s.failureReason}</p>
                       )}
                     </div>
                   );
@@ -366,7 +366,7 @@ export default function SettlementsPage() {
                           <td className="px-5 py-3.5">
                             <span className={`chip ${style.className}`}>{style.label}</span>
                             {s.failureReason && (
-                              <p className="mt-1 text-[11px] text-[#FB7185]">{s.failureReason}</p>
+                              <p className="mt-1 text-[11px] text-rose-600 dark:text-[#FB7185]">{s.failureReason}</p>
                             )}
                           </td>
                           <td className="whitespace-nowrap px-5 py-3.5 text-right text-xs font-bold text-fin-primary tabular-nums">

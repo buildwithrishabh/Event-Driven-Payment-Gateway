@@ -306,7 +306,7 @@ export default function ConnectPage() {
                 <span className="h-1.5 w-1.5 rounded-full bg-[#34D399] animate-pulse" />
                 Powered by Razorpay · Live &amp; Test Ready
               </div>
-              <h1 className="text-3xl font-semibold tracking-[-0.03em] leading-[1.08] text-[#FAFAFA] xl:text-[2.25rem]">
+              <h1 className="text-3xl font-semibold tracking-[-0.03em] leading-[1.08] text-fin-primary xl:text-[2.25rem]">
                 Simple checkout links and clear payment tracking.
               </h1>
             </div>
@@ -338,7 +338,7 @@ export default function ConnectPage() {
                       UTR 431908271645 · Partial refund
                     </p>
                   </div>
-                  <span className="font-mono text-xs font-medium tabular-nums text-[#FB7185]">
+                  <span className="font-mono text-xs font-medium tabular-nums text-rose-600 dark:text-[#FB7185]">
                     -₹500<span className="opacity-60">.00</span>
                   </span>
                 </div>
@@ -346,10 +346,10 @@ export default function ConnectPage() {
             </div>
 
             {/* 3 Technical Guarantees */}
-            <ul className="space-y-2.5 border-t border-white/[0.07] pt-5">
+            <ul className="space-y-2.5 border-t border-fin-border pt-5">
               {GUARANTEES.map((item) => (
-                <li key={item} className="flex items-center gap-2.5 text-xs text-zinc-400">
-                  <span className="h-1 w-1 shrink-0 rounded-full bg-zinc-500" />
+                <li key={item} className="flex items-center gap-2.5 text-xs text-fin-secondary">
+                  <span className="h-1 w-1 shrink-0 rounded-full bg-fin-muted" />
                   <span>{item}</span>
                 </li>
               ))}
@@ -362,11 +362,11 @@ export default function ConnectPage() {
             style={{ animationDelay: "80ms" }}
           >
             <div className="mb-6 lg:hidden">
-              <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/[0.07] bg-[#111114] px-2.5 py-1 text-[11px] font-medium text-zinc-300">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-fin-border bg-fin-card px-2.5 py-1 text-[11px] font-medium text-fin-secondary">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400" />
                 Razorpay Live &amp; Test Mode Ready
               </div>
-              <h1 className="text-2xl font-semibold tracking-[-0.03em] leading-[1.08] text-[#FAFAFA]">
+              <h1 className="text-2xl font-semibold tracking-[-0.03em] leading-[1.08] text-fin-primary">
                 Merchant ledger &amp; checkout control.
               </h1>
             </div>
@@ -397,7 +397,7 @@ export default function ConnectPage() {
                     onClick={() => setTab("login")}
                     className={`flex min-h-[40px] sm:min-h-[38px] items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                       tab === "login"
-                        ? "bg-fin-navActive text-fin-primary border-l-2 border-[#2DD4BF]"
+                        ? "bg-fin-card text-fin-primary border border-teal-200 shadow-xs dark:bg-fin-navActive dark:border-transparent dark:border-l-2 dark:border-l-[#2DD4BF]"
                         : "text-fin-secondary hover:text-fin-primary"
                     }`}
                   >
@@ -411,7 +411,7 @@ export default function ConnectPage() {
                     onClick={() => setTab("register")}
                     className={`flex min-h-[40px] sm:min-h-[38px] items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                       tab === "register"
-                        ? "bg-fin-navActive text-fin-primary border-l-2 border-[#2DD4BF]"
+                        ? "bg-fin-card text-fin-primary border border-teal-200 shadow-xs dark:bg-fin-navActive dark:border-transparent dark:border-l-2 dark:border-l-[#2DD4BF]"
                         : "text-fin-secondary hover:text-fin-primary"
                     }`}
                   >

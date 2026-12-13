@@ -147,13 +147,15 @@ export default function RefundsPage() {
     const interval = setInterval(async () => {
       try {
         if (directResult.type === "single") {
-          const { refund } = await getRefund(directLookupId.trim(), accessToken);
-          if (refund) {
+          const { data } = await getRefund(directLookupId.trim(), accessToken);
+          const refund = data?.refund || data;
+          if (refund?._id) {
             setDirectResult({ type: "single", item: refund });
           }
         } else if (directResult.type === "payment") {
-          const { refunds } = await getPaymentRefunds(directLookupId.trim(), accessToken);
-          if (refunds) {
+          const { data } = await getPaymentRefunds(directLookupId.trim(), accessToken);
+          const refunds = data?.refunds || data?.data;
+          if (Array.isArray(refunds)) {
             setDirectResult({ type: "payment", list: refunds, paymentId: directLookupId.trim() });
           }
         }
@@ -177,8 +179,9 @@ export default function RefundsPage() {
     try {
       // First attempt single refund lookup
       try {
-        const { refund } = await getRefund(id, accessToken);
-        if (refund) {
+        const { data } = await getRefund(id, accessToken);
+        const refund = data?.refund || data;
+        if (refund?._id) {
           setDirectResult({ type: "single", item: refund });
           toast.success("Refund found", `Refund ${shortId(refund._id)}`);
           return;
@@ -186,8 +189,9 @@ export default function RefundsPage() {
       } catch (singleErr) {
         // If not found as refund ID, try looking up as payment ID
         try {
-          const { refunds } = await getPaymentRefunds(id, accessToken);
-          if (refunds && refunds.length > 0) {
+          const { data } = await getPaymentRefunds(id, accessToken);
+          const refunds = data?.refunds || data?.data;
+          if (Array.isArray(refunds) && refunds.length > 0) {
             setDirectResult({ type: "payment", list: refunds, paymentId: id });
             toast.success("Payment refunds found", `Found ${refunds.length} refund(s)`);
             return;
@@ -289,7 +293,7 @@ export default function RefundsPage() {
             <div className="flex w-full items-center gap-2 sm:w-auto">
               <select
                 aria-label="Filter refunds by status"
-                className="input h-10 w-full rounded-lg border-[#26282E] bg-[#16171A] px-3 py-0 text-xs text-[#F4F4F5] sm:h-8 sm:w-auto sm:min-h-0"
+                className="input h-10 w-full rounded-lg border-fin-border bg-fin-card px-3 py-0 text-xs text-fin-primary sm:h-8 sm:w-auto sm:min-h-0"
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
               >
@@ -304,10 +308,10 @@ export default function RefundsPage() {
         />
 
         {/* Unified Filter & Direct Lookup Toolbar */}
-        <div className="space-y-3 border-b border-[#232529] bg-[#111215] px-4 py-3.5 sm:px-5">
+        <div className="space-y-3 border-b border-fin-border bg-fin-inset/40 px-4 py-3.5 sm:px-5">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
             <div className="relative min-w-0 flex-1">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-fin-muted" />
               <input
                 className="input pl-9 text-xs sm:text-sm"
                 value={search}
@@ -355,7 +359,7 @@ export default function RefundsPage() {
                 <button
                   type="button"
                   onClick={() => setDirectResult(null)}
-                  className="text-xs font-medium text-zinc-400 transition-colors hover:text-white"
+                  className="text-xs font-medium text-fin-muted transition-colors hover:text-fin-primary"
                 >
                   Dismiss
                 </button>
@@ -364,23 +368,23 @@ export default function RefundsPage() {
               {directResult.type === "single" ? (
                 <div className="grid gap-3 text-xs sm:grid-cols-4">
                   <div>
-                    <span className="block font-mono text-[11px] uppercase tracking-wider text-zinc-500">
+                    <span className="block font-mono text-[11px] uppercase tracking-wider text-fin-muted">
                       Refund ID
                     </span>
-                    <span className="break-all font-mono font-semibold text-[#2DD4BF]">
+                    <span className="break-all font-mono font-semibold text-[#0D9488] dark:text-[#2DD4BF]">
                       {directResult.item._id}
                     </span>
                   </div>
                   <div>
-                    <span className="block font-mono text-[11px] uppercase tracking-wider text-zinc-500">
+                    <span className="block font-mono text-[11px] uppercase tracking-wider text-fin-muted">
                       Amount
                     </span>
-                    <span className="font-bold text-[#F4F4F5]">
+                    <span className="font-bold text-fin-primary">
                       {formatMoney(directResult.item.amount, directResult.item.currency)}
                     </span>
                   </div>
                   <div>
-                    <span className="block font-mono text-[11px] uppercase tracking-wider text-zinc-500">
+                    <span className="block font-mono text-[11px] uppercase tracking-wider text-fin-muted">
                       Status
                     </span>
                     <span
@@ -392,12 +396,12 @@ export default function RefundsPage() {
                     </span>
                   </div>
                   <div>
-                    <span className="block font-mono text-[11px] uppercase tracking-wider text-zinc-500">
+                    <span className="block font-mono text-[11px] uppercase tracking-wider text-fin-muted">
                       Target Payment
                     </span>
                     <Link
                       to={`/payments/${directResult.item.paymentId}`}
-                      className="font-mono font-semibold text-[#2DD4BF] hover:text-[#5EEAD4] hover:underline"
+                      className="font-mono font-semibold text-[#0D9488] hover:text-[#0F766E] dark:text-[#2DD4BF] dark:hover:text-[#5EEAD4] hover:underline"
                     >
                       {shortId(directResult.item.paymentId)} →
                     </Link>
@@ -408,13 +412,13 @@ export default function RefundsPage() {
                   {directResult.list.map((rfn) => (
                     <div
                       key={rfn._id}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#232529] bg-[#111215] p-2.5 text-xs"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-fin-border bg-fin-inset/60 p-2.5 text-xs"
                     >
                       <div className="flex flex-wrap items-center gap-2.5">
-                        <span className="font-mono font-semibold text-[#2DD4BF]">
+                        <span className="font-mono font-semibold text-[#0D9488] dark:text-[#2DD4BF]">
                           {shortId(rfn._id)}
                         </span>
-                        <span className="font-bold text-[#F4F4F5]">
+                        <span className="font-bold text-fin-primary">
                           {formatMoney(rfn.amount, rfn.currency)}
                         </span>
                         <span
@@ -425,7 +429,7 @@ export default function RefundsPage() {
                           {statusStyle(REFUND_STATUS_STYLES, rfn.status).label}
                         </span>
                       </div>
-                      <span className="font-mono text-[11px] text-zinc-500">
+                      <span className="font-mono text-[11px] text-fin-muted">
                         {formatDateTime(rfn.createdAt)}
                       </span>
                     </div>
@@ -448,7 +452,7 @@ export default function RefundsPage() {
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0 flex-1 space-y-1">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="font-mono text-xs font-semibold text-[#2DD4BF]">
+                            <span className="font-mono text-xs font-semibold text-[#0D9488] dark:text-[#2DD4BF]">
                               {shortId(refund._id)}
                             </span>
                             <CopyButton value={refund._id} showLabel={false} label="Copy refund ID" />
@@ -458,23 +462,23 @@ export default function RefundsPage() {
                             <span>Payment:</span>
                             <Link
                               to={`/payments/${refund.paymentId}`}
-                              className="font-mono font-medium text-[#2DD4BF] hover:text-[#5EEAD4] hover:underline"
+                              className="font-mono font-medium text-[#0D9488] hover:text-[#0F766E] dark:text-[#2DD4BF] dark:hover:text-[#5EEAD4] hover:underline"
                             >
                               {shortId(refund.paymentId)}
                             </Link>
                             <CopyButton value={refund.paymentId} showLabel={false} label="Copy payment ID" />
                           </div>
                           {refund.processorRefundId && (
-                            <p className="truncate font-mono text-[11px] text-zinc-400">
+                            <p className="truncate font-mono text-[11px] text-fin-muted">
                               Ref: {refund.processorRefundId}
                             </p>
                           )}
                         </div>
-                        <span className="shrink-0 text-sm font-bold text-[#F4F4F5] tabular-nums">
+                        <span className="shrink-0 text-sm font-bold text-fin-primary tabular-nums">
                           {formatMoney(refund.amount, refund.currency || "INR")}
                         </span>
                       </div>
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-500">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-fin-muted">
                         <span className="truncate max-w-[200px]">{refund.reason || "requested_by_customer"}</span>
                         <span>{formatDateTime(refund.createdAt)}</span>
                       </div>
@@ -487,7 +491,7 @@ export default function RefundsPage() {
               <div className="hidden overflow-x-auto md:block">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#232529] bg-[#111215] text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                  <tr className="border-b border-fin-border bg-fin-inset/40 text-[11px] font-semibold uppercase tracking-wider text-fin-muted">
                     <th className="px-5 py-3.5">Refund ID</th>
                     <th className="px-5 py-3.5">Payment ID</th>
                     <th className="px-5 py-3.5">Amount</th>
@@ -502,10 +506,10 @@ export default function RefundsPage() {
                   {filteredRefunds.map((refund) => {
                     const st = statusStyle(REFUND_STATUS_STYLES, refund.status);
                     return (
-                      <tr key={refund._id} className="hover:bg-fin-navActive/40 transition-colors">
+                      <tr key={refund._id} className="hover:bg-fin-inset/60 transition-colors">
                         <td className="px-5 py-3.5">
                           <div className="flex items-center gap-1.5">
-                            <span className="font-mono text-xs font-semibold text-[#2DD4BF]">
+                            <span className="font-mono text-xs font-semibold text-[#0D9488] dark:text-[#2DD4BF]">
                               {shortId(refund._id)}
                             </span>
                             <CopyButton value={refund._id} showLabel={false} label="Copy refund ID" />
@@ -515,20 +519,20 @@ export default function RefundsPage() {
                           <div className="flex items-center gap-1.5">
                             <Link
                               to={`/payments/${refund.paymentId}`}
-                              className="font-mono text-xs font-semibold text-[#2DD4BF] hover:text-[#5EEAD4] hover:underline"
+                              className="font-mono text-xs font-semibold text-[#0D9488] hover:text-[#0F766E] dark:text-[#2DD4BF] dark:hover:text-[#5EEAD4] hover:underline"
                             >
                               {shortId(refund.paymentId)}
                             </Link>
                             <CopyButton value={refund.paymentId} showLabel={false} label="Copy payment ID" />
                           </div>
                         </td>
-                        <td className="whitespace-nowrap px-5 py-3.5 text-xs font-bold text-[#F4F4F5]">
+                        <td className="whitespace-nowrap px-5 py-3.5 text-xs font-bold text-fin-primary">
                           {formatMoney(refund.amount, refund.currency || "INR")}
                         </td>
                         <td className="px-5 py-3.5">
                           <span className={`chip ${st.className}`}>{st.label}</span>
                         </td>
-                        <td className="px-5 py-3.5 font-mono text-zinc-300">
+                        <td className="px-5 py-3.5 font-mono text-fin-secondary">
                           {refund.processorRefundId ? (
                             <div className="flex items-center gap-1">
                               <span>{refund.processorRefundId}</span>
@@ -539,19 +543,19 @@ export default function RefundsPage() {
                               />
                             </div>
                           ) : (
-                            <span className="text-zinc-600">—</span>
+                            <span className="text-fin-muted">—</span>
                           )}
                         </td>
-                        <td className="px-5 py-3.5 text-zinc-300 max-w-[200px] truncate" title={refund.reason}>
+                        <td className="px-5 py-3.5 text-fin-secondary max-w-[200px] truncate" title={refund.reason}>
                           {refund.reason || "requested_by_customer"}
                         </td>
-                        <td className="whitespace-nowrap px-5 py-3.5 text-xs text-zinc-400">
+                        <td className="whitespace-nowrap px-5 py-3.5 text-xs text-fin-muted">
                           {formatDateTime(refund.createdAt)}
                         </td>
                         <td className="px-5 py-3.5 text-right whitespace-nowrap">
                           <Link
                             to={`/payments/${refund.paymentId}`}
-                            className="text-xs font-semibold text-[#2DD4BF] hover:text-[#5EEAD4] hover:underline"
+                            className="text-xs font-semibold text-[#0D9488] hover:text-[#0F766E] dark:text-[#2DD4BF] dark:hover:text-[#5EEAD4] hover:underline"
                           >
                             Payment →
                           </Link>

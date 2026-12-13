@@ -89,7 +89,7 @@ export default function PaymentDetailDrawer({ payment, onClose, onRefund }) {
         type="button"
         aria-label="Close payment drawer"
         onClick={onClose}
-        className="fixed inset-0 bg-black/60 backdrop-blur-[2px] transition-opacity"
+        className="fixed inset-0 bg-slate-900/50 dark:bg-black/60 backdrop-blur-[2px] transition-opacity"
       />
 
       {/* Drawer Panel */}
@@ -97,7 +97,7 @@ export default function PaymentDetailDrawer({ payment, onClose, onRefund }) {
         {/* Header */}
         <div className="flex items-start justify-between gap-3 border-b border-fin-border px-5 py-4">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-fin-border bg-fin-inset text-[#2DD4BF]">
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-fin-border bg-fin-inset text-[#0D9488] dark:text-[#2DD4BF]">
               <CreditCard className="h-4 w-4" />
             </span>
             <div className="min-w-0">
@@ -170,7 +170,7 @@ export default function PaymentDetailDrawer({ payment, onClose, onRefund }) {
                 <InfoRow label="Platform Fee">
                   <span
                     className={`text-xs font-semibold tabular-nums ${
-                      feeAmount > 0 ? "text-[#FBBF24]" : "text-fin-muted"
+                      feeAmount > 0 ? "text-amber-700 dark:text-[#FBBF24]" : "text-fin-muted"
                     }`}
                   >
                     {feeAmount > 0
@@ -188,7 +188,7 @@ export default function PaymentDetailDrawer({ payment, onClose, onRefund }) {
                 <InfoRow label="Total Refunded">
                   <span
                     className={`text-xs font-semibold tabular-nums ${
-                      refundedAmount > 0 ? "text-[#FB7185]" : "text-fin-muted"
+                      refundedAmount > 0 ? "text-rose-600 dark:text-[#FB7185]" : "text-fin-muted"
                     }`}
                   >
                     {refundedAmount > 0
@@ -198,7 +198,7 @@ export default function PaymentDetailDrawer({ payment, onClose, onRefund }) {
                 </InfoRow>
                 {canRefund && (
                   <InfoRow label="Refundable Remaining">
-                    <span className="text-xs font-semibold text-[#34D399] tabular-nums">
+                    <span className="text-xs font-semibold text-emerald-700 dark:text-[#34D399] tabular-nums">
                       {formatMoney(refundableRemaining, payment.currency)}
                     </span>
                   </InfoRow>
@@ -233,7 +233,7 @@ export default function PaymentDetailDrawer({ payment, onClose, onRefund }) {
               <dl className="divide-y divide-fin-border">
                 <InfoRow label="Payment ID">
                   <div className="flex items-center justify-end gap-1.5">
-                    <span className="font-mono text-xs text-[#2DD4BF]">
+                    <span className="font-mono text-xs text-[#0D9488] dark:text-[#2DD4BF]">
                       {shortId(paymentId)}
                     </span>
                     <CopyButton
@@ -321,7 +321,7 @@ export default function PaymentDetailDrawer({ payment, onClose, onRefund }) {
                           {formatDateTime(refund.createdAt)}
                         </p>
                       </div>
-                      <span className="shrink-0 text-xs font-bold text-[#FB7185] tabular-nums">
+                      <span className="shrink-0 text-xs font-bold text-rose-600 dark:text-[#FB7185] tabular-nums">
                         -{formatMoney(refund.amount, refund.currency)}
                       </span>
                     </div>

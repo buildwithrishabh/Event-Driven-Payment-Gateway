@@ -2,15 +2,15 @@ import { Link } from "react-router-dom";
 import {
   Activity,
   ArrowRight,
-  Code2,
   CreditCard,
+  Landmark,
   Plus,
   Receipt,
   RefreshCw,
   RotateCcw,
+  Settings,
   TrendingUp,
   Wallet,
-  Webhook,
 } from "lucide-react";
 import { getBalance, getPayments, getSettlements } from "../lib/api.js";
 import { formatMoney, shortId, timeAgo } from "../lib/format.js";
@@ -104,7 +104,7 @@ export default function DashboardPage() {
           action={
             <Link
               to="/settings?tab=bank"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#FBBF24] hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-amber-800 hover:underline dark:text-[#FBBF24]"
             >
               Bank &amp; KYC <ArrowRight className="h-3.5 w-3.5" />
             </Link>
@@ -112,10 +112,10 @@ export default function DashboardPage() {
         />
       )}
 
-      {/* Top Metrics Row: Balanced 3-column grid */}
+      {/* Top Metrics Row: Balanced 4-column grid */}
       {balance.loading && !balanceData ? (
-        <div className="grid gap-4 sm:grid-cols-3">
-          {[0, 1, 2].map((item) => (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[0, 1, 2, 3].map((item) => (
             <SkeletonCard key={item} />
           ))}
         </div>
@@ -173,7 +173,7 @@ export default function DashboardPage() {
             action={
               <Link
                 to="/payments"
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#2DD4BF] hover:text-[#5EEAD4] transition-colors"
+                className="inline-flex items-center gap-1 text-xs font-medium text-[#0D9488] hover:text-[#0F766E] dark:text-[#2DD4BF] dark:hover:text-[#5EEAD4] transition-colors"
               >
                 View all <ArrowRight className="h-3.5 w-3.5" />
               </Link>
@@ -194,7 +194,7 @@ export default function DashboardPage() {
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2">
-                            <span className="font-mono text-xs font-medium text-[#2DD4BF]">
+                            <span className="font-mono text-xs font-medium text-[#0D9488] dark:text-[#2DD4BF]">
                               {shortId(payment.paymentId)}
                             </span>
                             <span className={`chip text-[11px] ${status.className}`}>
@@ -232,7 +232,7 @@ export default function DashboardPage() {
                           <tr key={payment.paymentId} className="hover:bg-fin-navActive/40 transition-colors">
                             <td className="px-5 py-3.5">
                               <Link
-                                className="font-mono text-xs font-medium text-[#2DD4BF] hover:text-[#5EEAD4] hover:underline"
+                                className="font-mono text-xs font-medium text-[#0D9488] hover:text-[#0F766E] dark:text-[#2DD4BF] dark:hover:text-[#5EEAD4] hover:underline"
                                 to={`/payments/${payment.paymentId}`}
                               >
                                 {shortId(payment.paymentId)}
@@ -330,22 +330,22 @@ export default function DashboardPage() {
                 <ArrowRight className="h-3 w-3 text-fin-muted" />
               </Link>
               <Link
-                to="/webhooks"
-                className="flex items-center justify-between px-4 py-3 text-xs text-fin-secondary transition-colors hover:bg-fin-navActive/50 hover:text-fin-primary"
+                to="/settlements"
+                className="flex items-center justify-between px-4 py-3 text-xs text-fin-secondary transition-colors hover:bg-fin-inset hover:text-fin-primary"
               >
                 <div className="flex items-center gap-2.5">
-                  <Webhook className="h-3.5 w-3.5 text-fin-muted" />
-                  <span>Payment Notifications</span>
+                  <Landmark className="h-3.5 w-3.5 text-fin-muted" />
+                  <span>Settlements &amp; Payouts</span>
                 </div>
                 <ArrowRight className="h-3 w-3 text-fin-muted" />
               </Link>
               <Link
-                to="/api"
-                className="flex items-center justify-between px-4 py-3 text-xs text-fin-secondary transition-colors hover:bg-fin-navActive/50 hover:text-fin-primary"
+                to="/settings"
+                className="flex items-center justify-between px-4 py-3 text-xs text-fin-secondary transition-colors hover:bg-fin-inset hover:text-fin-primary"
               >
                 <div className="flex items-center gap-2.5">
-                  <Code2 className="h-3.5 w-3.5 text-fin-muted" />
-                  <span>Developer API Guide</span>
+                  <Settings className="h-3.5 w-3.5 text-fin-muted" />
+                  <span>Account Settings</span>
                 </div>
                 <ArrowRight className="h-3 w-3 text-fin-muted" />
               </Link>
@@ -365,8 +365,8 @@ function StatusBadge({ loading, ok }) {
         loading
           ? "border-fin-border bg-fin-inset text-fin-secondary"
           : ok
-            ? "border-emerald-500/25 bg-emerald-500/10 text-[#34D399]"
-            : "border-rose-500/25 bg-rose-500/10 text-[#FB7185]"
+            ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#34D399]"
+            : "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-[#FB7185]"
       }`}
     >
       <span
@@ -374,8 +374,8 @@ function StatusBadge({ loading, ok }) {
           loading
             ? "bg-fin-muted"
             : ok
-              ? "bg-[#34D399]"
-              : "bg-[#FB7185]"
+              ? "bg-emerald-500 dark:bg-[#34D399]"
+              : "bg-rose-500 dark:bg-[#FB7185]"
         }`}
       />
       {label}

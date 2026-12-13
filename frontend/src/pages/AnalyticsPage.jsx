@@ -223,7 +223,7 @@ export default function AnalyticsPage() {
             <div
               role="group"
               aria-label="Time range"
-              className="inline-flex rounded-lg border border-[#26282E] bg-[#111215] p-0.5"
+              className="inline-flex rounded-lg border border-fin-border bg-fin-inset p-0.5"
             >
               {RANGES.map((item) => (
                 <button
@@ -235,7 +235,7 @@ export default function AnalyticsPage() {
                   }}
                   className={`min-h-[34px] rounded-md px-2.5 text-xs font-medium transition-colors sm:min-h-0 sm:py-1 ${
                     range === item.id
-                      ? "bg-[#2DD4BF] text-[#0D171C] font-semibold shadow-2xs"
+                      ? "bg-[#0D9488] text-white font-semibold shadow-xs dark:bg-[#2DD4BF] dark:text-[#0D171C]"
                       : "text-fin-secondary hover:text-fin-primary"
                   }`}
                 >
@@ -322,7 +322,7 @@ export default function AnalyticsPage() {
                 title="Sales vs. Refunds"
                 description={`Daily payments received and refunds issued over the last ${days} days. Hover or tap any bar to inspect.`}
                 action={
-                  <div className="inline-flex rounded-lg border border-[#26282E] bg-[#111215] p-0.5 text-[11px]">
+                  <div className="inline-flex rounded-lg border border-fin-border bg-fin-inset p-0.5 text-[11px]">
                     {[
                       { id: "all", label: "All" },
                       { id: "credits", label: "Payments" },
@@ -334,8 +334,8 @@ export default function AnalyticsPage() {
                         onClick={() => setSeriesFilter(opt.id)}
                         className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
                           seriesFilter === opt.id
-                            ? "bg-[#1E2026] text-[#FAFAFA]"
-                            : "text-[#8E8E93] hover:text-[#E4E4E7]"
+                            ? "bg-fin-card text-fin-primary shadow-xs"
+                            : "text-fin-secondary hover:text-fin-primary"
                         }`}
                       >
                         {opt.label}
@@ -347,19 +347,19 @@ export default function AnalyticsPage() {
               <CardBody className="space-y-4">
                 {/* Interactive Inspector Strip */}
                 {activePoint && (
-                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#232529] bg-[#101114] px-3.5 py-2.5 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-fin-border bg-fin-inset/60 px-3.5 py-2.5 text-xs">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono font-semibold text-[#FAFAFA]">
+                      <span className="font-mono font-semibold text-fin-primary">
                         {formatShortDate(activePoint.date)}
                       </span>
-                      <span className="text-[#71717A]">
+                      <span className="text-fin-muted">
                         · {activePoint.count} ledger {activePoint.count === 1 ? "entry" : "entries"}
                       </span>
                     </div>
                     <div className="flex flex-wrap items-center gap-4 tabular-nums">
                       {seriesFilter !== "debits" && (
-                        <span className="flex items-center gap-1.5 text-emerald-400 font-semibold">
-                          <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                        <span className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 font-semibold">
+                          <span className="h-2 w-2 rounded-full bg-emerald-500 dark:bg-emerald-400" />
                           +{formatMoney(activePoint.credits, "INR")}
                         </span>
                       )}
@@ -534,17 +534,17 @@ export default function AnalyticsPage() {
                         <div className="flex items-center justify-between gap-2 text-xs">
                           <span className={`chip ${st.className}`}>{st.label}</span>
                           <div className="text-right tabular-nums">
-                            <span className="font-semibold text-[#F4F4F5]">{item.count}</span>
-                            <span className="ml-1.5 text-[#71717A]">({item.pct}%)</span>
+                            <span className="font-semibold text-fin-primary">{item.count}</span>
+                            <span className="ml-1.5 text-fin-muted">({item.pct}%)</span>
                           </div>
                         </div>
-                        <div className="h-2 w-full overflow-hidden rounded-full bg-[#1C1E23]">
+                        <div className="h-2 w-full overflow-hidden rounded-full bg-fin-inset">
                           <div
                             className={`h-full rounded-full transition-all duration-300 ${barColor}`}
                             style={{ width: `${Math.max(item.count > 0 ? 4 : 0, item.pct)}%` }}
                           />
                         </div>
-                        <p className="text-[11px] text-[#71717A] tabular-nums">
+                        <p className="text-[11px] text-fin-muted tabular-nums">
                           Volume: {formatMoney(item.volume, "INR")}
                         </p>
                       </div>

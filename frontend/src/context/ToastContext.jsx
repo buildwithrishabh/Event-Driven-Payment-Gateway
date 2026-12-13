@@ -18,10 +18,10 @@ const STYLES = {
 };
 
 const ICON_WRAP = {
-  success: "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20",
-  error: "bg-rose-500/10 text-rose-400 border border-rose-500/20",
-  warning: "bg-amber-500/10 text-amber-400 border border-amber-500/20",
-  info: "bg-teal-400/10 text-[#2DD4BF] border border-teal-400/25",
+  success: "bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20",
+  error: "bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-500/10 dark:text-rose-400 dark:border-rose-500/20",
+  warning: "bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/20",
+  info: "bg-teal-50 text-teal-700 border border-teal-200 dark:bg-teal-400/10 dark:text-[#2DD4BF] dark:border-teal-400/25",
 };
 
 export function ToastProvider({ children }) {
@@ -83,10 +83,10 @@ export function ToastProvider({ children }) {
               </span>
               <div className="min-w-0 flex-1 pt-0.5">
                 {toast.title && (
-                  <p className="text-sm font-semibold text-white">{toast.title}</p>
+                  <p className="text-sm font-semibold text-fin-primary">{toast.title}</p>
                 )}
                 {toast.message && (
-                  <p className="mt-0.5 break-words text-xs leading-relaxed text-slate-400">
+                  <p className="mt-0.5 break-words text-xs leading-relaxed text-fin-secondary">
                     {toast.message}
                   </p>
                 )}
@@ -94,7 +94,7 @@ export function ToastProvider({ children }) {
               <button
                 type="button"
                 onClick={() => dismiss(toast.id)}
-                className="rounded-md p-1 text-slate-400 opacity-80 transition hover:bg-white/10 hover:text-white hover:opacity-100"
+                className="rounded-md p-1 text-fin-muted opacity-80 transition hover:bg-fin-inset hover:text-fin-primary hover:opacity-100"
                 aria-label="Dismiss notification"
               >
                 <X className="h-4 w-4" />
