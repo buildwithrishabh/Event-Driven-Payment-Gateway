@@ -6,12 +6,12 @@ export function Field({ label, hint, error, required, children, htmlFor, describ
       {label && (
         <label className="label" htmlFor={htmlFor}>
           {label}
-          {required && <span className="ml-0.5 text-rose-400">*</span>}
+          {required && <span className="ml-0.5 text-rose-600 dark:text-rose-400">*</span>}
         </label>
       )}
       {children}
       {error ? (
-        <p id={describedById} className="mt-1.5 text-xs font-medium text-rose-400">
+        <p id={describedById} className="mt-1.5 text-xs font-medium text-rose-600 dark:text-rose-400">
           {error}
         </p>
       ) : (

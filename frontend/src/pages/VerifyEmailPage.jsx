@@ -67,7 +67,7 @@ export default function VerifyEmailPage() {
 
           {state === "success" && (
             <div className="space-y-4">
-              <div className="mx-auto grid h-12 w-12 place-items-center rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
+              <div className="mx-auto grid h-12 w-12 place-items-center rounded-full border border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400">
                 <CheckCircle2 className="h-6 w-6" />
               </div>
               <div className="space-y-1.5">
@@ -91,7 +91,7 @@ export default function VerifyEmailPage() {
 
           {state === "error" && (
             <div className="space-y-4">
-              <div className="mx-auto grid h-12 w-12 place-items-center rounded-full border border-rose-500/30 bg-rose-500/10 text-rose-400">
+              <div className="mx-auto grid h-12 w-12 place-items-center rounded-full border border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-400">
                 <XCircle className="h-6 w-6" />
               </div>
               <div className="space-y-1.5">

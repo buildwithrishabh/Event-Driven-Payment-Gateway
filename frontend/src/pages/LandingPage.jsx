@@ -598,7 +598,7 @@ export default function LandingPage() {
                   </div>
 
                   {/* Financial Summary Strip */}
-                  <div className="grid grid-cols-3 gap-4 border-b border-white/[0.06] bg-[#080C10]/60 px-5 py-4">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4 border-b border-white/[0.06] bg-[#080C10]/60 px-4 sm:px-5 py-4">
                     <div className="min-w-0">
                       <p className="text-xs font-medium text-[#9CB0B8]">Net Settled</p>
                       <p className="mt-1.5 font-mono text-base sm:text-[1.15rem] font-semibold tracking-tight text-[#F1F5F9]">
@@ -915,8 +915,8 @@ export default function LandingPage() {
                             <span className="font-medium text-fin-primary">Card Details (Sample)</span>
                             <span className="font-mono text-[10px] text-fin-muted">Visa · Mastercard · RuPay</span>
                           </div>
-                          <div className="grid grid-cols-3 gap-2 font-mono text-[11px] text-fin-secondary">
-                            <div className="col-span-2 rounded border border-fin-border bg-fin-card px-2.5 py-1.5">
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 font-mono text-[11px] text-fin-secondary">
+                            <div className="sm:col-span-2 rounded border border-fin-border bg-fin-card px-2.5 py-1.5">
                               •••• •••• •••• 4821
                             </div>
                             <div className="rounded border border-fin-border bg-fin-card px-2.5 py-1.5 text-center">
@@ -987,7 +987,7 @@ export default function LandingPage() {
                           style={{ width: `${(refundedMinor / paidMinor) * 100}%` }}
                         />
                       </div>
-                      <div className="grid grid-cols-3 gap-2 font-mono text-xs">
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 font-mono text-xs">
                         <div>
                           <p className="text-[10px] text-fin-muted uppercase">Paid</p>
                           <p className="mt-0.5 font-medium text-fin-primary">
@@ -1000,7 +1000,7 @@ export default function LandingPage() {
                             <MoneyDisplay minor={refundedMinor} />
                           </p>
                         </div>
-                        <div className="text-right">
+                        <div className="col-span-2 sm:col-span-1 sm:text-right">
                           <p className="text-[10px] text-fin-muted uppercase">Remaining</p>
                           <p className="mt-0.5 font-medium text-[#34D399]">
                             <MoneyDisplay minor={remainingMinor} />

@@ -15,7 +15,7 @@ export default function ProtectedRoute({ children }) {
 
   if (status === "checking") {
     return (
-      <div className="grid min-h-screen place-items-center bg-[#0B0C0E] p-4">
+      <div className="grid min-h-screen place-items-center bg-fin-canvas p-4">
         <div className="flex flex-col items-center gap-4">
           <BrandMark size="lg" />
           <LoadingBlock label="Verifying API key…" />
@@ -27,13 +27,13 @@ export default function ProtectedRoute({ children }) {
   // If a key is stored but the backend could not be reached (e.g. network down)
   if (status === "error" && apiKey && !isConnected) {
     return (
-      <div className="grid min-h-screen place-items-center bg-[#0B0C0E] p-4 text-[#D4D4D8]">
-        <div className="w-full max-w-md rounded-xl border border-[#222429] bg-[#131417] p-6 text-center shadow-card">
-          <div className="mx-auto mb-3 grid h-11 w-11 place-items-center rounded-lg border border-amber-500/20 bg-amber-500/10 text-amber-400">
+      <div className="grid min-h-screen place-items-center bg-fin-canvas p-4 text-fin-secondary">
+        <div className="w-full max-w-md rounded-xl border border-fin-border bg-fin-card p-6 text-center shadow-fin-card">
+          <div className="mx-auto mb-3 grid h-11 w-11 place-items-center rounded-lg border border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/20 dark:bg-amber-500/10 dark:text-amber-400">
             <AlertCircle className="h-5 w-5" />
           </div>
           <h2 className="text-base font-semibold text-fin-primary">Gateway Connection Failed</h2>
-          <p className="mt-1.5 text-xs text-[#8E8E93] leading-relaxed">
+          <p className="mt-1.5 text-xs text-fin-muted leading-relaxed">
             {error || "Could not reach the payment gateway to verify your credentials. Ensure the backend server is running."}
           </p>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">

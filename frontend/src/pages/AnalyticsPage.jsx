@@ -235,7 +235,7 @@ export default function AnalyticsPage() {
                   }}
                   className={`min-h-[34px] rounded-md px-2.5 text-xs font-medium transition-colors sm:min-h-0 sm:py-1 ${
                     range === item.id
-                      ? "bg-[#2563EB] text-white font-semibold shadow-xs dark:bg-[#3B82F6] dark:text-[#0D171C]"
+                      ? "bg-[#2563EB] text-white font-semibold shadow-xs dark:bg-[#3B82F6] dark:text-[#0B1120]"
                       : "text-fin-secondary hover:text-fin-primary"
                   }`}
                 >
@@ -377,7 +377,7 @@ export default function AnalyticsPage() {
                   <div className="w-full overflow-x-auto">
                     <svg
                       viewBox="0 0 720 220"
-                      className="h-52 w-full min-w-[300px] select-none"
+                      className="h-52 w-full min-w-[260px] select-none"
                       role="img"
                       aria-label="Daily revenue and refunds bar chart"
                     >
@@ -551,7 +551,7 @@ export default function AnalyticsPage() {
                     );
                   })
                 ) : (
-                  <p className="py-8 text-center text-xs text-[#8E8E93]">
+                  <p className="py-8 text-center text-xs text-fin-muted">
                     No payments recorded in this period.
                   </p>
                 )}

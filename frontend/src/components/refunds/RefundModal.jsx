@@ -367,7 +367,7 @@ export default function RefundModal({
 
             {/* Payment Selection / Selected Payment Card */}
             {activePayment ? (
-              <div className="rounded-xl border border-[#3B82F6]/35 bg-[#EFF6FF]/40 p-4 space-y-3 dark:border-[#3B82F6]/35 dark:bg-[#EFF6FF]0/[0.06]">
+              <div className="rounded-xl border border-[#3B82F6]/35 bg-[#EFF6FF]/40 p-4 space-y-3 dark:border-[#3B82F6]/35 dark:bg-blue-500/[0.06]">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
@@ -399,7 +399,7 @@ export default function RefundModal({
                     )}
                   </div>
                 </div>
-                <div className="grid grid-cols-3 gap-2.5 border-t border-fin-border pt-2.5 text-xs tabular-nums">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 border-t border-fin-border pt-2.5 text-xs tabular-nums">
                   <div>
                     <p className="text-[10px] text-fin-muted uppercase font-semibold tracking-wider">
                       Original
@@ -522,7 +522,7 @@ export default function RefundModal({
                               title={elig.reason || "Select this payment for refund"}
                               className={`flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-colors ${
                                 elig.eligible
-                                  ? "bg-fin-card hover:bg-[#EFF6FF]/60 dark:hover:bg-[#EFF6FF]0/10 cursor-pointer"
+                                  ? "bg-fin-card hover:bg-[#EFF6FF]/60 dark:hover:bg-blue-500/10 cursor-pointer"
                                   : "bg-fin-inset/50 opacity-60 cursor-not-allowed"
                               }`}
                             >

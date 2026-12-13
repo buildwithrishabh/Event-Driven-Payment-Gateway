@@ -19,13 +19,13 @@ export default class ErrorBoundary extends Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="grid min-h-screen place-items-center bg-[#0B0C0E] p-6 text-[#D4D4D8]">
-          <div className="w-full max-w-md rounded-xl border border-[#222429] bg-[#131417] p-6 text-center">
-            <div className="mx-auto mb-3 grid h-11 w-11 place-items-center rounded-lg bg-rose-500/10 text-rose-400 border border-rose-500/20">
+        <div className="grid min-h-screen place-items-center bg-fin-canvas p-6 text-fin-secondary">
+          <div className="w-full max-w-md rounded-xl border border-fin-border bg-fin-card p-6 text-center shadow-fin-card">
+            <div className="mx-auto mb-3 grid h-11 w-11 place-items-center rounded-lg border border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-500/20 dark:bg-rose-500/10 dark:text-rose-400">
               <AlertTriangle className="h-5 w-5" />
             </div>
             <h1 className="text-base font-semibold text-fin-primary">Something went wrong</h1>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#8E8E93]">
+            <p className="mt-1.5 text-xs leading-relaxed text-fin-muted">
               {this.state.error?.message || "An unexpected UI error occurred while rendering this view."}
             </p>
             <div className="mt-5 flex items-center justify-center gap-2.5">

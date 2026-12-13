@@ -34,7 +34,7 @@ export default function CopyButton({
       className={`inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-xs font-medium transition-colors ${
         copied
           ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400"
-          : "border-slate-200 bg-slate-100 text-slate-600 hover:border-slate-300 hover:bg-slate-200/80 hover:text-slate-900 dark:border-[#282A30] dark:bg-[#16171A] dark:text-[#8E8E93] dark:hover:border-[#363840] dark:hover:bg-[#1C1D21] dark:hover:text-[#FFFFFF]"
+          : "border-fin-border bg-fin-inset text-fin-secondary hover:border-fin-borderBtn hover:bg-fin-navActive hover:text-fin-primary"
       } ${className}`}
     >
       {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}

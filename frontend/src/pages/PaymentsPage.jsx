@@ -734,7 +734,7 @@ export default function PaymentsPage() {
                             <button
                               type="button"
                               onClick={() => setRefundPayment(payment)}
-                              className="inline-flex min-h-[36px] items-center gap-1 text-xs font-medium text-rose-400 hover:text-rose-300"
+                              className="inline-flex min-h-[36px] items-center gap-1 text-xs font-medium text-rose-600 hover:text-rose-700 dark:text-rose-400 dark:hover:text-rose-300"
                             >
                               <RotateCcw className="h-3.5 w-3.5" />
                               Refund

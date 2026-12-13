@@ -345,7 +345,7 @@ export default function RefundsPage() {
 
           {/* Direct Lookup Error / Results */}
           {directError && (
-            <p className="text-xs font-medium text-rose-400">{directError}</p>
+            <p className="text-xs font-medium text-rose-600 dark:text-rose-400">{directError}</p>
           )}
 
           {directResult && (
