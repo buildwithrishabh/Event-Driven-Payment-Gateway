@@ -230,9 +230,10 @@ export async function getPayment(req, res) {
 
     // search by customer email or customer name
     if (search) {
+      const escaped = search.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       query.$or = [
-        { customerEmail: { $regex: search.trim(), $options: "i" } },
-        { customerName: { $regex: search.trim(), $options: "i" } },
+        { customerEmail: { $regex: escaped, $options: "i" } },
+        { customerName: { $regex: escaped, $options: "i" } },
       ];
     }
 

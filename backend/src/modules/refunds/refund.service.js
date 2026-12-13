@@ -185,10 +185,11 @@ export async function getAllRefunds(
     if (mongoose.Types.ObjectId.isValid(s)) {
       query.$or = [{ _id: s }, { paymentId: s }];
     } else {
+      const escaped = s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       query.$or = [
-        { processorRefundId: { $regex: s, $options: "i" } },
-        { processorPaymentId: { $regex: s, $options: "i" } },
-        { reason: { $regex: s, $options: "i" } },
+        { processorRefundId: { $regex: escaped, $options: "i" } },
+        { processorPaymentId: { $regex: escaped, $options: "i" } },
+        { reason: { $regex: escaped, $options: "i" } },
       ];
     }
   }

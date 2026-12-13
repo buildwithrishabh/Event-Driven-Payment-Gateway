@@ -2,8 +2,22 @@ global:
   scrape_interval: 5s
   evaluation_interval: 5s
 
+rule_files:
+  - "alerts.yml"
+
 scrape_configs:
   - job_name: "payment-backend"
     metrics_path: "/metrics"
+    # If METRICS_TOKEN is set in production, uncomment and configure:
+    # authorization:
+    #   credentials: "<METRICS_TOKEN>"
     static_configs:
       - targets: ["backend:3000"]
+
+  - job_name: "payment-worker"
+    metrics_path: "/metrics"
+    # If METRICS_TOKEN is set in production, uncomment and configure:
+    # authorization:
+    #   credentials: "<METRICS_TOKEN>"
+    static_configs:
+      - targets: ["worker:3001"]

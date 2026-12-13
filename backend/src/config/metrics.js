@@ -2,6 +2,8 @@ import client from "prom-client";
 import { paymentQueue } from "../queues/payment.queue.js";
 import { refundQueue } from "../queues/refund.queue.js";
 import { webhookQueue } from "../queues/webhook.queue.js";
+import { settlementQueue } from "../queues/settlement.queue.js";
+import { emailQueue } from "../queues/email.queue.js";
 
 export const register = new client.Registry();
 
@@ -28,6 +30,13 @@ export const paymentCounter = new client.Counter({
 export const refundCounter = new client.Counter({
   name: "payment_gw_refunds_total",
   help: "Total count of processed refunds",
+  labelNames: ["status"],
+  registers: [register],
+});
+
+export const settlementCounter = new client.Counter({
+  name: "payment_gw_settlements_total",
+  help: "Total count of processed settlements",
   labelNames: ["status"],
   registers: [register],
 });
@@ -61,6 +70,8 @@ export async function updateQueueMetrics() {
     { name: "payment-process", instance: paymentQueue },
     { name: "refund-processing-queue", instance: refundQueue },
     { name: "webhook-delivery", instance: webhookQueue },
+    { name: "settlement-process", instance: settlementQueue },
+    { name: "email-delivery", instance: emailQueue },
   ];
 
   for (const { name, instance } of queues) {

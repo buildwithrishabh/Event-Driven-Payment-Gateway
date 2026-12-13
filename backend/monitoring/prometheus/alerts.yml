@@ -1,0 +1,52 @@
+groups:
+  - name: clearledger-alerts
+    rules:
+      - alert: HighOutboxLag
+        expr: payment_gw_outbox_pending_events > 50
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High outbox pending events"
+          description: "More than 50 unpublished outbox events have been pending for over 2 minutes."
+
+      - alert: QueueJobsFailed
+        expr: sum(payment_gw_queue_jobs{status="failed"}) by (queue) > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Failed BullMQ jobs detected"
+          description: "Queue {{ $labels.queue }} has {{ $value }} failed jobs."
+
+      - alert: HighHttpErrorRate
+        expr: |
+          (
+            sum(rate(payment_gw_http_request_duration_seconds_count{status_code=~"5.."}[5m]))
+            /
+            clamp_min(sum(rate(payment_gw_http_request_duration_seconds_count[5m])), 1)
+          ) > 0.05
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High 5xx error rate"
+          description: "HTTP 5xx error rate exceeded 5% over the last 5 minutes."
+
+      - alert: HighEventLoopLag
+        expr: payment_gw_nodejs_eventloop_lag_seconds > 0.5
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High Node.js event loop lag"
+          description: "Event loop lag on {{ $labels.job }} exceeded 500ms for over 2 minutes."
+
+      - alert: ServiceDown
+        expr: up{job=~"payment-backend|payment-worker"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "ClearLedger service down"
+          description: "Prometheus cannot scrape {{ $labels.job }} ({{ $labels.instance }})."

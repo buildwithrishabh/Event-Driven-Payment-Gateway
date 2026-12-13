@@ -7,6 +7,7 @@ import { createPayout } from "../modules/processors/razorpay.processor.js";
 import { reverseSettlementFunds } from "../settlement/settlement.service.js";
 import { decryptText } from "../utils/crypto.js";
 import { logger } from "../config/logger.js";
+import { settlementCounter } from "../config/metrics.js";
 
 export const settlementWorker = new Worker(
   SETTLEMENT_QUEUE_NAME,
@@ -46,6 +47,7 @@ export const settlementWorker = new Worker(
       settlement.processorPayoutId = payout.id;
       if (payout.simulated || payout.status === "processed") {
         settlement.status = "SUCCEEDED";
+        settlementCounter.inc({ status: "SUCCEEDED" });
       }
       await settlement.save();
 
@@ -58,6 +60,7 @@ export const settlementWorker = new Worker(
           status: "FAILED",
           reason: error.message,
         });
+        settlementCounter.inc({ status: "FAILED" });
       }
       throw error;
     }

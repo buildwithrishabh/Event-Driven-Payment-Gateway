@@ -7,6 +7,7 @@ if (process.env.NODE_ENV !== "production") {
 }
 
 import express from "express";
+import mongoose from "mongoose";
 import helmet from "helmet";
 import cors from "cors";
 import {
@@ -16,6 +17,7 @@ import {
 } from "./config/metrics.js";
 import { redisClient } from "./config/redis.js";
 import morganMiddleware from "./middleware/morgan.middleware.js";
+import { requestIdMiddleware } from "./middleware/requestId.middleware.js";
 import {
   notFoundHandler,
   errorHandler,
@@ -67,18 +69,23 @@ app.use(
   }),
 );
 
-// HTTP request logging
+// Request correlation ID & HTTP request logging
+app.use(requestIdMiddleware);
 app.use(morganMiddleware);
 
 // Health Check Endpoints
 app.get("/health", async (req, res) => {
   const redisStatus = redisClient.status === "ready" ? "OK" : "DEGRADED";
-  res.json({
-    status: "OK",
+  const mongoStatus = mongoose.connection.readyState === 1 ? "OK" : "DEGRADED";
+  const isHealthy = redisStatus === "OK" && mongoStatus === "OK";
+
+  res.status(isHealthy ? 200 : 503).json({
+    status: isHealthy ? "OK" : "DEGRADED",
     timeStamp: new Date().toISOString(),
     service: {
       api: "UP",
       redis: redisStatus,
+      mongodb: mongoStatus,
     },
   });
 });

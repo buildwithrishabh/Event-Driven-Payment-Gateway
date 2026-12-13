@@ -6,6 +6,8 @@ import { OutboxEvent } from "../payments/outbox.model.js";
 import { Settlement } from "../../settlement/settlement.model.js";
 import { AdminAuditLog } from "./adminAudit.model.js";
 import { redisClient } from "../../config/redis.js";
+import { logger } from "../../config/logger.js";
+import { settlementCounter } from "../../config/metrics.js";
 import { decryptText } from "../../utils/crypto.js";
 import { paymentQueue } from "../../queues/payment.queue.js";
 import { refundQueue } from "../../queues/refund.queue.js";
@@ -313,6 +315,12 @@ export async function approveSettlement(req, res, next) {
     );
 
     await session.commitTransaction();
+    settlementCounter.inc({ status: "SUCCEEDED" });
+    logger.info("Admin approved settlement", {
+      requestId: req.id,
+      settlementId: settlement._id.toString(),
+      actorEmail: req.admin?.email || "system-admin-key",
+    });
     return res.json({ settlement });
   } catch (error) {
     await session.abortTransaction();
@@ -381,6 +389,13 @@ export async function failSettlement(req, res, next) {
     );
 
     await session.commitTransaction();
+    settlementCounter.inc({ status: "FAILED" });
+    logger.info("Admin failed settlement", {
+      requestId: req.id,
+      settlementId: settlement._id.toString(),
+      actorEmail: req.admin?.email || "system-admin-key",
+      reason: settlement.failureReason,
+    });
     return res.json({ settlement });
   } catch (error) {
     await session.abortTransaction();

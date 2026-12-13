@@ -5,10 +5,12 @@ if (process.env.NODE_ENV !== "production") {
   dns.setServers(["8.8.8.8", "1.1.1.1"]);
 }
 
+import http from "node:http";
 import mongoose from "mongoose";
 import { connectDB } from "./config/db.js";
 import { redisClient } from "./config/redis.js";
 import { logger } from "./config/logger.js";
+import { register, updateQueueMetrics } from "./config/metrics.js";
 import { startOutboxRelay } from "./workers/outbox.relay.js";
 import { startReconciliationWorker } from "./workers/reconciliation.worker.js";
 import { paymentWorker } from "./workers/payment.worker.js";
@@ -21,6 +23,62 @@ async function startWorker() {
   await connectDB();
   const outBoxTimer = startOutboxRelay(1500);
   const reconciliationTimer = startReconciliationWorker(60000);
+
+  // Internal metrics & health server for the decoupled worker process
+  const workerPort = Number(process.env.WORKER_METRICS_PORT || 3001);
+  const opsServer = http.createServer(async (req, res) => {
+    if (req.url === "/health") {
+      const redisStatus = redisClient.status === "ready" ? "OK" : "DEGRADED";
+      const mongoStatus =
+        mongoose.connection.readyState === 1 ? "OK" : "DEGRADED";
+      const isHealthy = redisStatus === "OK" && mongoStatus === "OK";
+      res.writeHead(isHealthy ? 200 : 503, {
+        "Content-Type": "application/json",
+      });
+      res.end(
+        JSON.stringify({
+          status: isHealthy ? "OK" : "DEGRADED",
+          timeStamp: new Date().toISOString(),
+          service: {
+            worker: "UP",
+            redis: redisStatus,
+            mongodb: mongoStatus,
+          },
+        }),
+      );
+      return;
+    }
+
+    if (req.url === "/metrics") {
+      const authHeader = req.headers.authorization || "";
+      const token = authHeader.replace("Bearer ", "");
+      if (process.env.METRICS_TOKEN && token !== process.env.METRICS_TOKEN) {
+        res.writeHead(401, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ error: "Unauthorized" }));
+        return;
+      }
+
+      try {
+        await updateQueueMetrics();
+        res.writeHead(200, { "Content-Type": register.contentType });
+        res.end(await register.metrics());
+      } catch (err) {
+        res.writeHead(500);
+        res.end(err.message);
+      }
+      return;
+    }
+
+    res.writeHead(404);
+    res.end("Not Found");
+  });
+
+  opsServer.listen(workerPort, () => {
+    logger.info(
+      `📊 Worker metrics/health server listening on port ${workerPort}`,
+    );
+  });
+
   logger.info("⚙️ Background worker process started");
 
   const shutdown = async (signal) => {
@@ -34,6 +92,7 @@ async function startWorker() {
     try {
       clearInterval(outBoxTimer);
       clearInterval(reconciliationTimer);
+      await new Promise((resolve) => opsServer.close(() => resolve()));
       await Promise.allSettled([
         paymentWorker.close(),
         webhookWorker.close(),
