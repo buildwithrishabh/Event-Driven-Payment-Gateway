@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { Merchant } from "../merchants/merchant.model.js";
 import { hashKey } from "../merchants/merchant.controller.js";
+import { encryptText } from "../../utils/crypto.js";
 import { redisClient } from "../../config/redis.js";
 import { validateWebhookUrl } from "../../utils/ssrfValidator.js";
 import { logger } from "../../config/logger.js";
@@ -91,7 +92,7 @@ export async function register(req, res) {
       emailVerificationExpiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
       apiKeyHash: null,
       webhookUrl: webhookUrl || null,
-      webhookSecret: rawWebhookSecret,
+      webhookSecret: encryptText(rawWebhookSecret),
       status: "ACTIVE",
     });
 

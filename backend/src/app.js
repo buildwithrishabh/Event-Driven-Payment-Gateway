@@ -37,31 +37,37 @@ import checkoutRoutes from "./modules/checkout/checkout.routes.js";
 import refundRoutes from "./modules/refunds/refund.routes.js";
 import settlementRoutes from "./settlement/settlement.routes.js";
 import adminRoutes from "./modules/admin/admin.routes.js";
+import {
+  authLimiter,
+  checkoutLimiter,
+  apiLimiter,
+} from "./middleware/rateLimit.js";
 import { settlementWorker } from "./workers/settlement.worker.js";
 import mongoose from "mongoose";
 import { emailWorker } from "./workers/email.worker.js";
 
 const app = express();
+app.set("trust proxy", 1);
 
 const PORT = process.env.PORT || 3000;
 
 // security and parsing middleware
 app.use(helmet());
 
-// For Cookie-parser 
+// For Cookie-parser
 app.use(cookieParser());
 
-
 const allowedOrigins = [
-  "http://localhost:5173",
-  "http://localhost:3000",
-  process.env.FRONTEND_URL, // e.g. https://your-actual-app.vercel.app
+  ...(process.env.NODE_ENV !== "production"
+    ? ["http://localhost:5173", "http://localhost:3000"]
+    : []),
+  process.env.FRONTEND_URL,
 ].filter(Boolean);
 
 app.use(
   cors({
     origin: allowedOrigins,
-    credentials: true // Required for HttpOnly cookies
+    credentials: true, // Required for HttpOnly cookies
   }),
 );
 
@@ -103,6 +109,11 @@ app.use((req, res, next) => {
 });
 
 app.get("/metrics", async (req, res) => {
+  const token = req.header("authorization")?.replace("Bearer ", "");
+  if (process.env.METRICS_TOKEN && token !== process.env.METRICS_TOKEN) {
+    return res.status(401).json({ error: "Unauthorized" });
+  }
+
   try {
     await updateQueueMetrics();
     res.set("Content-Type", register.contentType);
@@ -112,15 +123,15 @@ app.get("/metrics", async (req, res) => {
   }
 });
 
-app.use("/v1/auth", authRoutes);
-app.use("/v1/merchants", merchantsRoutes);
-app.use("/v1/payments", paymentRoutes);
-app.use("/v1/ledger", ledgerRoutes);
+app.use("/v1/auth", authLimiter, authRoutes);
+app.use("/v1/merchants", apiLimiter, merchantsRoutes);
+app.use("/v1/payments", apiLimiter, paymentRoutes);
+app.use("/v1/ledger", apiLimiter, ledgerRoutes);
 app.use("/v1/webhooks", webhookRoutes);
-app.use("/v1/checkout", checkoutRoutes);
-app.use("/v1/refunds", refundRoutes);
-app.use("/v1/settlements", settlementRoutes);
-app.use("/v1/admin", adminRoutes);
+app.use("/v1/checkout", checkoutLimiter, checkoutRoutes);
+app.use("/v1/refunds", apiLimiter, refundRoutes);
+app.use("/v1/settlements", apiLimiter, settlementRoutes);
+app.use("/v1/admin", apiLimiter, adminRoutes);
 
 // Catch-all 404 handler for undefined routes
 app.use(notFoundHandler);

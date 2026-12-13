@@ -41,6 +41,14 @@ export async function fetchOrderPayments(orderId) {
   return razorpayClient.orders.fetchPayments(orderId);
 }
 
+function safeCompare(a, b) {
+  if (!a || !b) return false;
+  const bufA = Buffer.from(String(a), "utf8");
+  const bufB = Buffer.from(String(b), "utf8");
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
 // Verify Razorpay Payment Signature
 export function verifyPaymentSignature({ orderId, paymentId, signature }) {
   const text = `${orderId}|${paymentId}`;
@@ -49,7 +57,7 @@ export function verifyPaymentSignature({ orderId, paymentId, signature }) {
     .update(text)
     .digest("hex");
 
-    return expectedSignature === signature;
+  return safeCompare(expectedSignature, signature);
 }
 
 // Execute RazorpayX Payout (falls back to simulated payout in non-configured dev/test)

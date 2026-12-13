@@ -1,6 +1,19 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { BookText, RefreshCw, TrendingDown, TrendingUp, Wallet } from "lucide-react";
+import {
+  ArrowDownLeft,
+  ArrowUpRight,
+  BookText,
+  Calendar,
+  CheckCircle2,
+  ChevronRight,
+  RefreshCw,
+  Search,
+  TrendingDown,
+  TrendingUp,
+  Wallet,
+  X,
+} from "lucide-react";
 import { getBalance, getLedgerEntries } from "../lib/api.js";
 import { formatDateTime, formatMoney, shortId } from "../lib/format.js";
 import {
@@ -19,10 +32,87 @@ import Pagination from "../components/ui/Pagination.jsx";
 import CopyButton from "../components/ui/CopyButton.jsx";
 import { Card, CardBody, CardHeader } from "../components/ui/Card.jsx";
 import { SkeletonCard, SkeletonRows } from "../components/ui/Skeleton.jsx";
+import LedgerEntryDrawer from "../components/ledger/LedgerEntryDrawer.jsx";
+
+const TYPE_FILTERS = [
+  { id: "ALL", label: "All" },
+  { id: "CREDIT", label: "Credit" },
+  { id: "DEBIT", label: "Debit" },
+  { id: "REFUND_DEBIT", label: "Refund" },
+  { id: "PLATFORM_FEE", label: "Platform Fee" },
+];
+
+const DATE_FILTERS = [
+  { id: "ALL", label: "All time" },
+  { id: "TODAY", label: "Today" },
+  { id: "7D", label: "Last 7 days" },
+  { id: "30D", label: "Last 30 days" },
+];
+
+/**
+ * Derive accurate ledger entry category from real backend fields.
+ * Handles entries where the backend omitted explicit category and relied on default.
+ */
+function resolveLedgerCategory(entry) {
+  const rawCategory = entry?.category;
+  const desc = entry?.description || "";
+  const isDebit = entry?.type === "DEBIT";
+
+  if (rawCategory === "PLATFORM_FEE" || (isDebit && /platform\s*fee/i.test(desc))) {
+    return "PLATFORM_FEE";
+  }
+  if (
+    rawCategory === "REFUND_DEBIT" ||
+    Boolean(entry?.refundId) ||
+    (isDebit && /refund/i.test(desc))
+  ) {
+    return "REFUND_DEBIT";
+  }
+  if (
+    rawCategory === "SETTLEMENT_PAYOUT" ||
+    Boolean(entry?.settlementId) ||
+    /settlement|payout/i.test(desc)
+  ) {
+    return "SETTLEMENT_PAYOUT";
+  }
+  return "PAYMENT_CREDIT";
+}
+
+function getEntryDescription(entry, category, paymentObj) {
+  if (category === "PLATFORM_FEE") {
+    return entry.description || "Platform commission fee";
+  }
+  if (category === "REFUND_DEBIT") {
+    return entry.description || "Customer refund";
+  }
+  if (category === "SETTLEMENT_PAYOUT") {
+    return entry.description || "Bank settlement payout";
+  }
+  return paymentObj?.customerEmail || entry.description || "Completed payment";
+}
+
+function matchesDateFilter(createdAt, filterId) {
+  if (filterId === "ALL" || !createdAt) return true;
+  const entryTime = new Date(createdAt).getTime();
+  if (Number.isNaN(entryTime)) return true;
+
+  const now = new Date();
+  if (filterId === "TODAY") {
+    const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    return entryTime >= startOfDay;
+  }
+  const days = filterId === "7D" ? 7 : 30;
+  return entryTime >= Date.now() - days * 24 * 60 * 60 * 1000;
+}
 
 export default function LedgerPage() {
   const { accessToken, isConnected } = useAuth();
   const [page, setPage] = useState(1);
+  const [search, setSearch] = useState("");
+  const [typeFilter, setTypeFilter] = useState("ALL");
+  const [dateFilter, setDateFilter] = useState("ALL");
+  const [selectedEntry, setSelectedEntry] = useState(null);
+
   const balance = useFetch(() => getBalance(accessToken), [accessToken], { enabled: isConnected });
   const entriesFetch = useFetch(
     () => getLedgerEntries(accessToken, { page, limit: 20 }),
@@ -40,16 +130,104 @@ export default function LedgerPage() {
     totalPages: 1,
   };
 
+  // Accurate totals derived from actual backend ledger entries
+  const summary = useMemo(() => {
+    let platformFees = 0;
+    let refunds = 0;
+    let settlements = 0;
+
+    for (const entry of entries) {
+      if (entry.type !== "DEBIT") continue;
+      const cat = resolveLedgerCategory(entry);
+      const amt = Number(entry.amount) || 0;
+      if (cat === "PLATFORM_FEE") platformFees += amt;
+      else if (cat === "REFUND_DEBIT") refunds += amt;
+      else if (cat === "SETTLEMENT_PAYOUT") settlements += amt;
+    }
+
+    return { platformFees, refunds, settlements };
+  }, [entries]);
+
+  const filterCounts = useMemo(() => {
+    const counts = {
+      ALL: entries.length,
+      CREDIT: 0,
+      DEBIT: 0,
+      REFUND_DEBIT: 0,
+      PLATFORM_FEE: 0,
+    };
+    for (const entry of entries) {
+      const cat = resolveLedgerCategory(entry);
+      if (entry.type === "CREDIT") counts.CREDIT += 1;
+      if (entry.type === "DEBIT") counts.DEBIT += 1;
+      if (cat === "REFUND_DEBIT") counts.REFUND_DEBIT += 1;
+      if (cat === "PLATFORM_FEE") counts.PLATFORM_FEE += 1;
+    }
+    return counts;
+  }, [entries]);
+
+  const filteredEntries = useMemo(() => {
+    const q = search.trim().toLowerCase();
+
+    return entries.filter((entry) => {
+      const category = resolveLedgerCategory(entry);
+
+      if (typeFilter === "CREDIT" && entry.type !== "CREDIT") return false;
+      if (typeFilter === "DEBIT" && entry.type !== "DEBIT") return false;
+      if (typeFilter === "REFUND_DEBIT" && category !== "REFUND_DEBIT") return false;
+      if (typeFilter === "PLATFORM_FEE" && category !== "PLATFORM_FEE") return false;
+
+      if (!matchesDateFilter(entry.createdAt, dateFilter)) return false;
+
+      if (!q) return true;
+      const paymentObj =
+        typeof entry.paymentId === "object" && entry.paymentId !== null
+          ? entry.paymentId
+          : null;
+      const paymentRefId = paymentObj?._id || entry.paymentId || "";
+      const haystack = [
+        entry._id,
+        paymentRefId,
+        entry.refundId,
+        entry.settlementId,
+        entry.description,
+        paymentObj?.customerEmail,
+        category,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+
+      return haystack.includes(q);
+    });
+  }, [entries, search, typeFilter, dateFilter]);
+
+  const hasActiveFilters = search.trim() !== "" || typeFilter !== "ALL" || dateFilter !== "ALL";
+  const totalDebitsBackend = balanceData?.totalDebits ?? 0;
+  const isSinglePage = pagination.totalPages <= 1;
+  const platformFeeSublabel =
+    summary.refunds > 0
+      ? `Deducted as platform fee (${formatMoney(summary.refunds, currency)} refunded)`
+      : isSinglePage
+        ? "Deducted as platform fee"
+        : "Platform fees on this page";
+
   const handleRefresh = () => {
     balance.refresh();
     entriesFetch.refresh();
+  };
+
+  const resetFilters = () => {
+    setSearch("");
+    setTypeFilter("ALL");
+    setDateFilter("ALL");
   };
 
   return (
     <div className="animate-fade-in space-y-6">
       <PageHeader
         title="Balance history"
-        description="A permanent record of every rupee received from payments and deducted for refunds."
+        description="A permanent record of every rupee received from payments and deducted for platform fees, refunds, or settlements."
         actions={
           <Button
             variant="secondary"
@@ -96,11 +274,14 @@ export default function LedgerPage() {
             sublabel="Added from completed payments"
           />
           <StatCard
-            label="Money refunded"
+            label="Platform fees"
             icon={TrendingDown}
             tone="neutral"
-            value={formatMoney(balanceData?.totalDebits ?? 0, currency)}
-            sublabel="Deducted for customer refunds"
+            value={formatMoney(
+              isSinglePage ? summary.platformFees : summary.platformFees || totalDebitsBackend,
+              currency,
+            )}
+            sublabel={platformFeeSublabel}
           />
         </div>
       )}
@@ -108,7 +289,7 @@ export default function LedgerPage() {
       <Card>
         <CardHeader
           title="Balance activity"
-          description="Every credit (payment) and debit (refund) recorded for your store."
+          description="Immutable double-entry ledger across payments, platform fees, refunds, and settlements."
           action={
             <Button
               variant="ghost"
@@ -120,16 +301,98 @@ export default function LedgerPage() {
             </Button>
           }
         />
+
+        {/* Search & Filter Toolbar */}
+        <div className="space-y-3 border-b border-fin-border bg-fin-inset/40 px-4 py-3.5 sm:px-5">
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+            {/* Search Input */}
+            <div className="relative flex-1 sm:max-w-sm">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-fin-muted" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search by ID, email, or description…"
+                aria-label="Search ledger transactions"
+                className="h-9 w-full rounded-lg border border-fin-border bg-fin-card pl-9 pr-8 text-xs text-fin-primary placeholder:text-fin-muted focus:border-[#2DD4BF] focus:outline-none focus:ring-2 focus:ring-teal-400/20"
+              />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => setSearch("")}
+                  aria-label="Clear search"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-fin-muted hover:text-fin-primary"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+
+            {/* Date Filter */}
+            <div className="flex items-center gap-2">
+              <div className="relative flex items-center">
+                <Calendar className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-fin-muted" />
+                <select
+                  value={dateFilter}
+                  onChange={(e) => setDateFilter(e.target.value)}
+                  aria-label="Filter by date range"
+                  className="h-9 rounded-lg border border-fin-border bg-fin-card pl-8 pr-7 text-xs font-medium text-fin-primary focus:border-[#2DD4BF] focus:outline-none focus:ring-2 focus:ring-teal-400/20"
+                >
+                  {DATE_FILTERS.map((opt) => (
+                    <option key={opt.id} value={opt.id} className="bg-fin-card text-fin-primary">
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {hasActiveFilters && (
+                <Button variant="ghost" size="sm" onClick={resetFilters}>
+                  <X className="h-3.5 w-3.5" /> Reset
+                </Button>
+              )}
+            </div>
+          </div>
+
+          {/* Type / Category Pills */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {TYPE_FILTERS.map((filter) => {
+              const active = typeFilter === filter.id;
+              return (
+                <button
+                  key={filter.id}
+                  type="button"
+                  onClick={() => setTypeFilter(filter.id)}
+                  className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                    active
+                      ? "border-[#2DD4BF]/50 bg-[#1C2D33] text-[#2DD4BF]"
+                      : "border-fin-border bg-fin-card text-fin-secondary hover:border-fin-borderBtn hover:text-fin-primary"
+                  }`}
+                >
+                  <span>{filter.label}</span>
+                  <span
+                    className={`rounded px-1 py-0.5 font-mono text-[10px] leading-none ${
+                      active ? "bg-[#2DD4BF]/15 text-[#5EEAD4]" : "bg-fin-inset text-fin-muted"
+                    }`}
+                  >
+                    {filterCounts[filter.id]}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         <CardBody className="p-0">
           {entriesFetch.loading && !entries.length ? (
             <div className="p-6">
               <SkeletonRows rows={6} />
             </div>
-          ) : entries.length ? (
+          ) : filteredEntries.length ? (
             <>
               {/* Mobile Card List (320px - 767px) */}
               <div className="divide-y divide-fin-border md:hidden">
-                {entries.map((entry) => {
+                {filteredEntries.map((entry) => {
                   const isCredit = entry.type === "CREDIT";
                   const paymentObj =
                     typeof entry.paymentId === "object" && entry.paymentId !== null
@@ -137,62 +400,69 @@ export default function LedgerPage() {
                       : null;
                   const paymentRefId = paymentObj?._id || entry.paymentId;
                   const referenceLabel = shortId(paymentRefId || entry._id);
-                  const description =
-                    paymentObj?.customerEmail || entry.description || "Settlement";
+                  const category = resolveLedgerCategory(entry);
+                  const description = getEntryDescription(entry, category, paymentObj);
                   const typeStyle = statusStyle(LEDGER_TYPE_STYLES, entry.type);
+                  const categoryStyle = statusStyle(LEDGER_CATEGORY_STYLES, category);
 
                   return (
-                    <div key={entry._id} className="space-y-2.5 p-4">
+                    <button
+                      key={entry._id}
+                      type="button"
+                      onClick={() => setSelectedEntry(entry)}
+                      className="block w-full space-y-2.5 p-4 text-left transition-colors hover:bg-fin-navActive/40"
+                    >
                       <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1.5">
-                            {paymentRefId ? (
-                              <Link
-                                to={`/payments/${paymentRefId}`}
-                                className="font-mono text-xs font-semibold text-[#2DD4BF] hover:text-[#5EEAD4] hover:underline"
-                              >
-                                {referenceLabel}
-                              </Link>
+                        <div className="flex min-w-0 flex-1 items-start gap-2.5">
+                          <span
+                            className={`mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-md border ${
+                              isCredit
+                                ? "border-emerald-500/25 bg-emerald-500/10 text-[#34D399]"
+                                : "border-rose-500/25 bg-rose-500/10 text-[#FB7185]"
+                            }`}
+                          >
+                            {isCredit ? (
+                              <ArrowDownLeft className="h-3.5 w-3.5" />
                             ) : (
-                              <span className="font-mono text-xs font-semibold text-fin-primary">
-                                {referenceLabel}
-                              </span>
+                              <ArrowUpRight className="h-3.5 w-3.5" />
                             )}
-                            {paymentRefId && (
-                              <CopyButton
-                                value={String(paymentRefId)}
-                                showLabel={false}
-                                label="Copy payment ID"
-                              />
-                            )}
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-xs font-medium text-fin-primary">
+                              {description}
+                            </p>
+                            <p className="mt-0.5 font-mono text-[11px] text-fin-muted">
+                              Ref {referenceLabel}
+                            </p>
                           </div>
-                          <p className="mt-1 truncate text-xs text-fin-secondary">{description}</p>
                         </div>
-                        <span
-                          className={`shrink-0 text-sm font-bold tabular-nums ${
-                            isCredit ? "text-[#34D399]" : "text-[#FB7185]"
-                          }`}
-                        >
-                          {isCredit ? "+" : "-"}
-                          {formatMoney(entry.amount, entry.currency)}
-                        </span>
+                        <div className="text-right">
+                          <span
+                            className={`block text-sm font-bold tabular-nums ${
+                              isCredit ? "text-[#34D399]" : "text-[#FB7185]"
+                            }`}
+                          >
+                            {isCredit ? "+" : "-"}
+                            {formatMoney(entry.amount, entry.currency)}
+                          </span>
+                          <span className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-medium text-[#34D399]">
+                            <CheckCircle2 className="h-2.5 w-2.5" /> Posted
+                          </span>
+                        </div>
                       </div>
                       <div className="flex items-center justify-between gap-2 text-xs">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <span className={`chip ${typeStyle.className}`}>{typeStyle.label}</span>
-                          {entry.category && (
-                            <span
-                              className={`chip ${statusStyle(LEDGER_CATEGORY_STYLES, entry.category).className}`}
-                            >
-                              {statusStyle(LEDGER_CATEGORY_STYLES, entry.category).label}
-                            </span>
-                          )}
+                          <span className={`chip ${categoryStyle.className}`}>
+                            {categoryStyle.label}
+                          </span>
                         </div>
-                        <span className="text-[11px] text-fin-muted">
+                        <span className="inline-flex items-center gap-1 text-[11px] text-fin-muted">
                           {formatDateTime(entry.createdAt)}
+                          <ChevronRight className="h-3.5 w-3.5" />
                         </span>
                       </div>
-                    </div>
+                    </button>
                   );
                 })}
               </div>
@@ -201,16 +471,17 @@ export default function LedgerPage() {
               <div className="hidden overflow-x-auto md:block">
                 <table className="w-full text-left">
                   <thead>
-                    <tr>
-                      <th className="px-5 py-3">Reference</th>
-                      <th className="px-5 py-3">Type</th>
-                      <th className="px-5 py-3">Amount</th>
-                      <th className="px-5 py-3">Recorded At</th>
-                      <th className="px-5 py-3 text-right">Action</th>
+                    <tr className="border-b border-fin-border bg-fin-inset/20 text-[11px] uppercase tracking-wider text-fin-muted">
+                      <th className="px-5 py-3 font-semibold">Transaction</th>
+                      <th className="px-5 py-3 font-semibold">Category</th>
+                      <th className="px-5 py-3 font-semibold">Status</th>
+                      <th className="px-5 py-3 text-right font-semibold">Amount</th>
+                      <th className="px-5 py-3 font-semibold">Recorded</th>
+                      <th className="px-5 py-3 text-right font-semibold">Inspect</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-fin-border">
-                    {entries.map((entry) => {
+                    {filteredEntries.map((entry) => {
                       const isCredit = entry.type === "CREDIT";
                       const paymentObj =
                         typeof entry.paymentId === "object" && entry.paymentId !== null
@@ -218,52 +489,72 @@ export default function LedgerPage() {
                           : null;
                       const paymentRefId = paymentObj?._id || entry.paymentId;
                       const referenceLabel = shortId(paymentRefId || entry._id);
-                      const description =
-                        paymentObj?.customerEmail || entry.description || "Settlement";
+                      const category = resolveLedgerCategory(entry);
+                      const description = getEntryDescription(entry, category, paymentObj);
                       const typeStyle = statusStyle(LEDGER_TYPE_STYLES, entry.type);
+                      const categoryStyle = statusStyle(LEDGER_CATEGORY_STYLES, category);
 
                       return (
-                        <tr key={entry._id} className="hover:bg-fin-navActive/40 transition-colors">
+                        <tr
+                          key={entry._id}
+                          onClick={() => setSelectedEntry(entry)}
+                          className="group cursor-pointer transition-colors hover:bg-fin-navActive/40"
+                        >
                           <td className="px-5 py-3.5">
-                            <div className="flex items-center gap-1.5">
-                              {paymentRefId ? (
-                                <Link
-                                  to={`/payments/${paymentRefId}`}
-                                  className="font-mono text-xs font-semibold text-[#2DD4BF] hover:text-[#5EEAD4] hover:underline"
+                            <div className="flex items-start gap-3">
+                              <span
+                                className={`mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg border ${
+                                  isCredit
+                                    ? "border-emerald-500/25 bg-emerald-500/10 text-[#34D399]"
+                                    : "border-rose-500/25 bg-rose-500/10 text-[#FB7185]"
+                                }`}
+                              >
+                                {isCredit ? (
+                                  <ArrowDownLeft className="h-4 w-4" />
+                                ) : (
+                                  <ArrowUpRight className="h-4 w-4" />
+                                )}
+                              </span>
+                              <div className="min-w-0">
+                                <p className="max-w-xs truncate text-xs font-semibold text-fin-primary">
+                                  {description}
+                                </p>
+                                <div
+                                  className="mt-0.5 flex items-center gap-1.5"
+                                  onClick={(e) => e.stopPropagation()}
                                 >
-                                  {referenceLabel}
-                                </Link>
-                              ) : (
-                                <span className="font-mono text-xs font-semibold text-fin-primary">
-                                  {referenceLabel}
-                                </span>
-                              )}
-                              {paymentRefId && (
-                                <CopyButton
-                                  value={String(paymentRefId)}
-                                  showLabel={false}
-                                  label="Copy payment ID"
-                                />
-                              )}
+                                  <span className="font-mono text-[11px] text-fin-muted">
+                                    Ref {referenceLabel}
+                                  </span>
+                                  {paymentRefId && (
+                                    <CopyButton
+                                      value={String(paymentRefId)}
+                                      showLabel={false}
+                                      label="Copy payment reference"
+                                    />
+                                  )}
+                                </div>
+                              </div>
                             </div>
-                            <p className="mt-0.5 text-xs text-fin-secondary">{description}</p>
                           </td>
                           <td className="px-5 py-3.5">
                             <div className="flex flex-wrap items-center gap-1.5">
                               <span className={`chip ${typeStyle.className}`}>
                                 {typeStyle.label}
                               </span>
-                              {entry.category && (
-                                <span
-                                  className={`chip ${statusStyle(LEDGER_CATEGORY_STYLES, entry.category).className}`}
-                                >
-                                  {statusStyle(LEDGER_CATEGORY_STYLES, entry.category).label}
-                                </span>
-                              )}
+                              <span className={`chip ${categoryStyle.className}`}>
+                                {categoryStyle.label}
+                              </span>
                             </div>
                           </td>
+                          <td className="whitespace-nowrap px-5 py-3.5">
+                            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-[#34D399]">
+                              <CheckCircle2 className="h-3 w-3" />
+                              Posted
+                            </span>
+                          </td>
                           <td
-                            className={`whitespace-nowrap px-5 py-3.5 text-xs font-bold ${
+                            className={`whitespace-nowrap px-5 py-3.5 text-right text-xs font-bold tabular-nums ${
                               isCredit ? "text-[#34D399]" : "text-[#FB7185]"
                             }`}
                           >
@@ -274,16 +565,17 @@ export default function LedgerPage() {
                             {formatDateTime(entry.createdAt)}
                           </td>
                           <td className="px-5 py-3.5 text-right">
-                            {paymentRefId ? (
-                              <Link
-                                to={`/payments/${paymentRefId}`}
-                                className="text-xs font-semibold text-[#2DD4BF] hover:text-[#5EEAD4] hover:underline"
-                              >
-                                Details →
-                              </Link>
-                            ) : (
-                              <span className="text-xs text-fin-muted">—</span>
-                            )}
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedEntry(entry);
+                              }}
+                              className="inline-flex items-center gap-1 rounded-md border border-fin-border bg-fin-card px-2.5 py-1 text-[11px] font-medium text-fin-secondary transition-colors group-hover:border-[#2DD4BF]/40 group-hover:text-[#2DD4BF]"
+                            >
+                              Details
+                              <ChevronRight className="h-3 w-3" />
+                            </button>
                           </td>
                         </tr>
                       );
@@ -300,6 +592,18 @@ export default function LedgerPage() {
                 loading={entriesFetch.loading}
               />
             </>
+          ) : entries.length > 0 && hasActiveFilters ? (
+            <EmptyState
+              icon={Search}
+              title="No matching transactions"
+              description="Try adjusting your search query, type filter, or date range."
+              action={
+                <Button variant="secondary" size="sm" onClick={resetFilters}>
+                  Clear filters
+                </Button>
+              }
+              className="py-12"
+            />
           ) : (
             <EmptyState
               icon={BookText}
@@ -318,6 +622,15 @@ export default function LedgerPage() {
           )}
         </CardBody>
       </Card>
+
+      <LedgerEntryDrawer
+        entry={selectedEntry}
+        allEntries={entries}
+        resolveCategory={resolveLedgerCategory}
+        getDescription={getEntryDescription}
+        onSelectEntry={setSelectedEntry}
+        onClose={() => setSelectedEntry(null)}
+      />
     </div>
   );
 }

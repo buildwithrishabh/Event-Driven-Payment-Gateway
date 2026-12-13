@@ -5,6 +5,7 @@ import { Settlement } from "../settlement/settlement.model.js";
 import { Merchant } from "../modules/merchants/merchant.model.js";
 import { createPayout } from "../modules/processors/razorpay.processor.js";
 import { reverseSettlementFunds } from "../settlement/settlement.service.js";
+import { decryptText } from "../utils/crypto.js";
 import { logger } from "../config/logger.js";
 
 export const settlementWorker = new Worker(
@@ -34,7 +35,10 @@ export const settlementWorker = new Worker(
         settlementId: settlement._id,
         amount: settlement.amount,
         currency: settlement.currency,
-        bankAccount: merchant.bankAccount,
+        bankAccount: {
+          ...merchant.bankAccount,
+          accountNumber: decryptText(merchant.bankAccount.accountNumber),
+        },
         merchantName: merchant.name,
         merchantEmail: merchant.email,
       });

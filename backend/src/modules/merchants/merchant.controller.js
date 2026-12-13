@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import { Merchant } from "./merchant.model.js";
 import { redisClient } from "../../config/redis.js";
+import { encryptText } from "../../utils/crypto.js";
 import { logger } from "../../config/logger.js";
 import bcrypt from "bcryptjs";
 import { validateWebhookUrl } from "../../utils/ssrfValidator.js";
@@ -204,12 +205,13 @@ export async function updateBankAccount(req, res) {
       });
     }
 
+    const rawAccountNumber = accountNumber.trim();
     const merchant = await Merchant.findByIdAndUpdate(
       req.merchant._id,
       {
         bankAccount: {
           beneficiaryName: beneficiaryName.trim(),
-          accountNumber: accountNumber.trim(),
+          accountNumber: encryptText(rawAccountNumber),
           ifsc: ifsc.trim().toUpperCase(),
         },
       },
@@ -221,7 +223,7 @@ export async function updateBankAccount(req, res) {
       bankAccount: {
         beneficiaryName: merchant.bankAccount.beneficiaryName,
         ifsc: merchant.bankAccount.ifsc,
-        accountNumberLast4: merchant.bankAccount.accountNumber.slice(-4),
+        accountNumberLast4: rawAccountNumber.slice(-4),
       },
     });
   } catch (error) {

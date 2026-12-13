@@ -6,19 +6,32 @@ import { Settlement } from "../../settlement/settlement.model.js";
 import { reverseSettlementFunds } from "../../settlement/settlement.service.js";
 import { logger } from "../../config/logger.js";
 
+function safeCompare(a, b) {
+  if (!a || !b) return false;
+  const bufA = Buffer.from(String(a), "utf8");
+  const bufB = Buffer.from(String(b), "utf8");
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
 export async function handleRazorpayWebhook(req, res) {
   const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
   const signature =
     req.headers["x-razorpay-signature"] || req.get("x-razorpay-signature");
 
-  // 1. Verify Razorpay Signature
+  if (!webhookSecret) {
+    logger.error("❌ RAZORPAY_WEBHOOK_SECRET is not configured");
+    return res.status(500).json({ error: "Webhook secret not configured" });
+  }
+
+  // 1. Verify Razorpay Signature (timing-safe)
   const rawBody = req.rawBody || JSON.stringify(req.body);
   const expectedSignature = crypto
-    .createHmac("sha256", webhookSecret || "")
+    .createHmac("sha256", webhookSecret)
     .update(rawBody)
     .digest("hex");
 
-  if (!signature || signature !== expectedSignature) {
+  if (!safeCompare(expectedSignature, signature)) {
     logger.warn("❌ Invalid Razorpay Webhook Signature");
     return res.status(400).json({ error: "Invalid webhook signature" });
   }

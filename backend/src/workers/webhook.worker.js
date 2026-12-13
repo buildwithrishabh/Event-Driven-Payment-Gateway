@@ -3,6 +3,7 @@ import { redisClient } from "../config/redis.js";
 import { Merchant } from "../modules/merchants/merchant.model.js";
 import { WebhookDelivery } from "../modules/webhooks/webhook.model.js";
 import crypto from "crypto";
+import { decryptText } from "../utils/crypto.js";
 import { logger } from "../config/logger.js";
 import { webhookCounter } from "../config/metrics.js";
 import { validateWebhookUrl } from "../utils/ssrfValidator.js";
@@ -55,7 +56,7 @@ export const webhookWorker = new Worker(
 
     // Compute HMAC-SHA256 signature using merchant's private secret
     const signature = crypto
-      .createHmac("sha256", merchant.webhookSecret)
+      .createHmac("sha256", decryptText(merchant.webhookSecret))
       .update(payloadString)
       .digest("hex");
 

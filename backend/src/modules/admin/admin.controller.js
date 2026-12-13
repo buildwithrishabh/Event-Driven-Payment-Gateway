@@ -1,6 +1,7 @@
 import { Merchant } from "../merchants/merchant.model.js";
 import { LedgerEntry } from "../ledger/ledger.model.js";
 import { redisClient } from "../../config/redis.js";
+import { decryptText } from "../../utils/crypto.js";
 
 export async function listMerchants(req, res, next) {
   try {
@@ -29,7 +30,7 @@ export async function listMerchants(req, res, next) {
         ? {
             beneficiaryName: m.bankAccount.beneficiaryName,
             ifsc: m.bankAccount.ifsc,
-            accountNumberLast4: m.bankAccount.accountNumber.slice(-4),
+            accountNumberLast4: decryptText(m.bankAccount.accountNumber).slice(-4),
           }
         : null,
     }));
