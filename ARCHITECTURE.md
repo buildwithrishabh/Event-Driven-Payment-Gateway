@@ -1,471 +1,352 @@
-# 💳 Event-Driven Payment Gateway & Ledger Engine
-> **High-Performance, Fault-Tolerant Distributed Payment & Double-Entry Accounting System**
+# ClearLedger — System Architecture
+
+This document explains how ClearLedger works internally across its API server, background worker process, MongoDB Replica Set, Redis, BullMQ queues, Razorpay integration, security controls, and observability stack. For setup instructions and quick reference, see [README.md](./README.md).
 
 ---
 
-## 📌 Executive Summary
+## 1. Architecture Overview
 
-This system acts as a resilient financial bridge between **Merchants**, **End Customers**, and **Upstream Banks (Razorpay)**. It handles mission-critical financial transactions with eight non-negotiable architectural guarantees:
+ClearLedger separates **fast synchronous API ingestion** from **slow or failure-prone external operations** (payment order creation, refunds, payouts, outbound merchant webhooks, and transactional emails).
 
-1. **Sub-50ms API Latency**: Ingests requests instantly and offloads slow banking APIs to background queues.
-2. **Zero Dual-Write Inconsistencies**: Uses the **Transactional Outbox Pattern** so database writes and event publishing never go out of sync.
-3. **End-to-End Idempotency**: Prevents double-charging and duplicate refunds during network retries using Redis locks and response replays.
-4. **Immutable Double-Entry Ledger**: Account balances are calculated via pure append-only math (`Credits - Debits`), with zero mutable balance columns.
-5. **Self-Healing Dual-Phase Reconciliation**: Automatically recovers dropped payments and purges orphaned initializations if network breaks after OTP authorization.
-6. **Zero-Trust SSRF Defense**: Prevents host pivoting and cloud metadata credential leaks (`169.254.169.254`) by validating all webhook URLs and redirect paths against RFC 1918 private subnets and DNS rebinding attacks.
-7. **Type-Safe Contract Enforcement**: Centralized Zod schema validation layer rigorously guards `params`, `query`, and `body` before request execution.
-8. **Terminal Poison Job Containment**: BullMQ retry exhaustion triggers automated compensation rollbacks and explicit terminal failure states (`FAILED`) rather than infinite loops.
+Key architectural principles:
+- **Process decoupling**: `src/server.js` serves HTTP traffic; `src/worker.js` runs BullMQ consumers, the outbox relay, and reconciliation.
+- **Transactional Outbox**: Business writes and `OutboxEvent` records share a single MongoDB ACID transaction to prevent dual-write loss.
+- **Append-only Double-Entry Ledger**: Account balances are derived from `LedgerEntry` aggregations rather than mutable balance columns.
+- **Defense in Depth**: Redis-backed idempotency with payload hashing, optimistic concurrency locks, AES-256-GCM field encryption, SSRF filtering, RBAC, and audit logging.
 
 ---
 
-## 🛠️ Technology Stack
-
-| Layer | Technology | Key Responsibility |
-| :--- | :--- | :--- |
-| **API Gateway** | Node.js (ESM) + Express 5 | Async REST ingress, sub-50ms response SLA, centralized error handling |
-| **Validation Layer** | Zod v3 | Schema definition, type coercion, ObjectId validation, structured RFC 7807 error formatting |
-| **Network Security** | Custom SSRF Guard (`node:dns`, `node:net`) | RFC 1918/3927 private IP filtering, DNS rebinding checks, protocol gating |
-| **Database** | MongoDB 7 (Replica Set) | ACID multi-document transactions, durable document store |
-| **Cache & Distributed Locks** | Redis 7 (ioredis) | SHA-256 API key caching, atomic `SET NX` locks, 24h idempotent replays |
-| **Job Queue & Workers** | BullMQ 6 | Distributed FIFO queues, exponential backoff retries, terminal failure handling |
-| **Payment Processor** | Razorpay SDK | Upstream banking processor for order creation, capture, and refunds |
-| **Automated Testing** | Vitest 5 | 55 isolated unit tests across security, SSRF, validation, ledger, and sagas |
-| **Observability** | Prometheus + Grafana | Live PromQL metrics (`/metrics`), outbox lag, queue depth gauges, dashboards |
-| **Frontend UI** | React 18 + Vite + Tailwind | Merchant dashboard, customer checkout modal, live ledger viewer |
-
----
-
-## 🏗️ High-Level System Architecture
+## 2. High-Level System Design
 
 ```mermaid
 flowchart TB
-    subgraph Ingress["1. Ingress Clients"]
-        Merchant["Merchant Client\n(Headers: x-api-key, Idempotency-Key)"]
-        Customer["Customer Browser\n(Hosted Checkout UI)"]
-        RazorpayHooks["Razorpay Webhook Servers\n(payment.captured, order.paid)"]
+    subgraph Clients["1. Clients"]
+        Merchant["Merchant API / Dashboard\n(x-api-key or JWT)"]
+        Customer["Customer Browser\n(Hosted Checkout)"]
+        Admin["Admin Console\n(ADMIN JWT or x-admin-key)"]
+        RzpHook["Razorpay Webhooks\n(HMAC Signed)"]
     end
 
-    subgraph Gateway["2. Express 5 Gateway Layer (:3000)"]
-        Router["Express Router (/v1/*)"]
-        RawBodyMid["Raw Body Buffer Parser\n(Preserves bytes for HMAC)"]
-        ZodMid["Zod Validation Middleware\n(params, query, body)"]
-        AuthMid["Auth Middleware\n(SHA-256 Hash + Redis Cache)"]
-        IdempMid["Idempotency Middleware\n(Redis SET NX + 24h Replay)"]
-        SSRFGuard["SSRF Guard\n(DNS & Private IP Filter)"]
+    subgraph API["2. API Process (src/server.js :3000)"]
+        Middleware["helmet, cookieParser, cors, rawBody json\nrequestId, morgan, metrics timer"]
+        Routes["Express 5 Routers (/v1/*)"]
+        OpsAPI["/health & /metrics"]
     end
 
-    subgraph Memory["3. Redis 7 (In-Memory)"]
-        AuthCache[("Auth Cache\nauth:merchant:hash")]
-        IdempStore[("Idempotency Lock\nidempotency:merchant:key")]
-        BullQueues[("BullMQ Queues\n- payment-process\n- refund-processing\n- webhook-delivery")]
+    subgraph Data["3. Data & Messaging Tier"]
+        Mongo[("MongoDB 7 (rs0)\nmerchants, payments, outboxevents,\nrefunds, settlements, ledgerentries,\nwebhookdeliveries, adminauditlogs")]
+        Redis[("Redis 7\nAPI Key Cache, Idempotency Locks,\nRate Limits, BullMQ Queues")]
     end
 
-    subgraph Storage["4. MongoDB 7 (ACID Replica Set)"]
-        DBPayments[("payments\n(CREATED, PROCESSING, SUCCEEDED, FAILED)")]
-        DBOutbox[("outboxevents\n(PENDING, PROCESSED)")]
-        DBRefunds[("refunds\n(PENDING, PROCESSING, SUCCEEDED, FAILED)")]
-        DBLedger[("ledgerentries\n(IMMUTABLE: Append-Only)")]
+    subgraph Workers["4. Worker Process (src/worker.js :3001)"]
+        Relay["outbox.relay.js (1.5s)"]
+        Recon["reconciliation.worker.js (60s)"]
+        PayW["payment.worker.js"]
+        RefW["refund.worker.js"]
+        SetW["settlement.worker.js"]
+        WebW["webhook.worker.js"]
+        EmailW["email.worker.js"]
+        OpsW["Internal :3001 /health & /metrics"]
     end
 
-    subgraph Workers["5. Asynchronous Background Engines"]
-        Relay["Outbox Relay\n(Polls every 1.5s)"]
-        PayWorker["Payment Worker\n(Concurrency: 5, Terminal Failures)"]
-        RefWorker["Refund Worker\n(Concurrency: 5, Saga Rollback)"]
-        ReconSweeper["Reconciliation Sweeper\n(Dual-Phase: Stuck & Orphans)"]
-        WebWorker["Webhook Worker\n(Concurrency: 10, SSRF Guarded)"]
+    subgraph External["5. External Systems"]
+        Razorpay["Razorpay API"]
+        MerchantURL["Merchant Webhook Endpoints"]
+        SMTP["SMTP / Mailer"]
     end
 
-    subgraph External["6. Upstream Bank API"]
-        RazorpayAPI["Razorpay Payment Gateway"]
+    subgraph Monitoring["6. Observability"]
+        Prom["Prometheus (:9090)"]
+        Graf["Grafana (:3001)"]
     end
 
-    %% Ingress connections
-    Merchant -->|"POST /v1/payments"| Router
-    Customer -->|"GET/POST /v1/checkout/*"| Router
-    RazorpayHooks -->|"POST /v1/webhooks/razorpay"| Router
+    Merchant --> Middleware
+    Customer --> Middleware
+    Admin --> Middleware
+    RzpHook --> Middleware
+    Middleware --> Routes
+    Routes --> Mongo
+    Routes --> Redis
+    Routes --> OpsAPI
 
-    Router --> RawBodyMid --> ZodMid --> AuthMid
-    AuthMid -.->|"1ms Cache Hit"| AuthCache
-    AuthMid --> IdempMid
-    IdempMid -.->|"SET NX / Replay"| IdempStore
-    IdempMid -->|"ACID Transaction Write"| Storage
+    Relay --> Mongo
+    Relay --> Redis
+    Recon --> Mongo
+    Recon --> Razorpay
 
-    %% Outbox & Workers
-    Relay -->|"Poll PENDING"| DBOutbox
-    Relay -->|"Enqueue Job"| BullQueues
-    BullQueues -->|"Claim Job"| PayWorker
-    BullQueues -->|"Claim Job"| RefWorker
-    BullQueues -->|"Claim Job"| WebWorker
+    Redis --> PayW & RefW & SetW & WebW & EmailW
+    PayW & RefW & SetW --> Razorpay
+    PayW & RefW & SetW --> Mongo
+    WebW --> MerchantURL
+    EmailW --> SMTP
 
-    PayWorker -->|"orders.create()"| RazorpayAPI
-    RefWorker -->|"payments.refund()"| RazorpayAPI
-    ReconSweeper -->|"Verify stuck payments"| RazorpayAPI
-
-    PayWorker -->|"Update status / Terminal FAILED"| DBPayments
-    RefWorker -->|"Append DEBIT / Compensate Rollback"| Storage
-    ReconSweeper -->|"Append CREDIT / Fail Or    WebWorker --> SSRFGuard
-    WebWorker -->|"Signed POST"| Merchant
+    Prom -.->|"scrape"| OpsAPI
+    Prom -.->|"scrape"| OpsW
+    Graf --> Prom
 ```
 
 ---
 
-## 🔄 End-to-End Project Flows
+## 3. Application Startup Flow
 
-### 1. Payment Creation Flow (<50ms SLA)
-When a merchant creates a payment, the API never calls Razorpay synchronously. It validates input, saves locally, commits an outbox event, and offloads processing to the background.
+### API Server (`backend/src/server.js`)
+1. Loads environment variables (`dotenv/config`). In non-production, sets custom DNS servers in `app.js`.
+2. Connects to MongoDB (`config/db.js`) with connection pooling.
+3. Starts the Express 5 HTTP server (`src/app.js`) on `PORT` (default `3000`).
+4. Registers `SIGTERM`/`SIGINT` handlers for graceful shutdown (closes HTTP server, MongoDB connection, and Redis client with timeout safety).
 
-```
-[Merchant Client] 
-   │  1. POST /v1/payments (Headers: x-api-key, Idempotency-Key)
-   ▼
-[Express 5 Gateway]
-   │  2. Zod Schema Validation (validate(createPaymentSchema): bounds, minor units, email)
-   │  3. SHA-256 API Key check (Redis In-Memory Cache ~1ms)
-   │  4. Acquire Distributed Idempotency Lock (Redis SET NX, 120s TTL)
-   ▼
-[MongoDB ACID Multi-Document Transaction]
-   ├── Inserts: Payment (status: "CREATED", amount, currency, merchantId)
-   └── Inserts: OutboxEvent (status: "PENDING", aggregateId: payment._id)
-   ▼
-[Express 5 Gateway] ──► Returns HTTP 201 Created (<50ms SLA) with paymentId
-   │
-   ▼ (Autonomous 1.5s Background Relay)
-[Outbox Relay Worker]
-   ├── Finds PENDING OutboxEvents with deterministic indexing
-   ├── Enqueues job to BullMQ paymentQueue (jobId: pay_<id>)
-   └── Marks OutboxEvent as PROCESSED
-   ▼
-[Payment Worker (Concurrency: 5)]
-   ├── Atomically claims payment (status: "CREATED" ➔ "PROCESSING", processingLock)
-   ├── Calls Razorpay SDK: orders.create({ amount, currency, receipt })
-   ├── Success: Saves razorpayOrderId in Payment record
-   └── On Failure / Exhaustion:
-         - If attemptsMade < maxAttempts: Reverts status to "CREATED" for exponential backoff
-         - If attemptsMade >= maxAttempts: Atomically marks "FAILED", releases locks,
-           and enqueues terminal "payment.failed" merchant webhook
-```
+### Worker Process (`backend/src/worker.js`)
+1. Connects to MongoDB and initializes all 5 BullMQ workers (`payment`, `refund`, `webhook`, `settlement`, `email`).
+2. Starts `startOutboxRelay(1500)` and `startReconciliationWorker(60000)`.
+3. Starts a lightweight `node:http` server on `WORKER_METRICS_PORT` (default `3001`) exposing `/health` and `/metrics` (guarded by optional `METRICS_TOKEN`).
+4. On `SIGTERM`/`SIGINT`, clears intervals, closes the ops HTTP server, awaits `Promise.allSettled` on all 5 workers, and closes MongoDB and Redis.
 
 ---
 
-### 2. Customer Checkout & Dual Verification (Zero Dropped Payments)
-The system supports **two parallel paths** to confirm payments. Even if the customer closes the browser, the webhook catches it.
+## 4. Request Lifecycle
+
+```mermaid
+flowchart LR
+    Req["Incoming Request"] --> Sec["helmet, cookieParser, cors"]
+    Sec --> Json["express.json\n(saves req.rawBody)"]
+    Json --> ReqId["requestIdMiddleware\n(req.id + x-request-id)"]
+    ReqId --> Log["morganMiddleware\n& httpRequestDuration timer"]
+    Log --> Limiter["rateLimit\n(auth / api / checkout)"]
+    Limiter --> Auth["authenticate / authenticateJwt\n/ requireAdmin"]
+    Auth --> Val["validate(zodSchema)\n(where attached)"]
+    Val --> Idemp["idempotency()\n(mutating routes)"]
+    Idemp --> Ctrl["Controller / Service"]
+    Ctrl --> Err["notFoundHandler /\nerrorHandler"]
+```
+
+- `req.rawBody` is captured during JSON parsing so Razorpay webhook HMAC signatures can be verified against exact raw bytes.
+- `/metrics` and `/health` bypass the HTTP duration histogram timer.
+- `validate.middleware.js` validates `{ body, query, params }` using Zod (`^4.6.7`) and uses `Object.defineProperty` on `req.query` for Express 5 compatibility.
+
+---
+
+## 5. Authentication and Authorization
+
+| Mechanism | Middleware | Used By | Notes |
+| :--- | :--- | :--- | :--- |
+| API Key (`x-api-key`) | `authenticate` (`middleware/auth.js`) | Server-to-server merchant API calls | Keys are SHA-256 hashed (`apiKeyHash`) and cached in Redis; suspended merchants have cached keys invalidated immediately |
+| Merchant JWT (`Bearer`) | `authenticate` / `authenticateJwt` | Merchant dashboard & sensitive mutations | Paired with HttpOnly rotating refresh token cookies |
+| Password confirmation | Inside merchant controller | `POST`/`DELETE /v1/merchants/api-key` | Prevents API key rotation/revocation via stolen session token alone |
+| Admin RBAC | `requireAdmin` (`middleware/adminAuth.js`) | All 13 `/v1/admin/*` routes | Accepts `ADMIN` role JWT or timing-safe `x-admin-key` (`crypto.timingSafeEqual`) |
+| Razorpay HMAC | `razorpay.webhook.js` / `razorpay.processor.js` | Incoming webhooks & verify endpoints | Verified with `crypto.timingSafeEqual` |
+
+---
+
+## 6. Core Business Logic & Event-Driven Workflows
+
+### 6.1 Payment Creation & Finalization
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Customer as Customer Browser
-    participant Gateway as Express Gateway (:3000)
-    participant Razorpay as Razorpay Checkout / API
-    participant RazorpayHook as Razorpay Webhook Server
-    participant Mongo as MongoDB
-    participant Ledger as Immutable Ledger Service
+    participant M as Merchant
+    participant API as API Server
+    participant R as Redis
+    participant DB as MongoDB (rs0)
+    participant Relay as Outbox Relay
+    participant PW as Payment Worker
+    participant Rzp as Razorpay
 
-    Customer->>Gateway: GET /v1/checkout/:paymentId (Zod validated ObjectId)
-    Gateway-->>Customer: Return sanitized order details + razorpayKeyId
-    Customer->>Razorpay: Enter Card/UPI & authorize OTP
-    Razorpay-->>Customer: Returns { razorpayPaymentId, razorpaySignature }
-
-    alt Pathway A: Frontend Direct Verification (Happy Path)
-        Customer->>Gateway: POST /v1/checkout/verify (orderId, paymentId, signature)
-        Gateway->>Gateway: Verify HMAC-SHA256 signature
-        Gateway->>Mongo: Mark payment: SUCCEEDED
-        Gateway->>Ledger: Append CREDIT entry (Immutable)
-        Gateway-->>Customer: HTTP 200 OK (Payment Verified)
-    else Pathway B: Asynchronous Webhook (Customer Closes Tab)
-        RazorpayHook->>Gateway: POST /v1/webhooks/razorpay (event: payment.captured)
-        Gateway->>Gateway: Verify HMAC on req.rawBody
-        opt If Payment status != SUCCEEDED
-            Gateway->>Mongo: Mark payment: SUCCEEDED
-            Gateway->>Ledger: Append CREDIT entry (Immutable)
-            Gateway->>Gateway: Enqueue outbound merchant webhook
-        end
-        Gateway-->>RazorpayHook: HTTP 200 OK
-    end
+    M->>API: POST /v1/payments (x-api-key, Idempotency-Key)
+    API->>R: SET NX idempotency lock (PROCESSING + requestHash)
+    API->>DB: ACID Tx: Insert Payment(CREATED) + OutboxEvent(PENDING)
+    API-->>M: 201 Created (paymentId)
+    Relay->>DB: Poll PENDING OutboxEvents (every 1.5s)
+    Relay->>R: Enqueue payment-process job
+    PW->>DB: Atomic claim CREATED -> PROCESSING
+    PW->>Rzp: orders.create()
+    PW->>DB: Save razorpayOrderId (or terminal FAILED on exhaustion)
 ```
+
+- **Finalization (`payment.service.js` → `finalizePayment`)**:
+  - Runs inside a MongoDB transaction.
+  - Idempotent if payment is already `SUCCEEDED`.
+  - **Terminal state guard**: rejects `FAILED` or `CANCELLED` payments with `400` to prevent payment resurrection.
+  - Uses `if (session.inTransaction())` before `abortTransaction()` to avoid masking errors.
+  - Calculates platform fee from `merchant.commissionRateBps` (default `200` bps = 2%).
+  - Atomically appends both a `PAYMENT_CREDIT` (gross) and a `PLATFORM_FEE` (debit) entry to `LedgerEntry`.
+  - Enqueues the outbound `payment.succeeded` merchant webhook **after** transaction commit.
+
+### 6.2 Refund Lifecycle (Saga & Compensating Rollback)
+
+- `POST /v1/refunds` validates the payment belongs to the merchant and is `SUCCEEDED`.
+- Inside a MongoDB transaction, an atomic conditional `findOneAndUpdate` ensures `refundedAmount + requested <= amount` and increments `refundedAmount`.
+- Concurrent Mongo `WriteConflict` / `TransientTransactionError` (`code === 112`) aborts safely and returns `400`.
+- `Refund` and `OutboxEvent` (`REFUND_CREATED`) are committed together, then pushed to `refund-processing-queue`.
+- On exhausted retries, `refund.worker.js` marks the refund `FAILED` and decrements `refundedAmount` to restore refundable balance.
+
+### 6.3 Settlement Lifecycle & Optimistic Concurrency
+
+- Requires `kycStatus === "VERIFIED"`, configured encrypted bank account, and `amount >= 100`.
+- `settlement.routes.js` applies `idempotency({ required: false })`: if `Idempotency-Key` is sent, full Redis replay protection is enforced; if omitted, existing callers still work.
+- Inside a MongoDB transaction, `settlement.service.js` atomically increments `merchant.settlementLockVersion` and computes `getBalance(merchantId, { session })` inside the same session so two simultaneous requests cannot double-reserve the same balance. `WriteConflict` maps to `409`.
+- `settlement.worker.js` processes queued payouts and triggers `reverseSettlementFunds` on terminal failure.
+- Admin routes (`/v1/admin/settlements/:id/approve` and `/fail`) enforce status transitions, write `SETTLEMENT_REVERSAL` ledger credits on failure, record `AdminAuditLog`, increment `settlementCounter`, and emit structured logs with `requestId`.
+
+### 6.4 Outbound Merchant Webhooks
+
+- `webhook.worker.js` validates `merchant.webhookUrl` using `ssrfValidator.js` before dispatch.
+- Decrypts `merchant.webhookSecret` via `decryptText` (AES-256-GCM) to compute HMAC-SHA256 signatures.
+- Records delivery results and increments `webhookCounter`.
 
 ---
 
-### 3. Asynchronous Refund Lifecycle (Saga Pattern & Compensating Rollback)
-Refunds protect against balance overdrafts using **atomic mathematical pre-reservation** and **compensating rollback**.
+## 7. Database Design & Relationships
 
+```mermaid
+erDiagram
+    MERCHANT ||--o{ PAYMENT : owns
+    MERCHANT ||--o{ REFUND : owns
+    MERCHANT ||--o{ SETTLEMENT : requests
+    MERCHANT ||--o{ LEDGER_ENTRY : tracks
+    PAYMENT ||--o{ REFUND : "refunded by"
+    PAYMENT ||--o{ LEDGER_ENTRY : records
+    SETTLEMENT ||--o{ LEDGER_ENTRY : reserves_or_reverses
+    ADMIN_AUDIT_LOG }o--|| MERCHANT : "optional actor/target"
+
+    MERCHANT {
+        ObjectId _id
+        string email
+        string status "ACTIVE | SUSPENDED"
+        string role "MERCHANT | ADMIN"
+        string kycStatus "PENDING | VERIFIED | REJECTED"
+        number commissionRateBps "default 200"
+        number settlementLockVersion
+        string apiKeyHash "SHA-256"
+        string webhookSecret "AES-256-GCM encrypted"
+        object bankAccount "accountNumber encrypted"
+    }
+    PAYMENT {
+        ObjectId _id
+        ObjectId merchantId
+        number amount "minor units (paise)"
+        number feeAmount
+        number netAmount
+        number refundedAmount
+        string status "CREATED | PROCESSING | SUCCEEDED | FAILED | CANCELLED"
+        string razorpayOrderId
+        string razorpayPaymentId
+    }
+    LEDGER_ENTRY {
+        ObjectId _id
+        ObjectId merchantId
+        ObjectId paymentId "nullable for settlements"
+        ObjectId settlementId
+        string type "CREDIT | DEBIT"
+        string category "PAYMENT_CREDIT | PLATFORM_FEE | REFUND | SETTLEMENT | SETTLEMENT_REVERSAL"
+        number amount
+    }
+    OUTBOX_EVENT {
+        ObjectId _id
+        string aggregateType
+        string aggregateId
+        string eventType
+        string status "PENDING | PROCESSED | FAILED"
+    }
 ```
-[Merchant Client] ──► POST /v1/refunds (Idempotency-Key, paymentId, amount)
-                            │
-                            ▼
-               [Zod Request Validation]
-               (validate(createRefundSchema): paymentId, amount > 0, reason)
-                            │
-                            ▼
-              [Atomic Pre-Reservation Guard]
-              MongoDB Session Transaction:
-              Payment.findOneAndUpdate(
-                { _id: id, status: "SUCCEEDED", refundedAmount + requested <= amount },
-                { $inc: { refundedAmount: requested } }
-              )
-              *If limit exceeded -> Immediately rejects with 400 Bad Request*
-                            │
-                            ├── Inserts: Refund (status: "PENDING")
-                            └── Enqueues: BullMQ refundQueue
-                            │
-                            ▼
-                     [Refund Worker]
-                Atomically claims refund (PENDING -> PROCESSING)
-                Calls Razorpay SDK: payments.refund()
-                            │
-               ┌────────────┴────────────┐
-               ▼                         ▼
-          [SUCCESS]                 [FAILURE after 5 Retries or Fatal Error]
-          - Refund: "SUCCEEDED"     - Refund: "FAILED" (logs failureReason)
-          - Ledger: Append DEBIT    - Compensating Rollback:
-          - Webhook: refund.succeeded   $inc: { refundedAmount: -requested }
-                                    - Webhook: refund.failed
-```
+
+- `LedgerEntry` blocks `updateOne`/`deleteOne` at the Mongoose hook level to preserve immutability.
+- Balance is always derived from aggregation (`SUM(CREDIT) - SUM(DEBIT)`), never stored as a mutable column.
 
 ---
 
-### 4. Self-Healing Dual-Phase Reconciliation Sweeper
-Handles edge cases where network drops occur between bank capture and gateway notification. Operates continuously every 60 seconds:
+## 8. Redis Strategy
 
-```
-[Cron Timer (Every 60s)]
-         │
-         ▼
-[Reconciliation Worker: Dual-Phase Sweep]
-         │
-         ├─────────────────────────────────────────┐
-         ▼                                         ▼
-[Phase 1: Stuck PROCESSING Payments]      [Phase 2: Orphaned Incomplete Orders]
-Find payments where:                      Find payments where:
-- status == "PROCESSING"                  - status in ["CREATED", "PROCESSING"]
-- razorpayOrderId is NOT null             - razorpayOrderId is null
-- updatedAt < (Now - 3 minutes)           - updatedAt < (Now - 10 minutes)
-         │                                         │
-         ▼                                         ▼
-Query Razorpay API: fetchOrderPayments   Mark payment: "FAILED"
-         │                               Release processingLock
-    ┌────┴──────────────────────────┐    Enqueue "payment.failed" webhook
-    ▼                               ▼
-[Captured Payment Found]       [No Payment Found]
-- Set status = SUCCEEDED       - If stuck > 10m:
-- Record Ledger CREDIT             Set status = FAILED
-- Enqueue merchant webhook     - Else: Wait for next sweep
-```
+Redis serves four roles:
+1. **API key auth cache**: Avoids hitting MongoDB on every authenticated request; invalidated on key rotation, revocation, or admin suspension.
+2. **Idempotency store** (`idempotency:<merchantId>:<key>`):
+   - Stores `{ state: "PROCESSING", requestHash }` with `SET NX EX 120`.
+   - Reused key with a different SHA-256 `requestHash` returns `422`.
+   - In-flight duplicate returns `409`.
+   - Completed response is cached (`options.ttlSeconds`, default 24h) and replayed with `x-idempotent-replay: true`.
+   - `5xx` responses delete the lock so clients can retry safely.
+3. **Rate limiting**: Redis-backed limiters with configurable `failOpen` behavior when Redis is unavailable.
+4. **BullMQ transport**: Backs all 5 queues (`payment-process`, `refund-processing-queue`, `webhook-delivery`, `settlement-process`, `email-delivery`).
 
 ---
 
-### 5. Outbound Merchant Webhook Delivery (SSRF Guarded)
-When an event (`payment.succeeded`, `payment.failed`, `refund.succeeded`, `refund.failed`) triggers:
-1. **Worker picks up job** from `webhookQueue` (Concurrency: 10).
-2. **SSRF Pre-Flight Validation**: `validateWebhookUrl(merchant.webhookUrl)` validates URL scheme, strips credentials, resolves hostname via `dns.lookup`, and rejects RFC 1918 / RFC 3927 private IPs.
-3. **Computes Cryptographic Signature**:
-   $$\text{x-signature} = \text{HMAC-SHA256}(\text{JSON.stringify(payload)}, \text{merchant.webhookSecret})$$
-4. **Dispatches POST Request** with strict 5-second timeout (`AbortSignal.timeout(5000)`).
-5. **Audit Log & Exponential Backoff**: Logs delivery attempt in `webhookdeliveries`. On network failure, retries up to 5 times with exponential backoff (3s, 6s, 12s, 24s, 48s).
+## 9. Failure Recovery & Resilience
+
+- **Transactional Outbox + Relay**: Guarantees events committed with DB writes are eventually queued even if Redis is temporarily unreachable.
+- **Dual-Phase Reconciliation (`reconciliation.worker.js`)**:
+  - Phase 1 checks stuck `PROCESSING` payments with a `razorpayOrderId` against Razorpay.
+  - Phase 2 marks orphaned orders (no `razorpayOrderId`) as `FAILED`.
+- **Idempotent Queue Jobs**: Deterministic BullMQ `jobId` values reduce duplicate job execution.
+- **Terminal Failure Handling**: Workers finalize failed entities and release locks / roll back reservations on the final retry attempt.
+- **Graceful Shutdown**: Both `server.js` and `worker.js` close listeners, workers, MongoDB, and Redis on `SIGTERM`/`SIGINT` with a forced-exit safety timer.
 
 ---
 
-## 🧩 8 Core Engineering Mechanisms
+## 10. Security Architecture
 
-### 1. Transactional Outbox Pattern (Dual-Write Solution)
-* **File**: [payment.controller.js](file:///d:/Backend/Backend%20Projects/Event-Driven%20Payment%20Gateway%20&%20Ledger%20Engine/backend/src/modules/payments/payment.controller.js), [outbox.relay.js](file:///d:/Backend/Backend%20Projects/Event-Driven%20Payment%20Gateway%20&%20Ledger%20Engine/backend/src/workers/outbox.relay.js)
-* **Problem**: Calling a message queue after a database write can fail if the app crashes between the two steps, losing the message forever.
-* **Solution**: Write both `Payment` and `OutboxEvent` within a single MongoDB ACID transaction. The background `outbox.relay.js` polls `PENDING` events every 1.5s and reliably pushes them to BullMQ using deterministic job IDs (`pay_<id>`).
-
-### 2. Two-Tier Distributed Idempotency
-* **File**: [idempotency.js](file:///d:/Backend/Backend%20Projects/Event-Driven%20Payment%20Gateway%20&%20Ledger%20Engine/backend/src/middleware/idempotency.js)
-* **Problem**: Network retries from clients could cause duplicate charges.
-* **Solution**:
-  1. **Locking (In-Flight)**: `SET idempotency:<merchantId>:<key> {"state":"PROCESSING"} EX 120 NX`. If the key exists, returns `409 Conflict`.
-  2. **Replay (Completed)**: When the request finishes, the response body and status code are cached for 24 hours. Retries return the cached response with `x-idempotent-replay: true`.
-
-### 3. Immutable Double-Entry Ledger
-* **File**: [ledger.model.js](file:///d:/Backend/Backend%20Projects/Event-Driven%20Payment%20Gateway%20&%20Ledger%20Engine/backend/src/modules/ledger/ledger.model.js), [ledger.service.js](file:///d:/Backend/Backend%20Projects/Event-Driven%20Payment%20Gateway%20&%20Ledger%20Engine/backend/src/modules/ledger/ledger.service.js)
-* **Problem**: Updating a mutable column like `merchant.balance += 500` is vulnerable to race conditions and leaves no audit trail.
-* **Solution**:
-  - Balances are **never stored as numbers**. They are calculated on-the-fly via MongoDB aggregation:
-    $$\text{Balance} = \sum \text{Credits} - \sum \text{Debits}$$
-  - Driver-level guards throw `LEDGER_IMMUTABILITY_VIOLATION` on any `updateOne` or `deleteOne`.
-  - Partial unique indexes guarantee only **1 CREDIT per payment** and **1 DEBIT per refund**.
-
-### 4. Distributed Saga with Compensating Rollbacks
-* **File**: [refund.service.js](file:///d:/Backend/Backend%20Projects/Event-Driven%20Payment%20Gateway%20&%20Ledger%20Engine/backend/src/modules/refunds/refund.service.js), [refund.worker.js](file:///d:/Backend/Backend%20Projects/Event-Driven%20Payment%20Gateway%20&%20Ledger%20Engine/backend/src/workers/refund.worker.js)
-* **Problem**: Distributed transactions cannot span external bank APIs. If Razorpay rejects a refund, reserved funds cannot remain locked.
-* **Solution**: The gateway pre-reserves the refund amount atomically. If Razorpay permanently fails after 5 retries, the worker executes a compensating rollback: `$inc: { refundedAmount: -refund.amount }`.
-
-### 5. Atomic Claim Locks in Workers
-* **File**: [payment.worker.js](file:///d:/Backend/Backend%20Projects/Event-Driven%20Payment%20Gateway%20&%20Ledger%20Engine/backend/src/workers/payment.worker.js), [refund.worker.js](file:///d:/Backend/Backend%20Projects/Event-Driven%20Payment%20Gateway%20&%20Ledger%20Engine/backend/src/workers/refund.worker.js)
-* **Problem**: Multiple concurrent worker instances could pull the same job and place duplicate orders in Razorpay.
-* **Solution**: Workers use atomic state transitions:
-  ```javascript
-  const payment = await Payment.findOneAndUpdate(
-    { _id: paymentId, status: "CREATED" },
-    { status: "PROCESSING", processingLock: { workerId, lockedAt: new Date() } },
-    { returnDocument: "after" }
-  );
-  if (!payment) return; // Another worker already claimed the task
-  ```
-
-### 6. Enterprise Zero-Trust SSRF Defense Layer
-* **File**: [ssrfValidator.js](file:///d:/Backend/Backend%20Projects/Event-Driven%20Payment%20Gateway%20&%20Ledger%20Engine/backend/src/utils/ssrfValidator.js)
-* **Problem**: Outbound webhooks and customer redirect URLs allow malicious callers to target internal services (`127.0.0.1:6379`, `169.254.169.254` AWS IMDS metadata).
-* **Solution**:
-  - Rejects loopback addresses (`127.0.0.0/8`, `::1`), private networks (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`), and link-local subnets (`169.254.0.0/16`).
-  - Pre-flight DNS resolution before dispatch to neutralize DNS rebinding attacks.
-  - Rejects embedded URL credentials and restricts protocols to `https:` (production) and `http:` (local dev).
-
-### 7. Centralized Type-Safe Schema Validation (Zod)
-* **File**: [validate.middleware.js](file:///d:/Backend/Backend%20Projects/Event-Driven%20Payment%20Gateway%20&%20Ledger%20Engine/backend/src/middleware/validate.middleware.js), [validations/index.js](file:///d:/Backend/Backend%20Projects/Event-Driven%20Payment%20Gateway%20&%20Ledger%20Engine/backend/src/validations/index.js)
-* **Problem**: Unvalidated types or malicious payloads crash backend controllers or cause subtle MongoDB cast errors.
-* **Solution**:
-  - Strict middleware validation of `req.body`, `req.query`, and `req.params`.
-  - Reusable schemas for 24-char ObjectIds, pagination bounds, email addresses, and minor-unit amounts.
-  - Normalized RFC-compliant `400 Bad Request` responses with exact field error arrays.
-
-### 8. Terminal Poison Job Containment & Orphan Cleanup
-* **File**: [payment.worker.js](file:///d:/Backend/Backend%20Projects/Event-Driven%20Payment%20Gateway%20&%20Ledger%20Engine/backend/src/workers/payment.worker.js), [reconciliation.worker.js](file:///d:/Backend/Backend%20Projects/Event-Driven%20Payment%20Gateway%20&%20Ledger%20Engine/backend/src/workers/reconciliation.worker.js)
-* **Problem**: Jobs failing permanently cycle through retries endlessly, locking payments in indefinite `PROCESSING` states.
-* **Solution**:
-  - Workers detect `attemptsMade >= maxAttempts`, mark entity `FAILED`, persist explicit `failureReason`, and unlock concurrency locks.
-  - Dual-phase reconciliation sweeper purges orphaned orders older than 10 minutes.
+- **Encryption at Rest (`utils/crypto.js`)**: AES-256-GCM (`ivHex:tagHex:ciphertextHex`) with random 12-byte IV and auth tag for `webhookSecret` and `bankAccount.accountNumber` (no-op fallback if `ENCRYPTION_KEY` is unset in dev/test).
+- **Timing-Safe Comparisons**: `crypto.timingSafeEqual` for Razorpay webhook/payment signatures and `x-admin-key`.
+- **SSRF Guard (`utils/ssrfValidator.js`)**: Blocks loopback, RFC 1918 private subnets, link-local/metadata IPs (`169.254.169.254`), and embedded URL credentials; resolves DNS before dispatch.
+- **Regex Escaping**: Escapes user search strings before passing to `new RegExp` / MongoDB `$regex` in `admin.controller.js`, `payment.controller.js`, and `refund.service.js`.
+- **HTTP Hardening**: `helmet`, restricted CORS origins with `credentials: true`, and password re-verification for API key rotation/revocation.
 
 ---
 
-## 🧪 Automated Testing Architecture (Vitest)
+## 11. Logging, Metrics & Monitoring
 
-The engine features an isolated, zero-network-dependency unit test suite executed via Vitest. The test matrix comprises **55 automated test assertions** running in **< 1.5 seconds**:
-
-```
-backend/tests/unit/
-├── validation.test.js      # 19 tests: Zod schemas, ObjectId rules, RFC error formatting
-├── security.test.js        # 9 tests: SSRF private IP blocking, DNS rebinding, HMAC signatures
-├── middleware.test.js      # 14 tests: API key SHA-256 caching, Redis SET NX distributed locks
-├── ledger.test.js          # 7 tests: Append-only immutability, aggregation balance calculations
-└── refund.test.js          # 6 tests: Pre-reservation boundary guards, saga compensating rollbacks
-```
-
-### Key Verification Guarantees
-1. **SSRF Blocking**: Verified against `127.0.0.1`, `10.0.0.1`, `192.168.1.1`, `169.254.169.254`, `localhost`, and internal domain resolutions.
-2. **Double-Entry Invariant**: Verifies mathematical invariant $\sum \text{Credits} - \sum \text{Debits}$ and blocks `updateOne` / `deleteOne` with `LEDGER_IMMUTABILITY_VIOLATION`.
-3. **Idempotency Replay**: Validates that concurrent identical calls yield `409 Conflict`, while completed requests replay cached responses with `x-idempotent-replay: true`.
-4. **Saga Recovery**: Validates automatic balance reversal upon simulated bank processor decline.
+- **Correlation IDs**: `requestId.middleware.js` generates or propagates `x-request-id` (`req.id`).
+- **Logging**: Winston structured logger (`config/logger.js`) + Morgan HTTP access logging (`middleware/morgan.middleware.js`).
+- **Prometheus Metrics (`config/metrics.js`)**:
+  - `payment_gw_nodejs_*` (default runtime metrics)
+  - `payment_gw_http_request_duration_seconds` (histogram: `method`, `route`, `status_code`)
+  - `payment_gw_queue_jobs` (gauge across all 5 queues: `waiting`, `active`, `completed`, `failed`, `delayed`)
+  - `payment_gw_outbox_pending_events` (gauge)
+  - `payment_gw_payments_total` (`status`, `currency`)
+  - `payment_gw_refunds_total` (`status`)
+  - `payment_gw_settlements_total` (`status`)
+  - `payment_gw_webhooks_total` (`status`)
+- **Dual Scrape Targets (`monitoring/prometheus/prometheus.yaml`)**: Scrapes both `backend:3000/metrics` and `worker:3001/metrics` every `5s`.
+- **Alert Rules (`monitoring/prometheus/alerts.yml`)**: `HighOutboxLag`, `QueueJobsFailed`, `HighHttpErrorRate`, `HighEventLoopLag`, and `ServiceDown`.
+- **Health Checks**: Both API (`:3000/health`) and worker (`:3001/health`) report Redis and MongoDB readiness (`200` when healthy, `503` when degraded).
 
 ---
 
-## 📊 Database Schema & Key Collections
+## 12. Testing Architecture
 
-```
-┌────────────────────────────┐         ┌────────────────────────────┐
-│         merchants          │         │          payments          │
-├────────────────────────────┤         ├────────────────────────────┤
-│ _id: ObjectId              │◄────────┤ merchantId: ObjectId       │
-│ apiKeyHash: String (Unique)│         │ amount: Number (paise)     │
-│ webhookUrl: String         │         │ currency: String ("INR")   │
-│ webhookSecret: String      │         │ status: CREATED|PROCESSING │
-└────────────────────────────┘         │         SUCCEEDED|FAILED   │
-                                       │ razorpayOrderId: String    │
-                                       │ refundedAmount: Number     │
-                                       └──────────────┬─────────────┘
-                                                      │
-         ┌────────────────────────────────────────────┴───────────────────────────┐
-         ▼                                                                        ▼
-┌────────────────────────────┐                                  ┌────────────────────────────┐
-│        outboxevents        │                                  │          refunds           │
-├────────────────────────────┤                                  ├────────────────────────────┤
-│ _id: ObjectId              │                                  │ _id: ObjectId              │
-│ aggregateId: String        │                                  │ paymentId: ObjectId        │
-│ eventType: String          │                                  │ amount: Number             │
-│ status: PENDING|PROCESSED  │                                  │ status: PENDING|PROCESSING │
-│ Index: {status, createdAt} │                                  │         SUCCEEDED|FAILED   │
-└────────────────────────────┘                                  └─────────────┬──────────────┘
-                                                                              │
-                                ┌─────────────────────────────────────────────┘
-                                ▼
-┌───────────────────────────────────────────────────────────────┐
-│                         ledgerentries                         │
-├───────────────────────────────────────────────────────────────┤
-│ _id: ObjectId                                                 │
-│ merchantId: ObjectId                                          │
-│ paymentId: ObjectId                                           │
-│ refundId: ObjectId (Optional)                                 │
-│ type: "CREDIT" | "DEBIT"                                      │
-│ amount: Number                                                │
-│ createdAt: Date (Immutable, no updatedAt)                     │
-│ Unique Index: { paymentId: 1, type: 1 } (type=CREDIT)         │
-│ Unique Index: { refundId: 1, type: 1 } (refundId != null)     │
-└───────────────────────────────────────────────────────────────┘
-```
+- **Framework**: Vitest `^5.0.5`, Supertest `^7.3.2`, `mongodb-memory-server ^11.4.0` (single-node replica set for real ACID transaction tests), and `tests/helpers/inMemoryRedis.js`.
+- **Test Suites (17 files, 132 tests)**:
+  - Unit (7): `crypto`, `ledger`, `middleware`, `rateLimit`, `refund`, `security`, `validation`
+  - Integration (10): `auth.flow`, `ledger.flow`, `payments.flow`, `refunds.flow`, `webhooks.flow`, `phase1.flow`, `p0.financial` (idempotency, state transitions, refund/settlement concurrency, admin settlements), `p1.security` (13 admin RBAC routes, cache invalidation, SSRF, regex safety, rate limit fail-open/closed), `p2.workers` (outbox, reconciliation, ops/health/metrics), `p3.analytics` (7d/30d/90d analytics, settlement validation/idempotency, pagination boundaries).
 
 ---
 
-## 📁 Project Directory & Key Files
+## 13. Deployment Architecture
 
-| Module / Path | File | Primary Responsibility |
-| :--- | :--- | :--- |
-| **Server & Ingress** | [app.js](file:///d:/Backend/Backend%20Projects/Event-Driven%20Payment%20Gateway%20&%20Ledger%20Engine/backend/src/app.js) | Server boot, DB/Redis setup, routes mounting, Graceful Shutdown |
-| | [auth.js](file:///d:/Backend/Backend%20Projects/Event-Driven%20Payment%20Gateway%20&%20Ledger%20Engine/backend/src/middleware/auth.js) | SHA-256 API Key verification with 300s Redis cache |
-| | [idempotency.js](file:///d:/Backend/Backend%20Projects/Event-Driven%20Payment%20Gateway%20&%20Ledger%20Engine/backend/src/middleware/idempotency.js) | Redis `SET NX` in-flight lock (120s) + cached response replay (24h) |
-| | [validate.middleware.js](file:///d:/Backend/Backend%20Projects/Event-Driven%20Payment%20Gateway%20&%20Ledger%20Engine/backend/src/middleware/validate.middleware.js) | Zod request validation wrapper for `params`, `query`, and `body` |
-| | [validations/index.js](file:///d:/Backend/Backend%20Projects/Event-Driven%20Payment%20Gateway%20&%20Ledger%20Engine/backend/src/validations/index.js) | Centralized Zod schemas & ObjectId regex rules |
-| | [ssrfValidator.js](file:///d:/Backend/Backend%20Projects/Event-Driven%20Payment%20Gateway%20&%20Ledger%20Engine/backend/src/utils/ssrfValidator.js) | RFC 1918 / RFC 3927 private IP and DNS rebinding protector |
-| **Payments** | [payment.controller.js](file:///d:/Backend/Backend%20Projects/Event-Driven%20Payment%20Gateway%20&%20Ledger%20Engine/backend/src/modules/payments/payment.controller.js) | Ingests payment + writes Outbox record in ACID transaction |
-| | [payment.worker.js](file:///d:/Backend/Backend%20Projects/Event-Driven%20Payment%20Gateway%20&%20Ledger%20Engine/backend/src/workers/payment.worker.js) | BullMQ worker: creates Razorpay order asynchronously + terminal failure guard |
-| **Checkout & Webhooks** | [checkout.controller.js](file:///d:/Backend/Backend%20Projects/Event-Driven%20Payment%20Gateway%20&%20Ledger%20Engine/backend/src/modules/checkout/checkout.controller.js) | Public checkout session & direct HMAC signature verification |
-| | [razorpay.webhook.js](file:///d:/Backend/Backend%20Projects/Event-Driven%20Payment%20Gateway%20&%20Ledger%20Engine/backend/src/modules/webhooks/razorpay.webhook.js) | Handles inbound Razorpay `payment.captured` webhooks |
-| **Ledger** | [ledger.service.js](file:///d:/Backend/Backend%20Projects/Event-Driven%20Payment%20Gateway%20&%20Ledger%20Engine/backend/src/modules/ledger/ledger.service.js) | Records CREDIT/DEBIT; calculates live balance via aggregation |
-| | [ledger.model.js](file:///d:/Backend/Backend%20Projects/Event-Driven%20Payment%20Gateway%20&%20Ledger%20Engine/backend/src/modules/ledger/ledger.model.js) | Prevents updates/deletes with `LEDGER_IMMUTABILITY_VIOLATION` |
-| **Refunds** | [refund.service.js](file:///d:/Backend/Backend%20Projects/Event-Driven%20Payment%20Gateway%20&%20Ledger%20Engine/backend/src/modules/refunds/refund.service.js) | Pre-reserves balance atomically; dispatches refund job |
-| | [refund.worker.js](file:///d:/Backend/Backend%20Projects/Event-Driven%20Payment%20Gateway%20&%20Ledger%20Engine/backend/src/workers/refund.worker.js) | Executes Razorpay refund; triggers compensating rollback on failure |
-| **Relays & Cron** | [outbox.relay.js](file:///d:/Backend/Backend%20Projects/Event-Driven%20Payment%20Gateway%20&%20Ledger%20Engine/backend/src/workers/outbox.relay.js) | Polls `PENDING` outbox records every 1.5s & pushes to BullMQ |
-| | [reconciliation.worker.js](file:///d:/Backend/Backend%20Projects/Event-Driven%20Payment%20Gateway%20&%20Ledger%20Engine/backend/src/workers/reconciliation.worker.js) | Dual-phase auto-heal: Stuck processing payments & orphaned orders |
-| | [webhook.worker.js](file:///d:/Backend/Backend%20Projects/Event-Driven%20Payment%20Gateway%20&%20Ledger%20Engine/backend/src/workers/webhook.worker.js) | Signs HMAC and delivers outbound webhooks with SSRF guard |
-| **Testing** | [vitest.config.js](file:///d:/Backend/Backend%20Projects/Event-Driven%20Payment%20Gateway%20&%20Ledger%20Engine/backend/vitest.config.js) | Vitest test runner configuration |
-| | [validation.test.js](file:///d:/Backend/Backend%20Projects/Event-Driven%20Payment%20Gateway%20&%20Ledger%20Engine/backend/tests/unit/validation.test.js) | Request validation & error response unit tests (19 tests) |
-| | [security.test.js](file:///d:/Backend/Backend%20Projects/Event-Driven%20Payment%20Gateway%20&%20Ledger%20Engine/backend/tests/unit/security.test.js) | SSRF defense & HMAC signature tests (9 tests) |
-| | [middleware.test.js](file:///d:/Backend/Backend%20Projects/Event-Driven%20Payment%20Gateway%20&%20Ledger%20Engine/backend/tests/unit/middleware.test.js) | Auth caching & idempotency lock tests (14 tests) |
-| | [ledger.test.js](file:///d:/Backend/Backend%20Projects/Event-Driven%20Payment%20Gateway%20&%20Ledger%20Engine/backend/tests/unit/ledger.test.js) | Double-entry accounting & immutability tests (7 tests) |
-| | [refund.test.js](file:///d:/Backend/Backend%20Projects/Event-Driven%20Payment%20Gateway%20&%20Ledger%20Engine/backend/tests/unit/refund.test.js) | Saga compensation & refund limits tests (6 tests) |
+`backend/docker-compose.yml` defines 6 services:
+- `backend` (`3000:3000`) — API server
+- `worker` (`npm run start:worker`) — decoupled background worker process
+- `mongo` (`27017:27017`, `mongo:7.0`, `--replSet rs0`) — persistent volume `mongo-data`
+- `redis` (`6379:6379`, `redis:7-alpine`, `--appendonly yes`) — persistent volume `redis-data`
+- `prometheus` (`9090:9090`, `prom/prometheus:v2.51.0`) — persistent volume `prometheus-data`
+- `grafana` (`3001:3000`, `grafana/grafana:10.4.1`) — persistent volume `grafana-data`
+
+The frontend (`frontend/`) is a static Vite build that communicates with the API over HTTPS using `VITE_*` configuration.
 
 ---
 
-## ⚡ Quick Verification Commands (cURL & Tests)
+## 14. Important Design Decisions
 
-#### 1. Run Automated Unit Tests (55 Tests)
-```bash
-cd backend
-npm test
-```
-*Executes all 55 tests in under 1.5 seconds.*
+1. **Decoupled API & Worker Processes**: Keeps HTTP latency independent of worker load and allows independent scaling and restarts, at the cost of requiring a second `/metrics` scrape target (`:3001`).
+2. **Optional Idempotency on Settlements**: `POST /v1/settlements` uses `idempotency({ required: false })` to support replay protection for API clients without breaking existing dashboard callers that omit the header.
+3. **Optimistic Merchant Lock for Settlements**: `settlementLockVersion` + transactional `getBalance(..., { session })` prevents double-payout races cleanly without introducing a mutable balance column.
+4. **In-Memory Redis for Integration Tests**: Enables full test-suite execution without requiring a running local Redis daemon while still testing locking, replay, and cache invalidation logic.
 
-#### 2. Register a Merchant (SSRF Validated)
-```bash
-curl -X POST http://localhost:3000/v1/merchants \
-  -H "Content-Type: application/json" \
-  -d '{"name": "Demo Store", "email": "store@example.com", "webhookUrl": "https://webhook.site/test"}'
-```
-*Saves and prints `apiKey` and `webhookSecret`.*
+---
 
-#### 3. Create Payment (<50ms SLA, Zod Validated)
-```bash
-curl -X POST http://localhost:3000/v1/payments \
-  -H "Content-Type: application/json" \
-  -H "x-api-key: <API_KEY>" \
-  -H "Idempotency-Key: order_tx_001" \
-  -d '{"amount": 50000, "currency": "INR", "customerEmail": "user@example.com"}'
-```
+## 15. Known Limitations & Future Improvements
 
-#### 4. Test Idempotency Replay
-Re-run the exact command above with the same `Idempotency-Key`.
-*Notice header `x-idempotent-replay: true` and identical instantaneous response.*
-
-#### 5. Check Real-Time Ledger Balance
-```bash
-curl -X GET http://localhost:3000/v1/ledger/balance \
-  -H "x-api-key: <API_KEY>"
-```
-*Returns live computed balance (`Credits - Debits`).*
-
-#### 6. Check Prometheus Observability Metrics
-```bash
-curl -X GET http://localhost:3000/metrics
-```
-*Returns real-time queue depths, latency histograms, and outbox lag gauges.*
+- `docker-compose.yml` does not yet mount `monitoring/prometheus/alerts.yml` or pass `ENCRYPTION_KEY`, `JWT_*`, `ADMIN_API_KEY`, `METRICS_TOKEN`, or `WORKER_METRICS_PORT` into container definitions.
+- Grafana dashboard provisioning (`payment_engine.json`) does not yet include panels for `payment_gw_settlements_total` or the `settlement-process` and `email-delivery` queues.
+- `validate()` Zod middleware is not yet applied to `auth`, `merchants`, `settlements`, and `admin` routes.
+- Direct unit tests for individual BullMQ workers and live automated E2E tests against a running stack are not yet implemented.
+- Frontend `requestSettlement` (`frontend/src/lib/api.js`) does not yet generate and send an `Idempotency-Key` header.
