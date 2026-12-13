@@ -104,6 +104,11 @@ export const NAV_ITEMS = [
   { to: "/settings", label: "Settings", icon: "Settings" },
 ];
 
+export const DEV_NAV_ITEMS = [
+  { to: "/webhooks", label: "Webhooks", icon: "Webhook" },
+  { to: "/api", label: "API Reference", icon: "Code2" },
+];
+
 /* -------------------------------------------------------------------------- */
 /* Every endpoint actually shipped by the backend, for the API reference page. */
 /* -------------------------------------------------------------------------- */

@@ -36,7 +36,7 @@ export default function Topbar({ onOpenSidebar, onOpenSearch }) {
           <Button
             variant="ghost"
             size="icon"
-            className="lg:hidden text-[#8E8E93] hover:text-[#F4F4F5]"
+            className="lg:hidden text-fin-secondary hover:text-fin-primary"
             onClick={onOpenSidebar}
             aria-label="Open navigation"
           >

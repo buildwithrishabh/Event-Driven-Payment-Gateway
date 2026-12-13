@@ -1,11 +1,11 @@
 import { useEffect } from "react";
 import { NavLink } from "react-router-dom";
-import { BarChart3, BookText, CreditCard, Landmark, LayoutDashboard, RotateCcw, Settings, X } from "lucide-react";
-import { NAV_ITEMS } from "../../lib/constants.js";
+import { BarChart3, BookText, Code2, CreditCard, Landmark, LayoutDashboard, RotateCcw, Settings, Webhook, X } from "lucide-react";
+import { DEV_NAV_ITEMS, NAV_ITEMS } from "../../lib/constants.js";
 import { useAuth } from "../../context/AuthContext.jsx";
 import BrandMark from "../ui/BrandMark.jsx";
 
-const ICONS = { BarChart3, LayoutDashboard, CreditCard, Landmark, RotateCcw, BookText, Settings };
+const ICONS = { BarChart3, Code2, LayoutDashboard, CreditCard, Landmark, RotateCcw, BookText, Settings, Webhook };
 
 function NavItem({ item, onNavigate }) {
   const Icon = ICONS[item.icon] || Settings;
@@ -59,6 +59,13 @@ function SidebarInner({ onNavigate, showVersion = true }) {
           Platform
         </div>
         {NAV_ITEMS.map((item) => (
+          <NavItem key={item.to} item={item} onNavigate={onNavigate} />
+        ))}
+
+        <div className="mb-2 mt-5 px-3 text-[10px] font-semibold uppercase tracking-wider text-fin-muted">
+          Developer
+        </div>
+        {DEV_NAV_ITEMS.map((item) => (
           <NavItem key={item.to} item={item} onNavigate={onNavigate} />
         ))}
       </nav>

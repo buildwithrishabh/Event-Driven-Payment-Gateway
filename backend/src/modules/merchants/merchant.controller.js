@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import { Merchant } from "./merchant.model.js";
 import { redisClient } from "../../config/redis.js";
-import { encryptText } from "../../utils/crypto.js";
+import { decryptText, encryptText } from "../../utils/crypto.js";
 import { logger } from "../../config/logger.js";
 import bcrypt from "bcryptjs";
 import { validateWebhookUrl } from "../../utils/ssrfValidator.js";
@@ -132,6 +132,18 @@ export async function getMerchantProfile(req, res) {
       isEmailVerified: merchant.isEmailVerified,
       webhookUrl: merchant.webhookUrl,
       status: merchant.status,
+      role: merchant.role || "MERCHANT",
+      kycStatus: merchant.kycStatus || "PENDING",
+      commissionRateBps: merchant.commissionRateBps ?? 200,
+      bankAccount: merchant.bankAccount?.accountNumber
+        ? {
+            beneficiaryName: merchant.bankAccount.beneficiaryName,
+            ifsc: merchant.bankAccount.ifsc,
+            accountNumberLast4: decryptText(
+              merchant.bankAccount.accountNumber,
+            ).slice(-4),
+          }
+        : null,
       hasApiKey: Boolean(merchant.apiKeyPrefix && merchant.apiKeyLast4),
       apiKeyPrefix: merchant.apiKeyPrefix,
       apiKeyLast4: merchant.apiKeyLast4,

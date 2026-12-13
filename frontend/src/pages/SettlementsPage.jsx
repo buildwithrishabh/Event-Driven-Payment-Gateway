@@ -1,6 +1,6 @@
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, Landmark, RefreshCw, Wallet } from "lucide-react";
+import { ArrowUpRight, Landmark, RefreshCw, Search, Wallet, X } from "lucide-react";
 import { getBalance, getSettlements, requestSettlement } from "../lib/api.js";
 import { SETTLEMENT_STATUS_STYLES, statusStyle } from "../lib/constants.js";
 import { formatDateTime, formatMoney, shortId } from "../lib/format.js";
@@ -10,6 +10,7 @@ import { useFetch } from "../hooks/useFetch.js";
 import AlertBanner from "../components/ui/AlertBanner.jsx";
 import Button from "../components/ui/Button.jsx";
 import { Card, CardBody, CardHeader } from "../components/ui/Card.jsx";
+import CopyButton from "../components/ui/CopyButton.jsx";
 import EmptyState from "../components/ui/EmptyState.jsx";
 import Input from "../components/ui/Input.jsx";
 import PageHeader from "../components/ui/PageHeader.jsx";
@@ -17,10 +18,20 @@ import Pagination from "../components/ui/Pagination.jsx";
 import { SkeletonRows } from "../components/ui/Skeleton.jsx";
 import StatCard from "../components/ui/StatCard.jsx";
 
+const STATUS_FILTERS = [
+  { id: "ALL", label: "All" },
+  { id: "PENDING", label: "Pending" },
+  { id: "PROCESSING", label: "Processing" },
+  { id: "SUCCEEDED", label: "Succeeded" },
+  { id: "FAILED", label: "Failed" },
+];
+
 export default function SettlementsPage() {
   const { merchant, accessToken } = useAuth();
   const toast = useToast();
   const [page, setPage] = useState(1);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("ALL");
   const [amountRupees, setAmountRupees] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState("");
@@ -36,17 +47,27 @@ export default function SettlementsPage() {
     enabled: Boolean(accessToken),
   });
 
-  const balance = balanceFetch.data?.data || balanceFetch.data || {};
+  const balance = balanceFetch.data?.balance || balanceFetch.data || {};
   const availablePaise = balance.availableBalance || 0;
   const currency = balance.currency || "INR";
 
-  const rows = settlementsFetch.data?.data?.data || settlementsFetch.data?.data || [];
-  const pagination = settlementsFetch.data?.data?.pagination ||
-    settlementsFetch.data?.pagination || {
-      page: 1,
-      totalPages: 1,
-      total: rows.length,
-    };
+  const rows = settlementsFetch.data?.data || [];
+  const pagination = settlementsFetch.data?.pagination || {
+    page: 1,
+    totalPages: 1,
+    total: rows.length,
+  };
+
+  const filteredRows = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return rows.filter((s) => {
+      if (statusFilter !== "ALL" && s.status !== statusFilter) return false;
+      if (!q) return true;
+      return [s._id, s.processorPayoutId, s.status, s.failureReason]
+        .filter(Boolean)
+        .some((v) => String(v).toLowerCase().includes(q));
+    });
+  }, [rows, search, statusFilter]);
 
   const isKycVerified = merchant?.kycStatus === "VERIFIED";
 
@@ -70,12 +91,23 @@ export default function SettlementsPage() {
 
     setSubmitting(true);
     try {
-      await requestSettlement(accessToken, amountPaise ? { amount: amountPaise } : {});
+      const res = await requestSettlement(
+        accessToken,
+        amountPaise ? { amount: amountPaise } : {},
+      );
+      const created = res?.data?.settlement;
       setAmountRupees("");
-      toast.success?.("Settlement requested! Funds are reserved in your ledger.");
+      toast.success(
+        "Settlement requested",
+        created?.amount
+          ? `${formatMoney(created.amount, created.currency || currency)} reserved for payout.`
+          : "Funds are reserved in your ledger for payout.",
+      );
       await Promise.all([balanceFetch.refresh(), settlementsFetch.refresh()]);
     } catch (err) {
-      setFormError(err.message || "Settlement request failed.");
+      const msg = err.message || "Settlement request failed.";
+      setFormError(msg);
+      toast.error("Settlement failed", msg);
     } finally {
       setSubmitting(false);
     }
@@ -88,7 +120,7 @@ export default function SettlementsPage() {
         description="Withdraw your available ledger balance to your verified bank account."
         actions={
           <Button
-            variant="ghost"
+            variant="secondary"
             size="sm"
             onClick={() => {
               balanceFetch.refresh();
@@ -102,12 +134,19 @@ export default function SettlementsPage() {
       />
 
       {!isKycVerified && (
-        <AlertBanner tone="warning" title="KYC verification required for settlements">
-          Complete your bank details and wait for KYC verification before requesting payouts.{" "}
-          <Link to="/settings?tab=bank" className="underline font-medium">
-            Manage Bank &amp; KYC →
-          </Link>
-        </AlertBanner>
+        <AlertBanner
+          tone="warning"
+          title="KYC verification required for settlements"
+          description="Complete your bank details and wait for KYC verification before requesting payouts."
+          action={
+            <Link
+              to="/settings?tab=bank"
+              className="text-xs font-semibold text-[#FBBF24] hover:underline"
+            >
+              Manage Bank &amp; KYC →
+            </Link>
+          }
+        />
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -115,13 +154,13 @@ export default function SettlementsPage() {
           label="Available to settle"
           value={formatMoney(availablePaise, currency)}
           icon={Wallet}
-          hint="Net balance after fees, refunds & reserved payouts"
+          sublabel="Net balance after fees, refunds & payouts"
         />
         <StatCard
           label="Total payouts recorded"
           value={String(pagination.total || 0)}
           icon={Landmark}
-          hint="All settlement requests for this merchant"
+          sublabel="All settlement requests for this merchant"
         />
         <Card className="sm:col-span-2 lg:col-span-1">
           <CardBody className="p-5">
@@ -135,12 +174,15 @@ export default function SettlementsPage() {
                 type="number"
                 min="1"
                 step="0.01"
-                placeholder={`Leave blank for full ${formatMoney(availablePaise, currency)}`}
+                placeholder={`Blank = full ${formatMoney(availablePaise, currency)}`}
                 value={amountRupees}
-                onChange={(e) => setAmountRupees(e.target.value)}
+                onChange={(e) => {
+                  setAmountRupees(e.target.value);
+                  if (formError) setFormError("");
+                }}
+                error={formError || undefined}
                 disabled={!isKycVerified || availablePaise < 100}
               />
-              {formError && <p className="text-xs text-[#FB7185]">{formError}</p>}
               <Button
                 type="submit"
                 variant="primary"
@@ -162,31 +204,164 @@ export default function SettlementsPage() {
           title="Settlement history"
           description="Track pending, processing, succeeded, and reversed bank payouts."
         />
+
+        {/* Search & Status Filter Toolbar */}
+        <div className="space-y-3 border-b border-fin-border bg-fin-inset/40 px-4 py-3.5 sm:px-5">
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="relative flex-1 sm:max-w-sm">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-fin-muted" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search settlement ID or payout reference…"
+                aria-label="Search settlements"
+                className="h-9 w-full rounded-lg border border-fin-border bg-fin-card pl-9 pr-8 text-xs text-fin-primary placeholder:text-fin-muted focus:border-[#2DD4BF] focus:outline-none focus:ring-2 focus:ring-teal-400/20"
+              />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => setSearch("")}
+                  aria-label="Clear search"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-fin-muted hover:text-fin-primary"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+            {(search || statusFilter !== "ALL") && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setSearch("");
+                  setStatusFilter("ALL");
+                }}
+              >
+                <X className="h-3.5 w-3.5" /> Reset
+              </Button>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            {STATUS_FILTERS.map((f) => {
+              const active = statusFilter === f.id;
+              return (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setStatusFilter(f.id)}
+                  className={`rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                    active
+                      ? "border-[#2DD4BF]/50 bg-[#1C2D33] text-[#2DD4BF]"
+                      : "border-fin-border bg-fin-card text-fin-secondary hover:border-fin-borderBtn hover:text-fin-primary"
+                  }`}
+                >
+                  {f.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         <CardBody className="p-0">
           {settlementsFetch.loading && !rows.length ? (
             <div className="p-6">
               <SkeletonRows rows={5} />
             </div>
-          ) : rows.length ? (
+          ) : settlementsFetch.error && !rows.length ? (
+            <div className="p-5">
+              <AlertBanner
+                tone="error"
+                title="Unable to load settlements"
+                description={settlementsFetch.error.message}
+                action={
+                  <Button variant="secondary" size="sm" onClick={settlementsFetch.refresh}>
+                    <RefreshCw className="h-3.5 w-3.5" /> Try again
+                  </Button>
+                }
+              />
+            </div>
+          ) : filteredRows.length ? (
             <>
-              <div className="overflow-x-auto">
+              {/* Mobile Card List */}
+              <div className="divide-y divide-fin-border md:hidden">
+                {filteredRows.map((s) => {
+                  const style = statusStyle(SETTLEMENT_STATUS_STYLES, s.status);
+                  return (
+                    <div key={s._id} className="space-y-2.5 p-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5">
+                            <span className="font-mono text-xs font-semibold text-fin-primary">
+                              {shortId(s._id)}
+                            </span>
+                            <CopyButton
+                              value={String(s._id)}
+                              showLabel={false}
+                              label="Copy settlement ID"
+                            />
+                          </div>
+                          {s.processorPayoutId && (
+                            <div className="mt-1 flex items-center gap-1.5">
+                              <span className="truncate font-mono text-[11px] text-fin-muted">
+                                {s.processorPayoutId}
+                              </span>
+                              <CopyButton
+                                value={s.processorPayoutId}
+                                showLabel={false}
+                                label="Copy payout reference"
+                              />
+                            </div>
+                          )}
+                        </div>
+                        <span className="shrink-0 text-sm font-bold text-fin-primary tabular-nums">
+                          {formatMoney(s.amount, s.currency)}
+                        </span>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span className={`chip ${style.className}`}>{style.label}</span>
+                        <span className="text-[11px] text-fin-muted">
+                          {formatDateTime(s.createdAt)}
+                        </span>
+                      </div>
+                      {s.failureReason && (
+                        <p className="text-[11px] text-[#FB7185]">{s.failureReason}</p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Desktop Table */}
+              <div className="hidden overflow-x-auto md:block">
                 <table className="w-full text-left">
                   <thead>
-                    <tr>
-                      <th className="px-5 py-3">Settlement ID</th>
-                      <th className="px-5 py-3">Status</th>
-                      <th className="px-5 py-3">Amount</th>
-                      <th className="px-5 py-3">Payout Reference</th>
-                      <th className="px-5 py-3">Requested At</th>
+                    <tr className="border-b border-fin-border bg-fin-inset/20 text-[11px] uppercase tracking-wider text-fin-muted">
+                      <th className="px-5 py-3 font-semibold">Settlement ID</th>
+                      <th className="px-5 py-3 font-semibold">Status</th>
+                      <th className="px-5 py-3 text-right font-semibold">Amount</th>
+                      <th className="px-5 py-3 font-semibold">Payout Reference</th>
+                      <th className="px-5 py-3 font-semibold">Requested At</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-fin-border">
-                    {rows.map((s) => {
+                    {filteredRows.map((s) => {
                       const style = statusStyle(SETTLEMENT_STATUS_STYLES, s.status);
                       return (
-                        <tr key={s._id} className="hover:bg-fin-navActive/40 transition-colors">
-                          <td className="px-5 py-3.5 font-mono text-xs font-semibold text-fin-primary">
-                            {shortId(s._id)}
+                        <tr key={s._id} className="transition-colors hover:bg-fin-navActive/40">
+                          <td className="px-5 py-3.5">
+                            <div className="flex items-center gap-1.5">
+                              <span className="font-mono text-xs font-semibold text-fin-primary">
+                                {shortId(s._id)}
+                              </span>
+                              <CopyButton
+                                value={String(s._id)}
+                                showLabel={false}
+                                label="Copy settlement ID"
+                              />
+                            </div>
                           </td>
                           <td className="px-5 py-3.5">
                             <span className={`chip ${style.className}`}>{style.label}</span>
@@ -194,11 +369,24 @@ export default function SettlementsPage() {
                               <p className="mt-1 text-[11px] text-[#FB7185]">{s.failureReason}</p>
                             )}
                           </td>
-                          <td className="whitespace-nowrap px-5 py-3.5 text-xs font-bold text-fin-primary tabular-nums">
+                          <td className="whitespace-nowrap px-5 py-3.5 text-right text-xs font-bold text-fin-primary tabular-nums">
                             {formatMoney(s.amount, s.currency)}
                           </td>
-                          <td className="px-5 py-3.5 font-mono text-xs text-fin-secondary">
-                            {s.processorPayoutId || "—"}
+                          <td className="px-5 py-3.5">
+                            {s.processorPayoutId ? (
+                              <div className="flex items-center gap-1.5">
+                                <span className="font-mono text-xs text-fin-secondary">
+                                  {s.processorPayoutId}
+                                </span>
+                                <CopyButton
+                                  value={s.processorPayoutId}
+                                  showLabel={false}
+                                  label="Copy payout reference"
+                                />
+                              </div>
+                            ) : (
+                              <span className="text-xs text-fin-muted">—</span>
+                            )}
                           </td>
                           <td className="whitespace-nowrap px-5 py-3.5 text-xs text-fin-secondary">
                             {formatDateTime(s.createdAt)}
@@ -209,12 +397,34 @@ export default function SettlementsPage() {
                   </tbody>
                 </table>
               </div>
+
               <Pagination
                 page={pagination.page}
                 totalPages={pagination.totalPages}
+                total={pagination.total}
                 onPageChange={setPage}
+                loading={settlementsFetch.loading}
               />
             </>
+          ) : rows.length > 0 ? (
+            <EmptyState
+              icon={Search}
+              title="No matching settlements"
+              description="Try adjusting your search or status filter."
+              action={
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    setSearch("");
+                    setStatusFilter("ALL");
+                  }}
+                >
+                  Clear filters
+                </Button>
+              }
+              className="py-12"
+            />
           ) : (
             <EmptyState
               icon={Landmark}

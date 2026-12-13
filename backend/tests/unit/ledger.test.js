@@ -143,6 +143,7 @@ describe("Ledger Engine Unit Tests", () => {
         paymentId: "pay_123",
         refundId: "ref_456",
         type: "DEBIT",
+        category: "REFUND_DEBIT",
         amount: 1500,
         currency: "INR",
         description: "Customer requested partial refund",

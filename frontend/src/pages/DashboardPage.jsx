@@ -12,7 +12,7 @@ import {
   Wallet,
   Webhook,
 } from "lucide-react";
-import { getBalance, getPayments } from "../lib/api.js";
+import { getBalance, getPayments, getSettlements } from "../lib/api.js";
 import { formatMoney, shortId, timeAgo } from "../lib/format.js";
 import { PAYMENT_STATUS_STYLES, statusStyle } from "../lib/constants.js";
 import { useAuth } from "../context/AuthContext.jsx";
@@ -34,6 +34,11 @@ export default function DashboardPage() {
     [accessToken],
     { enabled: isConnected },
   );
+  const settlementsFetch = useFetch(
+    () => getSettlements(accessToken, { page: 1, limit: 20 }),
+    [accessToken],
+    { enabled: isConnected },
+  );
   const health = useHealth();
   const balanceData = balance.data?.balance || balance.data;
   const currency = balanceData?.currency || "INR";
@@ -42,14 +47,24 @@ export default function DashboardPage() {
     ...p,
     paymentId: p.paymentId || p._id,
   }));
+  const totalPayments = paymentsFetch.data?.pagination?.total ?? payments.length;
   const succeeded = payments.filter((payment) => payment.status === "SUCCEEDED").length;
   const recent = [...payments]
     .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
     .slice(0, 5);
+  const pendingSettlements = (settlementsFetch.data?.data || []).filter(
+    (s) => s.status === "PENDING" || s.status === "PROCESSING",
+  );
+  const pendingSettlementAmount = pendingSettlements.reduce(
+    (sum, s) => sum + (Number(s.amount) || 0),
+    0,
+  );
+  const isKycVerified = merchant?.kycStatus === "VERIFIED";
 
   const handleSync = () => {
     balance.refresh();
     paymentsFetch.refresh();
+    settlementsFetch.refresh();
   };
 
   return (
@@ -80,6 +95,23 @@ export default function DashboardPage() {
         }
       />
 
+      {/* KYC Status Banner */}
+      {!isKycVerified && (
+        <AlertBanner
+          tone="warning"
+          title={`KYC status: ${merchant?.kycStatus === "REJECTED" ? "Action required" : "Pending verification"}`}
+          description="Add your settlement bank account details. Payouts unlock once KYC is verified."
+          action={
+            <Link
+              to="/settings?tab=bank"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#FBBF24] hover:underline"
+            >
+              Bank &amp; KYC <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          }
+        />
+      )}
+
       {/* Top Metrics Row: Balanced 3-column grid */}
       {balance.loading && !balanceData ? (
         <div className="grid gap-4 sm:grid-cols-3">
@@ -99,27 +131,34 @@ export default function DashboardPage() {
           }
         />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard
             label="Available balance"
             icon={Wallet}
             tone="brand"
             value={formatMoney(balanceData?.availableBalance ?? 0, currency)}
-            sublabel="Current store balance after refunds"
-          />
-          <StatCard
-            label="Completed payments"
-            icon={CreditCard}
-            tone="success"
-            value={succeeded}
-            sublabel={`${payments.length} recent payment${payments.length === 1 ? "" : "s"}`}
+            sublabel="Net balance after fees, refunds & payouts"
           />
           <StatCard
             label="Total received"
             icon={TrendingUp}
-            tone="brand"
+            tone="success"
             value={formatMoney(balanceData?.totalCredits ?? 0, currency)}
             sublabel="All payments collected so far"
+          />
+          <StatCard
+            label="Recent succeeded"
+            icon={CreditCard}
+            tone="success"
+            value={`${succeeded} / ${payments.length}`}
+            sublabel={`${totalPayments} total payment${totalPayments === 1 ? "" : "s"} recorded`}
+          />
+          <StatCard
+            label="Pending payouts"
+            icon={Receipt}
+            tone="neutral"
+            value={formatMoney(pendingSettlementAmount, currency)}
+            sublabel={`${pendingSettlements.length} pending settlement${pendingSettlements.length === 1 ? "" : "s"}`}
           />
         </div>
       )}

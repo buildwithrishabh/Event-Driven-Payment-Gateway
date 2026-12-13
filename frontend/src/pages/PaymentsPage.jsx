@@ -777,8 +777,15 @@ export default function PaymentsPage() {
                       return (
                         <tr
                           key={payment.paymentId}
+                          tabIndex={0}
                           onClick={() => setSelectedPayment(payment)}
-                          className="group cursor-pointer transition-colors hover:bg-fin-navActive/40"
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              setSelectedPayment(payment);
+                            }
+                          }}
+                          className="group cursor-pointer transition-colors hover:bg-fin-navActive/40 focus-visible:bg-fin-navActive/50 focus-visible:outline-none"
                         >
                           <td className="px-5 py-3.5">
                             <div

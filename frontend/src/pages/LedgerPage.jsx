@@ -7,6 +7,7 @@ import {
   Calendar,
   CheckCircle2,
   ChevronRight,
+  Download,
   RefreshCw,
   Search,
   TrendingDown,
@@ -223,20 +224,78 @@ export default function LedgerPage() {
     setDateFilter("ALL");
   };
 
+  const handleExportCsv = () => {
+    if (!filteredEntries.length) return;
+    const headers = [
+      "Entry ID",
+      "Payment Reference",
+      "Type",
+      "Category",
+      "Amount (Major)",
+      "Currency",
+      "Description",
+      "Recorded At",
+    ];
+    const escape = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+    const lines = [
+      headers.map(escape).join(","),
+      ...filteredEntries.map((entry) => {
+        const paymentObj =
+          typeof entry.paymentId === "object" && entry.paymentId !== null
+            ? entry.paymentId
+            : null;
+        const paymentRefId = paymentObj?._id || entry.paymentId || "";
+        const category = resolveLedgerCategory(entry);
+        const signedMajor =
+          (entry.type === "CREDIT" ? 1 : -1) * ((Number(entry.amount) || 0) / 100);
+        return [
+          entry._id,
+          paymentRefId,
+          entry.type,
+          category,
+          signedMajor.toFixed(2),
+          entry.currency || "INR",
+          getEntryDescription(entry, category, paymentObj),
+          entry.createdAt,
+        ]
+          .map(escape)
+          .join(",");
+      }),
+    ];
+    const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `clearledger-ledger-page-${pagination.page}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="animate-fade-in space-y-6">
       <PageHeader
         title="Balance history"
         description="A permanent record of every rupee received from payments and deducted for platform fees, refunds, or settlements."
         actions={
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={handleRefresh}
-            loading={balance.loading || entriesFetch.loading}
-          >
-            <RefreshCw className="h-3.5 w-3.5" /> Refresh ledger
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={handleExportCsv}
+              disabled={!filteredEntries.length}
+              title="Export visible ledger entries to CSV"
+            >
+              <Download className="h-3.5 w-3.5" /> Export CSV
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={handleRefresh}
+              loading={balance.loading || entriesFetch.loading}
+            >
+              <RefreshCw className="h-3.5 w-3.5" /> Refresh ledger
+            </Button>
+          </div>
         }
       />
 
@@ -277,10 +336,7 @@ export default function LedgerPage() {
             label="Platform fees"
             icon={TrendingDown}
             tone="neutral"
-            value={formatMoney(
-              isSinglePage ? summary.platformFees : summary.platformFees || totalDebitsBackend,
-              currency,
-            )}
+            value={formatMoney(summary.platformFees, currency)}
             sublabel={platformFeeSublabel}
           />
         </div>
@@ -497,8 +553,15 @@ export default function LedgerPage() {
                       return (
                         <tr
                           key={entry._id}
+                          tabIndex={0}
                           onClick={() => setSelectedEntry(entry)}
-                          className="group cursor-pointer transition-colors hover:bg-fin-navActive/40"
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              setSelectedEntry(entry);
+                            }
+                          }}
+                          className="group cursor-pointer transition-colors hover:bg-fin-navActive/40 focus-visible:bg-fin-navActive/50 focus-visible:outline-none"
                         >
                           <td className="px-5 py-3.5">
                             <div className="flex items-start gap-3">

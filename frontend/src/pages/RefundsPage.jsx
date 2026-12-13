@@ -21,6 +21,7 @@ import AlertBanner from "../components/ui/AlertBanner.jsx";
 import EmptyState from "../components/ui/EmptyState.jsx";
 import Button, { buttonClassName } from "../components/ui/Button.jsx";
 import CopyButton from "../components/ui/CopyButton.jsx";
+import Pagination from "../components/ui/Pagination.jsx";
 import { Card, CardBody, CardHeader } from "../components/ui/Card.jsx";
 import RefundModal from "../components/refunds/RefundModal.jsx";
 
@@ -28,31 +29,22 @@ export default function RefundsPage() {
   const { accessToken } = useAuth();
   const toast = useToast();
 
+  const [page, setPage] = useState(1);
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [search, setSearch] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [directLookupId, setDirectLookupId] = useState("");
   const [directResult, setDirectResult] = useState(null);
   const [directLoading, setDirectLoading] = useState(false);
   const [directError, setDirectError] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  // Debounce search input to avoid hammering the backend on every keypress
-  useEffect(() => {
-    const handler = setTimeout(() => {
-      setDebouncedSearch(search);
-    }, 350);
-    return () => clearTimeout(handler);
-  }, [search]);
-
-  // Fetch all refunds from backend if implemented
+  // Fetch paginated refunds from backend (unfiltered so top KPI cards remain stable)
   const refundsFetch = useFetch(
     async () => {
       try {
         const res = await getRefunds(accessToken, {
-          limit: 50,
-          status: statusFilter === "ALL" ? undefined : statusFilter,
-          search: debouncedSearch.trim() || undefined,
+          page,
+          limit: 20,
         });
         return res;
       } catch (err) {
@@ -63,12 +55,18 @@ export default function RefundsPage() {
         throw err;
       }
     },
-    [accessToken, statusFilter, debouncedSearch],
+    [accessToken, page],
     { enabled: Boolean(accessToken) }
   );
 
   const isEndpointMissing = Boolean(refundsFetch.data?.notImplemented);
   const refundsData = refundsFetch.data?.data || refundsFetch.data?.refunds || [];
+  const pagination = refundsFetch.data?.pagination || {
+    page: 1,
+    limit: 20,
+    total: refundsData.length,
+    totalPages: 1,
+  };
 
   const filteredRefunds = useMemo(() => {
     if (!Array.isArray(refundsData)) return [];
@@ -81,14 +79,14 @@ export default function RefundsPage() {
     });
   }, [refundsData, statusFilter, search]);
 
-  // Metric aggregates
+  // Overall refund statistics (independent of active search and status filter)
   const stats = useMemo(() => {
     let totalVolume = 0;
     let succeededCount = 0;
     let pendingCount = 0;
     let failedCount = 0;
 
-    for (const r of filteredRefunds) {
+    for (const r of refundsData) {
       if (r.status === "SUCCEEDED") {
         totalVolume += r.amount || 0;
         succeededCount++;
@@ -105,7 +103,7 @@ export default function RefundsPage() {
       pendingCount,
       failedCount,
     };
-  }, [filteredRefunds]);
+  }, [refundsData]);
 
   // Live Auto-Polling: poll if any refund in the list is in PENDING or PROCESSING state
   const hasInFlightRefund = useMemo(() => {
@@ -347,9 +345,9 @@ export default function RefundsPage() {
           )}
 
           {directResult && (
-            <div className="rounded-xl border border-[#232529] bg-[#16171A] p-4">
-              <div className="mb-3 flex items-center justify-between border-b border-[#232529] pb-2">
-                <span className="text-xs font-bold text-[#F4F4F5]">
+            <div className="rounded-xl border border-fin-border bg-fin-card p-4">
+              <div className="mb-3 flex items-center justify-between border-b border-fin-border pb-2">
+                <span className="text-xs font-bold text-fin-primary">
                   {directResult.type === "single"
                     ? "Single Refund Found"
                     : `Refunds for Payment ${shortId(directResult.paymentId)}`}
@@ -564,6 +562,13 @@ export default function RefundsPage() {
                   </tbody>
                 </table>
               </div>
+              <Pagination
+                page={pagination.page}
+                totalPages={pagination.totalPages}
+                total={pagination.total}
+                onPageChange={setPage}
+                loading={refundsFetch.loading}
+              />
             </>
           ) : (
             <EmptyState

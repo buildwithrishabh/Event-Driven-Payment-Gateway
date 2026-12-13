@@ -110,6 +110,19 @@ describe("Phase 1: Bank Account, Settlements & Admin Controls", () => {
       ifsc: "HDFC0001234",
       accountNumberLast4: "9012",
     });
+
+    // Verify GET /v1/merchants/me exposes kycStatus, commissionRateBps, and masked bankAccount
+    const profileRes = await request(app)
+      .get("/v1/merchants/me")
+      .set("Authorization", `Bearer ${token}`);
+    expect(profileRes.status).toBe(200);
+    expect(profileRes.body.kycStatus).toBe("PENDING");
+    expect(profileRes.body.commissionRateBps).toBe(200);
+    expect(profileRes.body.bankAccount).toEqual({
+      beneficiaryName: "Acme Corp",
+      ifsc: "HDFC0001234",
+      accountNumberLast4: "9012",
+    });
   });
 
   it("enforces admin auth and supports KYC approval, suspension (with Redis eviction), and revenue", async () => {

@@ -18,10 +18,10 @@ const EVENT_SAMPLE = `{
 
 function Endpoint({ label, value, configured = true }) {
   return (
-    <div className="rounded-xl border border-[#232529] bg-[#111215] p-3.5">
-      <p className="text-xs font-medium text-zinc-400">{label}</p>
+    <div className="rounded-xl border border-fin-border bg-fin-inset p-3.5">
+      <p className="text-xs font-medium text-fin-secondary">{label}</p>
       <div className="mt-1.5 flex items-center justify-between gap-2">
-        <code className="min-w-0 break-all font-mono text-sm text-zinc-200">{value}</code>
+        <code className="min-w-0 break-all font-mono text-sm text-fin-primary">{value}</code>
         {configured && <CopyButton value={value} showLabel={false} label={`Copy ${label.toLowerCase()}`} />}
       </div>
     </div>
@@ -66,8 +66,9 @@ export default function WebhooksPage() {
                 Delivery Guarantees
               </p>
               <p className="text-fin-secondary leading-relaxed">
-                Events dispatched: <code className="font-mono text-[#2DD4BF] font-semibold">payment.succeeded</code> and{" "}
-                <code className="font-mono text-[#2DD4BF] font-semibold">payment.failed</code>.
+                Events dispatched: <code className="font-mono text-[#2DD4BF] font-semibold">payment.succeeded</code>,{" "}
+                <code className="font-mono text-[#2DD4BF] font-semibold">payment.failed</code>, and{" "}
+                <code className="font-mono text-[#2DD4BF] font-semibold">refund.succeeded</code>.
               </p>
             </div>
 
@@ -125,8 +126,11 @@ export default function WebhooksPage() {
               <p className="text-fin-secondary leading-relaxed">
                 Configure this webhook in your Razorpay Dashboard with events:{" "}
                 <code className="font-mono text-fin-primary font-semibold">payment.captured</code>,{" "}
-                <code className="font-mono text-fin-primary font-semibold">order.paid</code>, and{" "}
-                <code className="font-mono text-fin-primary font-semibold">payment.failed</code>.
+                <code className="font-mono text-fin-primary font-semibold">order.paid</code>,{" "}
+                <code className="font-mono text-fin-primary font-semibold">payment.failed</code>,{" "}
+                <code className="font-mono text-fin-primary font-semibold">payout.processed</code>,{" "}
+                <code className="font-mono text-fin-primary font-semibold">payout.failed</code>, and{" "}
+                <code className="font-mono text-fin-primary font-semibold">payout.reversed</code>.
               </p>
             </div>
 

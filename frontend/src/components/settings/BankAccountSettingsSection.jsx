@@ -10,7 +10,7 @@ import Input from "../ui/Input.jsx";
 import { InfoRow } from "../ui/InfoRow.jsx";
 
 export default function BankAccountSettingsSection() {
-  const { merchant, accessToken, refreshProfile } = useAuth();
+  const { merchant, accessToken, reloadProfile } = useAuth();
   const toast = useToast();
 
   const [beneficiaryName, setBeneficiaryName] = useState(
@@ -44,10 +44,12 @@ export default function BankAccountSettingsSection() {
         ifsc: ifsc.trim().toUpperCase(),
       });
       setAccountNumber("");
-      toast.success?.("Bank account updated successfully.");
-      if (refreshProfile) await refreshProfile();
+      toast.success("Bank account saved", "Your encrypted settlement details are up to date.");
+      if (reloadProfile) await reloadProfile();
     } catch (err) {
-      setError(err.message || "Failed to update bank account.");
+      const msg = err.message || "Failed to update bank account.";
+      setError(msg);
+      toast.error("Could not save bank details", msg);
     } finally {
       setSaving(false);
     }
@@ -87,10 +89,11 @@ export default function BankAccountSettingsSection() {
       </section>
 
       {merchant?.kycStatus !== "VERIFIED" && (
-        <AlertBanner tone="warning" title="KYC verification required for payouts">
-          You can save your settlement bank details below now. Payout requests unlock as soon as
-          your account KYC is marked as <strong>Verified</strong>.
-        </AlertBanner>
+        <AlertBanner
+          tone="warning"
+          title="KYC verification required for payouts"
+          description="You can save your settlement bank details below now. Payout requests unlock as soon as your account KYC is marked as Verified."
+        />
       )}
 
       {/* Bank Account Form */}
@@ -111,9 +114,11 @@ export default function BankAccountSettingsSection() {
 
         {error && (
           <div className="mb-4">
-            <AlertBanner tone="danger" title="Could not save bank details">
-              {error}
-            </AlertBanner>
+            <AlertBanner
+              tone="error"
+              title="Could not save bank details"
+              description={error}
+            />
           </div>
         )}
 
