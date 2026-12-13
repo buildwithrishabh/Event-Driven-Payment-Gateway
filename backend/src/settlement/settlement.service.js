@@ -25,8 +25,15 @@ export async function requestSettlement({ merchantId, amount }) {
   session.startTransaction();
 
   try {
-    // Check balance inside transaction
-    const { availableBalance } = await getBalance(merchantId, "INR");
+    // 1. Atomic per-merchant lock inside transaction (serializes concurrent payouts)
+    await Merchant.findOneAndUpdate(
+      { _id: merchantId },
+      { $inc: { settlementLockVersion: 1 } },
+      { session },
+    );
+
+    // 2. Check balance inside the same transaction session
+    const { availableBalance } = await getBalance(merchantId, "INR", { session });
     const payoutAmount = amount ? Number(amount) : availableBalance;
 
     if (payoutAmount < 100 || payoutAmount > availableBalance) {
@@ -37,7 +44,14 @@ export async function requestSettlement({ merchantId, amount }) {
     }
 
     const [settlement] = await Settlement.create(
-      [{ merchantId, amount: payoutAmount, currency: "INR", status: "PENDING" }],
+      [
+        {
+          merchantId,
+          amount: payoutAmount,
+          currency: "INR",
+          status: "PENDING",
+        },
+      ],
       { session },
     );
 
@@ -77,12 +91,17 @@ export async function requestSettlement({ merchantId, amount }) {
     return settlement;
   } catch (error) {
     await session.abortTransaction();
+    if (error.code === 112 || error.hasErrorLabel?.("TransientTransactionError")) {
+      throw {
+        statusCode: 409,
+        message: "Another settlement request is in progress. Please retry.",
+      };
+    }
     throw error;
   } finally {
     await session.endSession();
   }
 }
-
 
 export async function listMerchantSettlements(
   merchantId,
@@ -122,7 +141,10 @@ export async function reverseSettlementFunds({
 
   try {
     const settlement = await Settlement.findOneAndUpdate(
-      { _id: settlementId, status: { $in: ["PENDING", "PROCESSING", "SUCCEEDED"] } },
+      {
+        _id: settlementId,
+        status: { $in: ["PENDING", "PROCESSING", "SUCCEEDED"] },
+      },
       { $set: { status, failureReason: reason } },
       { new: true, session },
     );
@@ -153,6 +175,12 @@ export async function reverseSettlementFunds({
     return settlement;
   } catch (error) {
     await session.abortTransaction();
+    if (error.code === 112 || error.hasErrorLabel?.("TransientTransactionError")) {
+      throw {
+        statusCode: 409,
+        message: "Another settlement request is in progress. Please retry.",
+      };
+    }
     throw error;
   } finally {
     await session.endSession();

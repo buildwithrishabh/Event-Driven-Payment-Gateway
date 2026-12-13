@@ -82,12 +82,16 @@ const merchantSchema = new mongoose.Schema(
       min: 0,
       max: 5000,
     },
+    settlementLockVersion: {
+      type: Number,
+      default: 0,
+    },
     bankAccount: {
       beneficiaryName: { type: String, default: null },
       accountNumber: { type: String, default: null },
-      ifsc: { type: String , default: null},
-      razorpayContactId: { type: String , default: null},
-      razorpayFundAccountId: {type: String , default: null}
+      ifsc: { type: String, default: null },
+      razorpayContactId: { type: String, default: null },
+      razorpayFundAccountId: { type: String, default: null },
     },
   },
   {

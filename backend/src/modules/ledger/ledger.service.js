@@ -95,7 +95,7 @@ export async function recordDebit(
 }
 
 // Calculate current available balance using MongoDB Aggregation Pipeline
-export async function getBalance(merchantId, currency = "INR") {
+export async function getBalance(merchantId, currency = "INR" , { session } = {}) {
   const pipeline = [
     {
       $match: {
@@ -129,7 +129,9 @@ export async function getBalance(merchantId, currency = "INR") {
     },
   ];
 
-  const results = await LedgerEntry.aggregate(pipeline);
+  const agg = LedgerEntry.aggregate(pipeline);
+  if (session) agg.session(session);
+  const results = await agg;
   return results.length > 0
     ? results[0]
     : { currency, availableBalance: 0, totalCredits: 0, totalDebits: 0 };
