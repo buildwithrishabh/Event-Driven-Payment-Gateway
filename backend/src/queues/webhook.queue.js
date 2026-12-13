@@ -10,6 +10,6 @@ export const webhookQueue = new Queue("webhook-delivery", {
       delay: 3000,
     },
     removeOnComplete: 1000,
-    removeOnFail: 5000,
+    removeOnFail: false,
   },
 });

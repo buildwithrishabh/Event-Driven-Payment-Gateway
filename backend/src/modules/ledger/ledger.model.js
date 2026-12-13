@@ -11,7 +11,7 @@ const ledgerEntrySchema = new mongoose.Schema(
     paymentId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Payment",
-      required: true,
+      default: null,
       index: true,
     },
     refundId: {
@@ -53,6 +53,7 @@ const ledgerEntrySchema = new mongoose.Schema(
         "PLATFORM_FEE",
         "REFUND_DEBIT",
         "SETTLEMENT_PAYOUT",
+        "SETTLEMENT_REVERSAL"
       ],
       default: "PAYMENT_CREDIT",
       index: true,
