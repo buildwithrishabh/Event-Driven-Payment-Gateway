@@ -38,7 +38,6 @@ export function AuthProvider({ children }) {
 
   const login = useCallback(
     async ({ email, password }) => {
-      setStatus("checking");
       setError(null);
       try {
         const { data } = await loginRequest({ email, password });
@@ -49,7 +48,6 @@ export function AuthProvider({ children }) {
       } catch (err) {
         setAccessToken("");
         setMerchant(null);
-        setStatus("error");
         setError(err.message);
         throw err;
       }
