@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import {
   ArrowDownLeft,
@@ -6,6 +7,7 @@ import {
   CheckCircle2,
   ExternalLink,
   Layers,
+  ShieldCheck,
   X,
 } from "lucide-react";
 import {
@@ -67,7 +69,7 @@ export default function LedgerEntryDrawer({
     ? statusStyle(PAYMENT_STATUS_STYLES, paymentObj.status)
     : null;
 
-  // Find sibling ledger entries linked to the same payment (e.g., payment credit + platform fee + refunds)
+  // Sibling ledger entries linked to the same payment (e.g., payment credit + platform fee + refunds)
   const relatedEntries = paymentRefId
     ? allEntries.filter(
         (item) =>
@@ -76,47 +78,51 @@ export default function LedgerEntryDrawer({
       )
     : [];
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex justify-end"
       role="dialog"
       aria-modal="true"
-      aria-label="Ledger entry details"
+      aria-labelledby="ledger-drawer-title"
     >
-      {/* Backdrop */}
+      {/* Subtle backdrop so underlying dashboard remains visible */}
       <button
         type="button"
         aria-label="Close transaction drawer"
         onClick={onClose}
-        className="fixed inset-0 bg-slate-900/50 dark:bg-black/60 backdrop-blur-[2px] transition-opacity"
+        className="fixed inset-0 bg-slate-900/25 backdrop-blur-[1px] transition-opacity dark:bg-black/45"
       />
 
-      {/* Drawer Panel */}
-      <aside className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-fin-border bg-fin-chrome shadow-2xl">
-        {/* Header */}
-        <div className="flex items-start justify-between gap-3 border-b border-fin-border px-5 py-4">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <span
-                className={`grid h-7 w-7 shrink-0 place-items-center rounded-md border ${
-                  isCredit
-                    ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#34D399]"
-                    : "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-[#FB7185]"
-                }`}
+      {/* Drawer Panel — full-screen on mobile, elevated right sheet on desktop */}
+      <aside className="relative z-10 flex h-full w-full flex-col border-l border-fin-border bg-fin-card shadow-2xl sm:max-w-[460px]">
+        {/* Fixed Header */}
+        <header className="flex shrink-0 items-start justify-between gap-3 border-b border-fin-border bg-fin-chrome px-5 py-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <span
+              className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl border ${
+                isCredit
+                  ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#34D399]"
+                  : "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-[#FB7185]"
+              }`}
+            >
+              {isCredit ? (
+                <ArrowDownLeft className="h-4 w-4" />
+              ) : (
+                <ArrowUpRight className="h-4 w-4" />
+              )}
+            </span>
+            <div className="min-w-0">
+              <h2
+                id="ledger-drawer-title"
+                className="truncate text-[15px] font-semibold tracking-tight text-fin-primary"
               >
-                {isCredit ? (
-                  <ArrowDownLeft className="h-4 w-4" />
-                ) : (
-                  <ArrowUpRight className="h-4 w-4" />
-                )}
-              </span>
-              <div className="min-w-0">
-                <h2 className="truncate text-sm font-semibold text-fin-primary">
-                  Transaction details
-                </h2>
-                <p className="font-mono text-[11px] text-fin-muted">
-                  Entry {shortId(entry._id)}
-                </p>
+                Ledger Entry Details
+              </h2>
+              <div className="mt-0.5 flex items-center gap-1.5">
+                <span className="text-[11px] text-fin-muted">Entry ID</span>
+                <code className="truncate font-mono text-[11px] font-medium text-fin-secondary">
+                  {shortId(entry._id)}
+                </code>
               </div>
             </div>
           </div>
@@ -125,52 +131,58 @@ export default function LedgerEntryDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close drawer"
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-md border border-transparent text-fin-muted transition-colors hover:border-fin-border hover:bg-fin-card hover:text-fin-primary"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-transparent text-fin-muted transition-colors hover:border-fin-border hover:bg-fin-inset hover:text-fin-primary"
           >
             <X className="h-4 w-4" />
           </button>
-        </div>
+        </header>
 
-        {/* Scrollable Body */}
-        <div className="flex-1 space-y-6 overflow-y-auto px-5 py-5">
-          {/* Amount Hero */}
-          <div className="rounded-xl border border-fin-border bg-fin-card p-4">
+        {/* Independently Scrollable Content Area */}
+        <div className="flex-1 space-y-6 overflow-y-auto bg-fin-canvas/60 px-5 py-5 dark:bg-fin-canvas/40">
+          {/* Section 1: Ledger Impact */}
+          <section aria-label="Ledger impact" className="rounded-xl border border-fin-border bg-fin-card p-5 shadow-xs">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-medium uppercase tracking-wider text-fin-muted">
-                Ledger impact
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-fin-muted">
+                Ledger Impact
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#34D399]">
+              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#34D399]">
                 <CheckCircle2 className="h-3 w-3" />
                 Posted
               </span>
             </div>
+
             <p
-              className={`mt-2 text-2xl font-bold tracking-tight tabular-nums ${
-                isCredit ? "text-emerald-700 dark:text-[#34D399]" : "text-rose-600 dark:text-[#FB7185]"
+              className={`mt-2.5 text-3xl font-bold tracking-tight tabular-nums ${
+                isCredit
+                  ? "text-emerald-700 dark:text-[#34D399]"
+                  : "text-rose-600 dark:text-[#FB7185]"
               }`}
             >
               {isCredit ? "+" : "-"}
               {formatMoney(entry.amount, entry.currency)}
             </p>
-            <p className="mt-1 text-xs text-fin-secondary">{description}</p>
-            <div className="mt-3 flex flex-wrap items-center gap-1.5">
+            <p className="mt-1.5 text-xs leading-relaxed text-fin-secondary">{description}</p>
+
+            <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-fin-border pt-3.5">
               <span className={`chip ${typeStyle.className}`}>{typeStyle.label}</span>
-              <span className={`chip ${categoryStyle.className}`}>
-                {categoryStyle.label}
+              <span className={`chip ${categoryStyle.className}`}>{categoryStyle.label}</span>
+              <span className="ml-auto inline-flex items-center gap-1 text-[11px] text-fin-muted">
+                <ShieldCheck className="h-3.5 w-3.5" />
+                Immutable
               </span>
             </div>
-          </div>
+          </section>
 
-          {/* Complete Entry Metadata */}
-          <section aria-label="Entry metadata">
-            <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-fin-muted">
+          {/* Section 2: Identifiers & References */}
+          <section aria-label="Entry references">
+            <h3 className="mb-2 px-0.5 text-[11px] font-semibold uppercase tracking-wider text-fin-muted">
               Breakdown
             </h3>
-            <div className="rounded-xl border border-fin-border bg-fin-card px-4">
+            <div className="rounded-xl border border-fin-border bg-fin-card px-4 shadow-xs">
               <dl className="divide-y divide-fin-border">
                 <InfoRow label="Ledger Entry ID">
                   <div className="flex items-center justify-end gap-1.5">
-                    <span className="font-mono text-xs text-fin-primary">
+                    <span className="rounded-md bg-fin-inset px-2 py-0.5 font-mono text-[11px] font-medium text-fin-primary border border-fin-border">
                       {shortId(entry._id)}
                     </span>
                     <CopyButton
@@ -184,13 +196,16 @@ export default function LedgerEntryDrawer({
                 {paymentRefId && (
                   <InfoRow label="Payment Reference">
                     <div className="flex items-center justify-end gap-1.5">
-                      <span className="font-mono text-xs text-[#0D9488] dark:text-[#2DD4BF]">
+                      <Link
+                        to={`/payments/${paymentRefId}`}
+                        className="rounded-md border border-teal-200 bg-teal-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-teal-800 hover:bg-teal-100 transition-colors dark:border-teal-500/25 dark:bg-teal-500/10 dark:text-[#2DD4BF] dark:hover:bg-teal-500/20"
+                      >
                         {shortId(paymentRefId)}
-                      </span>
+                      </Link>
                       <CopyButton
                         value={String(paymentRefId)}
                         showLabel={false}
-                        label="Copy payment ID"
+                        label="Copy payment reference"
                       />
                     </div>
                   </InfoRow>
@@ -199,13 +214,13 @@ export default function LedgerEntryDrawer({
                 {entry.refundId && (
                   <InfoRow label="Refund Reference">
                     <div className="flex items-center justify-end gap-1.5">
-                      <span className="font-mono text-xs text-fin-primary">
+                      <span className="rounded-md bg-fin-inset px-2 py-0.5 font-mono text-[11px] font-medium text-fin-primary border border-fin-border">
                         {shortId(entry.refundId)}
                       </span>
                       <CopyButton
                         value={String(entry.refundId)}
                         showLabel={false}
-                        label="Copy refund ID"
+                        label="Copy refund reference"
                       />
                     </div>
                   </InfoRow>
@@ -214,13 +229,13 @@ export default function LedgerEntryDrawer({
                 {entry.settlementId && (
                   <InfoRow label="Settlement Reference">
                     <div className="flex items-center justify-end gap-1.5">
-                      <span className="font-mono text-xs text-fin-primary">
+                      <span className="rounded-md bg-fin-inset px-2 py-0.5 font-mono text-[11px] font-medium text-fin-primary border border-fin-border">
                         {shortId(entry.settlementId)}
                       </span>
                       <CopyButton
                         value={String(entry.settlementId)}
                         showLabel={false}
-                        label="Copy settlement ID"
+                        label="Copy settlement reference"
                       />
                     </div>
                   </InfoRow>
@@ -238,19 +253,24 @@ export default function LedgerEntryDrawer({
                   </InfoRow>
                 )}
 
-                <InfoRow label="Currency" value={entry.currency || "INR"} />
+                <InfoRow label="Currency" value={entry.currency || "INR"} mono />
                 <InfoRow label="Recorded At" value={formatDateTime(entry.createdAt)} />
               </dl>
             </div>
           </section>
 
-          {/* Related Ledger Entries */}
+          {/* Section 3: Related Entries */}
           <section aria-label="Related entries">
-            <div className="mb-2 flex items-center gap-1.5">
-              <Layers className="h-3.5 w-3.5 text-fin-muted" />
-              <h3 className="text-[11px] font-semibold uppercase tracking-wider text-fin-muted">
-                Related entries ({relatedEntries.length})
-              </h3>
+            <div className="mb-2 flex items-center justify-between px-0.5">
+              <div className="flex items-center gap-1.5">
+                <Layers className="h-3.5 w-3.5 text-fin-muted" />
+                <h3 className="text-[11px] font-semibold uppercase tracking-wider text-fin-muted">
+                  Related Entries
+                </h3>
+              </div>
+              <span className="rounded-full border border-fin-border bg-fin-card px-2 py-0.5 font-mono text-[10px] font-medium text-fin-muted tabular-nums">
+                {relatedEntries.length}
+              </span>
             </div>
 
             {relatedEntries.length > 0 ? (
@@ -272,10 +292,10 @@ export default function LedgerEntryDrawer({
                       key={rel._id}
                       type="button"
                       onClick={() => onSelectEntry(rel)}
-                      className="flex w-full items-center justify-between gap-3 rounded-xl border border-fin-border bg-fin-card p-3.5 text-left transition-colors hover:border-fin-borderBtn hover:bg-fin-navActive/40"
+                      className="flex w-full items-center justify-between gap-3 rounded-xl border border-fin-border bg-fin-card p-3.5 text-left shadow-xs transition-colors hover:border-fin-borderBtn hover:bg-fin-inset/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/30"
                     >
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex flex-wrap items-center gap-1.5">
                           <span className={`chip ${relCategoryStyle.className}`}>
                             {relCategoryStyle.label}
                           </span>
@@ -283,13 +303,15 @@ export default function LedgerEntryDrawer({
                             {shortId(rel._id)}
                           </span>
                         </div>
-                        <p className="mt-1 truncate text-xs text-fin-secondary">
+                        <p className="mt-1.5 truncate text-xs text-fin-secondary">
                           {getDescription(rel, relCategory, relPaymentObj)}
                         </p>
                       </div>
                       <span
                         className={`shrink-0 text-xs font-bold tabular-nums ${
-                          relIsCredit ? "text-emerald-700 dark:text-[#34D399]" : "text-rose-600 dark:text-[#FB7185]"
+                          relIsCredit
+                            ? "text-emerald-700 dark:text-[#34D399]"
+                            : "text-rose-600 dark:text-[#FB7185]"
                         }`}
                       >
                         {relIsCredit ? "+" : "-"}
@@ -300,15 +322,15 @@ export default function LedgerEntryDrawer({
                 })}
               </div>
             ) : (
-              <div className="rounded-xl border border-dashed border-fin-border bg-fin-inset/40 px-4 py-3 text-xs text-fin-muted">
+              <div className="rounded-xl border border-dashed border-fin-border bg-fin-card px-4 py-4 text-center text-xs text-fin-muted">
                 No other linked entries found on this page.
               </div>
             )}
           </section>
         </div>
 
-        {/* Footer */}
-        <div className="flex items-center justify-between gap-2 border-t border-fin-border bg-fin-card/50 px-5 py-3.5">
+        {/* Fixed Footer */}
+        <footer className="flex shrink-0 items-center justify-between gap-2.5 border-t border-fin-border bg-fin-chrome px-5 py-3.5">
           <button
             type="button"
             onClick={onClose}
@@ -325,8 +347,9 @@ export default function LedgerEntryDrawer({
               <ExternalLink className="h-3.5 w-3.5" />
             </Link>
           )}
-        </div>
+        </footer>
       </aside>
-    </div>
+    </div>,
+    document.body,
   );
 }
