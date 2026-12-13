@@ -15,6 +15,7 @@ import {
   ArrowRight,
   X,
 } from "lucide-react";
+import { getPayments } from "../../lib/api.js";
 import { useSessionPayments } from "../../lib/paymentStore.js";
 import { formatMoney, shortId, timeAgo } from "../../lib/format.js";
 import { PAYMENT_STATUS_STYLES, statusStyle } from "../../lib/constants.js";
@@ -38,11 +39,51 @@ const ADMIN_QUICK_PAGES = [
 ];
 
 export default function SearchModal({ isOpen, onClose }) {
-  const { merchant, isAdmin } = useAuth();
+  const { merchant, isAdmin, accessToken } = useAuth();
   const [query, setQuery] = useState("");
+  const [remotePayments, setRemotePayments] = useState([]);
+  const [searching, setSearching] = useState(false);
   const inputRef = useRef(null);
   const navigate = useNavigate();
   const sessionPayments = useSessionPayments(merchant?._id);
+
+  // Live backend search for payments (debounced, >= 2 chars)
+  useEffect(() => {
+    if (!isOpen || !accessToken) {
+      setRemotePayments([]);
+      setSearching(false);
+      return;
+    }
+    const trimmed = query.trim();
+    if (trimmed.length < 2 || /^[a-f0-9]{24}$/i.test(trimmed)) {
+      setRemotePayments([]);
+      setSearching(false);
+      return;
+    }
+
+    let cancelled = false;
+    setSearching(true);
+    const timer = setTimeout(async () => {
+      try {
+        const res = await getPayments(accessToken, { search: trimmed, limit: 5 });
+        if (cancelled) return;
+        const list = (res?.data || []).map((p) => ({
+          ...p,
+          paymentId: p.paymentId || p._id,
+        }));
+        setRemotePayments(list);
+      } catch {
+        if (!cancelled) setRemotePayments([]);
+      } finally {
+        if (!cancelled) setSearching(false);
+      }
+    }, 250);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [isOpen, query, accessToken]);
 
   // Prevent background scrolling while open
   useEffect(() => {
@@ -89,14 +130,21 @@ export default function SearchModal({ isOpen, onClose }) {
     (page) => !q || page.title.toLowerCase().includes(q) || page.path.includes(q),
   );
 
-  // Filter session payments
-  const matchedPayments = sessionPayments.filter(
+  // Merge session payments and live backend search results (deduplicated)
+  const localMatches = sessionPayments.filter(
     (p) =>
       !q ||
       p.paymentId?.toLowerCase().includes(q) ||
       p.customerEmail?.toLowerCase().includes(q) ||
       String(p.amount).includes(q),
   );
+  const seenIds = new Set();
+  const matchedPayments = [];
+  for (const p of [...remotePayments, ...localMatches]) {
+    if (!p?.paymentId || seenIds.has(p.paymentId)) continue;
+    seenIds.add(p.paymentId);
+    matchedPayments.push(p);
+  }
 
   function handleSelectPage(path) {
     navigate(path);
@@ -163,15 +211,15 @@ export default function SearchModal({ isOpen, onClose }) {
             <button
               type="button"
               onClick={handleDirectLookup}
-              className="flex w-full items-center justify-between rounded-lg p-3 text-left bg-[#E6ECE6] border border-[#78947B]/35 text-[#193D30] hover:bg-[#dce5dc] dark:bg-[#8DB69A]/15 dark:border-[#8DB69A]/30 dark:text-[#A7BBA6] dark:hover:bg-[#8DB69A]/20 transition-colors"
+              className="flex w-full items-center justify-between rounded-lg p-3 text-left bg-[#EFF6FF] border border-[#3B82F6]/35 text-[#2563EB] hover:bg-[#DBEAFE] dark:bg-[#3B82F6]/15 dark:border-[#3B82F6]/30 dark:text-[#60A5FA] dark:hover:bg-[#3B82F6]/20 transition-colors"
             >
               <div className="flex items-center gap-2.5">
-                <Search className="h-4 w-4 text-[#193D30] dark:text-[#8DB69A] shrink-0" />
+                <Search className="h-4 w-4 text-[#2563EB] dark:text-[#3B82F6] shrink-0" />
                 <span className="text-xs font-medium">
                   Look up payment ID: <strong className="font-mono text-fin-primary">{q}</strong>
                 </span>
               </div>
-              <ArrowRight className="h-4 w-4 text-[#193D30] dark:text-[#8DB69A]" />
+              <ArrowRight className="h-4 w-4 text-[#2563EB] dark:text-[#3B82F6]" />
             </button>
           )}
 
@@ -219,7 +267,7 @@ export default function SearchModal({ isOpen, onClose }) {
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-xs font-semibold text-fin-primary group-hover:text-[#193D30] dark:group-hover:text-[#8DB69A]">
+                          <span className="font-mono text-xs font-semibold text-fin-primary group-hover:text-[#2563EB] dark:group-hover:text-[#3B82F6]">
                             {shortId(payment.paymentId)}
                           </span>
                           <span className={`rounded border px-1.5 py-0.5 text-[10px] font-medium ${st.className}`}>
@@ -240,8 +288,12 @@ export default function SearchModal({ isOpen, onClose }) {
             </div>
           )}
 
-          {q && !looksLikePaymentId && matchedPages.length === 0 && matchedPayments.length === 0 && (
-            <p className="px-3 py-6 text-center text-sm text-fin-muted">No matching pages or saved payments.</p>
+          {searching && (
+            <p className="px-3 py-2 text-xs text-fin-muted">Searching payments…</p>
+          )}
+
+          {q && !searching && !looksLikePaymentId && matchedPages.length === 0 && matchedPayments.length === 0 && (
+            <p className="px-3 py-6 text-center text-sm text-fin-muted">No matching pages or payments found.</p>
           )}
         </div>
 

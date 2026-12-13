@@ -202,7 +202,7 @@ export default function PaymentDetailPage() {
                         href={`/checkout/${payment._id}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex min-w-0 max-w-[175px] sm:max-w-[240px] items-center gap-1 font-mono text-xs font-medium text-[#193D30] hover:text-[#285642] dark:text-[#8DB69A] dark:hover:text-[#A7BBA6] hover:underline"
+                        className="inline-flex min-w-0 max-w-[175px] sm:max-w-[240px] items-center gap-1 font-mono text-xs font-medium text-[#2563EB] hover:text-[#059669] dark:text-[#3B82F6] dark:hover:text-[#60A5FA] hover:underline"
                       >
                         <span className="truncate">/checkout/{payment._id}</span>
                         <ExternalLink className="h-3 w-3 shrink-0" />
@@ -448,7 +448,7 @@ export default function PaymentDetailPage() {
                     <RotateCcw className="h-3.5 w-3.5" /> Issue Refund
                   </Button>
                 ) : remainingRefundable <= 0 && refundedAmount > 0 ? (
-                  <div className="rounded-lg border border-[#78947B]/35 bg-[#E6ECE6] p-2 text-center text-xs font-medium text-[#193D30] dark:bg-purple-500/10 dark:border-purple-500/20 dark:text-purple-300">
+                  <div className="rounded-lg border border-[#3B82F6]/35 bg-[#EFF6FF] p-2 text-center text-xs font-medium text-[#2563EB] dark:bg-purple-500/10 dark:border-purple-500/20 dark:text-purple-300">
                     Fully Refunded
                   </div>
                 ) : null}

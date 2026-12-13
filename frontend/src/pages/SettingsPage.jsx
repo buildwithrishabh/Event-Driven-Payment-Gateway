@@ -79,15 +79,15 @@ export default function SettingsPage() {
                 tabIndex={isActive ? 0 : -1}
                 onClick={() => selectTab(tab.id)}
                 onKeyDown={(e) => handleTabKeyDown(e, index)}
-                className={`inline-flex shrink-0 items-center gap-2 border-b-2 px-3.5 py-2.5 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#193D30]/25 dark:focus-visible:ring-[#8DB69A]/30 ${
+                className={`inline-flex shrink-0 items-center gap-2 border-b-2 px-3.5 py-2.5 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/25 dark:focus-visible:ring-[#3B82F6]/30 ${
                   isActive
-                    ? "border-[#193D30] text-fin-primary dark:border-[#8DB69A]"
+                    ? "border-[#2563EB] text-fin-primary dark:border-[#3B82F6]"
                     : "border-transparent text-fin-secondary hover:border-fin-borderBtn hover:text-fin-primary"
                 }`}
               >
                 <Icon
                   className={`h-3.5 w-3.5 ${
-                    isActive ? "text-[#193D30] dark:text-[#8DB69A]" : "text-fin-muted"
+                    isActive ? "text-[#2563EB] dark:text-[#3B82F6]" : "text-fin-muted"
                   }`}
                 />
                 <span>{tab.label}</span>

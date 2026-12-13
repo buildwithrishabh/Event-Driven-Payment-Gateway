@@ -30,11 +30,11 @@ const RANGES = [
 ];
 
 const STATUS_BAR_COLORS = {
-  SUCCEEDED: "bg-[#285642] dark:bg-[#8DB69A]",
-  PROCESSING: "bg-[#B89A62] dark:bg-[#C9AB73]",
-  CREATED: "bg-[#78947B] dark:bg-[#A7BBA6]",
+  SUCCEEDED: "bg-[#059669] dark:bg-[#3B82F6]",
+  PROCESSING: "bg-[#D97706] dark:bg-[#F59E0B]",
+  CREATED: "bg-[#3B82F6] dark:bg-[#60A5FA]",
   FAILED: "bg-rose-600 dark:bg-rose-400",
-  CANCELLED: "bg-[#93968E] dark:bg-[#6F786E]",
+  CANCELLED: "bg-[#94A3B8] dark:bg-[#6F786E]",
 };
 
 function toDateKey(date) {
@@ -235,7 +235,7 @@ export default function AnalyticsPage() {
                   }}
                   className={`min-h-[34px] rounded-md px-2.5 text-xs font-medium transition-colors sm:min-h-0 sm:py-1 ${
                     range === item.id
-                      ? "bg-[#193D30] text-white font-semibold shadow-xs dark:bg-[#8DB69A] dark:text-[#0D171C]"
+                      ? "bg-[#2563EB] text-white font-semibold shadow-xs dark:bg-[#3B82F6] dark:text-[#0D171C]"
                       : "text-fin-secondary hover:text-fin-primary"
                   }`}
                 >
@@ -518,7 +518,7 @@ export default function AnalyticsPage() {
                 action={
                   <Link
                     to="/payments"
-                    className="inline-flex items-center gap-1 text-xs font-medium text-[#8DB69A] hover:text-[#A7BBA6]"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[#3B82F6] hover:text-[#60A5FA]"
                   >
                     Payments <ArrowRight className="h-3.5 w-3.5" />
                   </Link>

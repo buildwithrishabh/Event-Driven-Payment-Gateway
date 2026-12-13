@@ -67,7 +67,7 @@ export default function PasswordConfirmModal({
               className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg border ${
                 isRevoke
                   ? "border-rose-500/25 bg-rose-500/10 text-[#FB7185]"
-                  : "border-[#8DB69A]/30 bg-[#8DB69A]/15 text-[#8DB69A]"
+                  : "border-[#3B82F6]/30 bg-[#3B82F6]/15 text-[#3B82F6]"
               }`}
             >
               {isRevoke ? (

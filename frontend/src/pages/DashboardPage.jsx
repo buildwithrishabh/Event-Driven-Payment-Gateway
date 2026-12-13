@@ -151,14 +151,14 @@ export default function DashboardPage() {
             icon={CreditCard}
             tone="success"
             value={`${succeeded} / ${payments.length}`}
-            sublabel={`${totalPayments} total payment${totalPayments === 1 ? "" : "s"} recorded`}
+            sublabel={`From latest ${payments.length} fetched (${totalPayments} total)`}
           />
           <StatCard
             label="Pending payouts"
             icon={Receipt}
             tone="neutral"
             value={formatMoney(pendingSettlementAmount, currency)}
-            sublabel={`${pendingSettlements.length} pending settlement${pendingSettlements.length === 1 ? "" : "s"}`}
+            sublabel={`${pendingSettlements.length} pending in latest 20 payouts`}
           />
         </div>
       )}
@@ -173,7 +173,7 @@ export default function DashboardPage() {
             action={
               <Link
                 to="/payments"
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#193D30] hover:text-[#285642] dark:text-[#8DB69A] dark:hover:text-[#A7BBA6] transition-colors"
+                className="inline-flex items-center gap-1 text-xs font-medium text-[#2563EB] hover:text-[#1D4ED8] dark:text-[#3B82F6] dark:hover:text-[#60A5FA] transition-colors"
               >
                 View all <ArrowRight className="h-3.5 w-3.5" />
               </Link>
@@ -194,7 +194,7 @@ export default function DashboardPage() {
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2">
-                            <span className="font-mono text-xs font-medium text-[#193D30] dark:text-[#8DB69A]">
+                            <span className="font-mono text-xs font-medium text-[#2563EB] dark:text-[#3B82F6]">
                               {shortId(payment.paymentId)}
                             </span>
                             <span className={`chip text-[11px] ${status.className}`}>
@@ -232,7 +232,7 @@ export default function DashboardPage() {
                           <tr key={payment.paymentId} className="hover:bg-fin-navActive/40 transition-colors">
                             <td className="px-5 py-3.5">
                               <Link
-                                className="font-mono text-xs font-medium text-[#193D30] hover:text-[#285642] dark:text-[#8DB69A] dark:hover:text-[#A7BBA6] hover:underline"
+                                className="font-mono text-xs font-medium text-[#2563EB] hover:text-[#059669] dark:text-[#3B82F6] dark:hover:text-[#60A5FA] hover:underline"
                                 to={`/payments/${payment.paymentId}`}
                               >
                                 {shortId(payment.paymentId)}

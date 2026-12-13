@@ -25,27 +25,26 @@ export default {
         ],
       },
       colors: {
-        // Primary product accent — Forest Green & Sage
+        // Primary product accent — Royal Blue (Dual-Surface Hybrid)
         brand: {
-          50: "rgba(120, 148, 123, 0.10)",
-          100: "rgba(120, 148, 123, 0.18)",
-          200: "rgba(120, 148, 123, 0.28)",
-          300: "#a7bba6",
-          400: "#8db69a",
-          500: "#78947b",
-          600: "#285642",
-          700: "#193d30",
-          800: "#143126",
-          900: "#10261e",
-          950: "#0b1a14",
+          50: "rgba(37, 99, 235, 0.08)",
+          100: "rgba(37, 99, 235, 0.14)",
+          200: "rgba(37, 99, 235, 0.24)",
+          300: "#93c5fd",
+          400: "#60a5fa",
+          500: "#3b82f6",
+          600: "#2563eb",
+          700: "#1d4ed8",
+          800: "#1e40af",
+          900: "#1e3a8a",
+          950: "#0b1120",
         },
-        forest: {
-          DEFAULT: "#193d30",
-          light: "#285642",
-          sage: "#78947b",
-          gold: "#b89a62",
-          ivory: "#f4f1e8",
-          border: "#e5e1d6",
+        navy: {
+          950: "#0b1120",
+          900: "#0f172a",
+          850: "#111c33",
+          800: "#172542",
+          700: "#1e2d4a",
         },
         // Premium Neutral Charcoal Palette (Linear / Stripe / Vercel dark theme)
         ink: {
@@ -61,7 +60,7 @@ export default {
           900: "#FAFAFA",   // high-contrast headers
           950: "#FFFFFF",   // pure white highlights
         },
-        // Warm Ivory & Forest Green Fintech semantic tokens
+        // Dual-Surface Hybrid Fintech semantic tokens
         fin: {
           canvas: "var(--bg-canvas)",
           chrome: "var(--bg-chrome)",

@@ -6,81 +6,81 @@
   :root {
     color-scheme: light;
 
-    /* ClearLedger Warm Ivory + Forest Green Design System (Default Light) */
-    --bg-canvas: #f4f1e8;
-    --bg-chrome: #faf8f2;
+    /* ClearLedger Dual-Surface Hybrid — Light Institutional Workspace (Default) */
+    --bg-canvas: #f9fafc;
+    --bg-chrome: #ffffff;
     --bg-card: #ffffff;
-    --bg-inset: #eeeae0;
-    --bg-nav-active: #e6ece6;
+    --bg-inset: #f1f5f9;
+    --bg-nav-active: #eff6ff;
     --bg-secondary-btn: #ffffff;
-    --border-subtle: #e5e1d6;
-    --border-secondary-btn: #d2cdbf;
-    --accent-primary: #193d30;
-    --accent-primary-hover: #285642;
-    --accent-primary-highlight: #78947b;
-    --accent-sage: #78947b;
-    --accent-gold: #b89a62;
-    --text-primary: #292d29;
-    --text-secondary: #535850;
-    --text-muted: #73776f;
-    --text-secondary-btn: #292d29;
-    --shadow-card-highlight: 0 1px 2px 0 rgba(25, 61, 48, 0.04), 0 1px 3px 0 rgba(41, 45, 41, 0.02);
-    --glow-cobalt: radial-gradient(ellipse 65% 55% at 50% 0%, rgba(25, 61, 48, 0.06), transparent 72%);
-    --scrollbar-thumb: #d2cdbf;
-    --scrollbar-thumb-hover: #a8a395;
-    --row-hover: rgba(238, 234, 224, 0.55);
-    --skeleton-base: #e5e1d6;
-    --skeleton-shine: rgba(255, 255, 255, 0.72);
-    --card-hover-bg: #fcfbf8;
-    --focus-ring-offset: #f4f1e8;
-    --focus-ring-color: rgba(25, 61, 48, 0.25);
-    --selection-bg: rgba(120, 148, 123, 0.24);
-    --selection-color: #193d30;
-    --dot-color: rgba(184, 178, 162, 0.48);
-    --chart-grid: #e5e1d6;
-    --chart-axis: #d2cdbf;
-    --chart-label: #73776f;
-    --chart-hover-band: rgba(25, 61, 48, 0.05);
+    --border-subtle: #e2e8f0;
+    --border-secondary-btn: #cbd5e1;
+    --accent-primary: #2563eb;
+    --accent-primary-hover: #1d4ed8;
+    --accent-primary-highlight: #3b82f6;
+    --accent-sage: #059669;
+    --accent-gold: #d97706;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+    --text-secondary-btn: #0f172a;
+    --shadow-card-highlight: 0 1px 2px 0 rgba(15, 23, 42, 0.04), 0 1px 3px 0 rgba(15, 23, 42, 0.02);
+    --glow-cobalt: radial-gradient(ellipse 65% 55% at 50% 0%, rgba(37, 99, 235, 0.07), transparent 72%);
+    --scrollbar-thumb: #cbd5e1;
+    --scrollbar-thumb-hover: #94a3b8;
+    --row-hover: rgba(241, 245, 249, 0.72);
+    --skeleton-base: #e2e8f0;
+    --skeleton-shine: rgba(255, 255, 255, 0.78);
+    --card-hover-bg: #fcfdff;
+    --focus-ring-offset: #f9fafc;
+    --focus-ring-color: rgba(37, 99, 235, 0.28);
+    --selection-bg: rgba(37, 99, 235, 0.16);
+    --selection-color: #0f172a;
+    --dot-color: rgba(203, 213, 225, 0.5);
+    --chart-grid: #e2e8f0;
+    --chart-axis: #cbd5e1;
+    --chart-label: #64748b;
+    --chart-hover-band: rgba(37, 99, 235, 0.05);
   }
 
   .dark {
     color-scheme: dark;
 
-    /* ClearLedger Deep Forest Dark Design System */
-    --bg-canvas: #101713;
-    --bg-chrome: #141d17;
-    --bg-card: #18231c;
-    --bg-inset: #131c16;
-    --bg-nav-active: #202d24;
-    --bg-secondary-btn: #202d24;
-    --border-subtle: #2b392f;
-    --border-secondary-btn: #3a4c3f;
-    --accent-primary: #8db69a;
-    --accent-primary-hover: #a7bba6;
-    --accent-primary-highlight: #a7bba6;
-    --accent-sage: #a7bba6;
-    --accent-gold: #c9ab73;
-    --text-primary: #f1f3ed;
-    --text-secondary: #bcc5b9;
-    --text-muted: #a3ada2;
-    --text-secondary-btn: #f1f3ed;
-    --shadow-card-highlight: inset 0 1px 0 0 rgba(241, 243, 237, 0.04), 0 10px 26px -12px rgba(0, 0, 0, 0.55);
-    --glow-cobalt: radial-gradient(ellipse 65% 55% at 50% 0%, rgba(141, 182, 154, 0.08), transparent 72%);
-    --scrollbar-thumb: #2b392f;
-    --scrollbar-thumb-hover: #3a4c3f;
-    --row-hover: rgba(141, 182, 154, 0.055);
-    --skeleton-base: rgba(241, 243, 237, 0.06);
-    --skeleton-shine: rgba(241, 243, 237, 0.09);
-    --card-hover-bg: #202d24;
-    --focus-ring-offset: #101713;
-    --focus-ring-color: rgba(141, 182, 154, 0.35);
-    --selection-bg: rgba(141, 182, 154, 0.25);
-    --selection-color: #f1f3ed;
-    --dot-color: #2b392f;
-    --chart-grid: #253229;
-    --chart-axis: #334237;
-    --chart-label: #a3ada2;
-    --chart-hover-band: rgba(141, 182, 154, 0.08);
+    /* ClearLedger Dual-Surface Hybrid — Deep Navy Dark Mode */
+    --bg-canvas: #0b1120;
+    --bg-chrome: #0f172a;
+    --bg-card: #111c33;
+    --bg-inset: #0d1526;
+    --bg-nav-active: #172542;
+    --bg-secondary-btn: #16223b;
+    --border-subtle: #1e2d4a;
+    --border-secondary-btn: #2c4066;
+    --accent-primary: #3b82f6;
+    --accent-primary-hover: #60a5fa;
+    --accent-primary-highlight: #60a5fa;
+    --accent-sage: #10b981;
+    --accent-gold: #f59e0b;
+    --text-primary: #f1f5f9;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+    --text-secondary-btn: #f1f5f9;
+    --shadow-card-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.045), 0 10px 26px -12px rgba(2, 6, 23, 0.65);
+    --glow-cobalt: radial-gradient(ellipse 65% 55% at 50% 0%, rgba(59, 130, 246, 0.12), transparent 72%);
+    --scrollbar-thumb: #1e2d4a;
+    --scrollbar-thumb-hover: #2c4066;
+    --row-hover: rgba(59, 130, 246, 0.06);
+    --skeleton-base: rgba(241, 245, 249, 0.06);
+    --skeleton-shine: rgba(241, 245, 249, 0.10);
+    --card-hover-bg: #15223d;
+    --focus-ring-offset: #0b1120;
+    --focus-ring-color: rgba(59, 130, 246, 0.38);
+    --selection-bg: rgba(59, 130, 246, 0.25);
+    --selection-color: #f1f5f9;
+    --dot-color: #1e2d4a;
+    --chart-grid: #1a2742;
+    --chart-axis: #263759;
+    --chart-label: #94a3b8;
+    --chart-hover-band: rgba(59, 130, 246, 0.09);
   }
 
   html {
@@ -216,7 +216,7 @@
   }
 
   .input::placeholder {
-    color: #93968e;
+    color: #94a3b8;
   }
 
   .dark .input::placeholder {
@@ -224,7 +224,7 @@
   }
 
   .input:hover {
-    border-color: #a8a395;
+    border-color: #94a3b8;
   }
 
   .dark .input:hover {
@@ -232,14 +232,14 @@
   }
 
   .input:focus {
-    border-color: #193d30;
+    border-color: #2563eb;
     outline: none;
-    box-shadow: 0 0 0 3px rgba(25, 61, 48, 0.14);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
   }
 
   .dark .input:focus {
     border-color: var(--accent-primary);
-    box-shadow: 0 0 0 3px rgba(141, 182, 154, 0.22);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.24);
   }
 
   .input[aria-invalid="true"],
@@ -255,9 +255,9 @@
 
   .input:disabled {
     cursor: not-allowed;
-    background-color: #f4f1e8;
-    color: #93968e;
-    border-color: #e5e1d6;
+    background-color: #f8fafc;
+    color: #94a3b8;
+    border-color: #e2e8f0;
   }
 
   .dark .input:disabled {
@@ -403,8 +403,8 @@
   .hero-radial-glow {
     background: radial-gradient(
       ellipse 70% 60% at 50% 45%,
-      rgba(25, 61, 48, 0.09) 0%,
-      rgba(120, 148, 123, 0.04) 45%,
+      rgba(37, 99, 235, 0.12) 0%,
+      rgba(59, 130, 246, 0.04) 45%,
       transparent 75%
     );
   }

@@ -65,7 +65,7 @@ export default function GeneralSettingsSection({ onNavigateTab }) {
                 <button
                   type="button"
                   onClick={() => onNavigateTab("webhooks")}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-[#193D30] hover:text-[#285642] dark:text-[#8DB69A] dark:hover:text-[#A7BBA6] transition-colors"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[#2563EB] hover:text-[#059669] dark:text-[#3B82F6] dark:hover:text-[#60A5FA] transition-colors"
                 >
                   {merchant?.webhookUrl ? "Edit" : "Set up"}
                   <ArrowRight className="h-3 w-3" />
@@ -83,7 +83,7 @@ export default function GeneralSettingsSection({ onNavigateTab }) {
                 <button
                   type="button"
                   onClick={() => onNavigateTab("bank")}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-[#193D30] hover:text-[#285642] dark:text-[#8DB69A] dark:hover:text-[#A7BBA6] transition-colors"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[#2563EB] hover:text-[#059669] dark:text-[#3B82F6] dark:hover:text-[#60A5FA] transition-colors"
                 >
                   Bank &amp; KYC
                   <ArrowRight className="h-3 w-3" />

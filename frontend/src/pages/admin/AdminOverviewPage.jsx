@@ -126,7 +126,7 @@ export default function AdminOverviewPage() {
                 </span>
                 <Link
                   to="/admin/merchants"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#193D30] hover:text-[#285642] dark:text-[#8DB69A] dark:hover:text-[#A7BBA6]"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#2563EB] hover:text-[#059669] dark:text-[#3B82F6] dark:hover:text-[#60A5FA]"
                 >
                   Open merchants <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
@@ -145,7 +145,7 @@ export default function AdminOverviewPage() {
                 </span>
                 <Link
                   to="/admin/settlements"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#193D30] hover:text-[#285642] dark:text-[#8DB69A] dark:hover:text-[#A7BBA6]"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#2563EB] hover:text-[#059669] dark:text-[#3B82F6] dark:hover:text-[#60A5FA]"
                 >
                   Open settlements <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
@@ -162,7 +162,7 @@ export default function AdminOverviewPage() {
                 <span className="text-xs text-fin-secondary">Live ops &amp; audit trail</span>
                 <Link
                   to="/admin/ops"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#193D30] hover:text-[#285642] dark:text-[#8DB69A] dark:hover:text-[#A7BBA6]"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#2563EB] hover:text-[#059669] dark:text-[#3B82F6] dark:hover:text-[#60A5FA]"
                 >
                   Open ops console <ArrowRight className="h-3.5 w-3.5" />
                 </Link>

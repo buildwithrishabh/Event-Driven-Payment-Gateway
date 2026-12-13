@@ -17,22 +17,22 @@ export default function Topbar({ onOpenSidebar, onOpenSearch }) {
     : allHealthy
       ? {
           label: "Systems Ready",
-          dotClass: "bg-[#285642] dark:bg-[#8DB69A]",
+          dotClass: "bg-[#059669] dark:bg-[#3B82F6]",
           pillClass:
-            "border-[#78947B]/35 bg-[#E6ECE6] text-[#193D30] dark:border-[#8DB69A]/30 dark:bg-[#8DB69A]/15 dark:text-[#A7BBA6]",
+            "border-[#3B82F6]/35 bg-[#EFF6FF] text-[#2563EB] dark:border-[#3B82F6]/30 dark:bg-[#3B82F6]/15 dark:text-[#60A5FA]",
         }
       : apiUp && (!redisUp || mongoUp === false)
         ? {
             label: "Processing Delayed",
-            dotClass: "bg-[#B89A62]",
+            dotClass: "bg-[#D97706]",
             pillClass:
-              "border-[#B89A62]/40 bg-[#F8F3E6] text-[#7D6130] dark:border-[#C9AB73]/30 dark:bg-[#C9AB73]/12 dark:text-[#DFC48E]",
+              "border-[#D97706]/40 bg-[#FFFBEB] text-[#B45309] dark:border-[#F59E0B]/30 dark:bg-[#F59E0B]/12 dark:text-[#FCD34D]",
           }
         : {
             label: "Connection Issue",
             dotClass: "bg-rose-600 dark:bg-rose-400",
             pillClass:
-              "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-[#F0929D]",
+              "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-[#FB7185]",
           };
 
   return (

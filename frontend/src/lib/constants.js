@@ -77,7 +77,7 @@ export const PAYMENT_REFUND_STATUS_STYLES = {
   },
   FULL: {
     label: "Fully Refunded",
-    className: "border-[#78947B]/35 bg-[#E6ECE6] text-[#193D30] dark:border-[#8DB69A]/30 dark:bg-[#8DB69A]/15 dark:text-[#A7BBA6]",
+    className: "border-[#3B82F6]/35 bg-[#EFF6FF] text-[#2563EB] dark:border-[#3B82F6]/30 dark:bg-[#3B82F6]/15 dark:text-[#60A5FA]",
   },
 };
 
@@ -118,11 +118,11 @@ export const LEDGER_CATEGORY_STYLES = {
   },
   SETTLEMENT_PAYOUT: {
     label: "Settlement",
-    className: "border-sky-200 bg-sky-50 text-sky-800 dark:border-sky-500/25 dark:bg-sky-500/10 dark:text-[#7CC4E8]",
+    className: "border-sky-200 bg-sky-50 text-sky-800 dark:border-sky-500/25 dark:bg-sky-500/10 dark:text-[#38BDF8]",
   },
   SETTLEMENT_REVERSAL: {
     label: "Reversal",
-    className: "border-[#78947B]/35 bg-[#E6ECE6] text-[#193D30] dark:border-[#8DB69A]/30 dark:bg-[#8DB69A]/15 dark:text-[#A7BBA6]",
+    className: "border-[#3B82F6]/35 bg-[#EFF6FF] text-[#2563EB] dark:border-[#3B82F6]/30 dark:bg-[#3B82F6]/15 dark:text-[#60A5FA]",
   },
 };
 
@@ -336,6 +336,52 @@ export const IMPLEMENTED_ENDPOINTS = [
     auth: "x-api-key",
     summary: "List all merchant refunds with pagination, status filtering, and search.",
     sample: `curl "http://localhost:3000/v1/refunds?limit=20&page=1" \\
+  -H "x-api-key: <YOUR_API_KEY>"`,
+  },
+  {
+    method: "POST",
+    path: "/v1/auth/login",
+    auth: "Public",
+    summary: "Authenticate with email and password to receive a JWT access token and HttpOnly refresh cookie.",
+    sample: `curl -X POST http://localhost:3000/v1/auth/login \\
+  -H "Content-Type: application/json" \\
+  -d '{"email":"dev@novastore.io","password":"StrongPassword123!"}'`,
+  },
+  {
+    method: "POST",
+    path: "/v1/payments/verify",
+    auth: "x-api-key or JWT",
+    summary: "Verify a Razorpay payment signature and atomically record ledger credit + platform fee.",
+    sample: `curl -X POST http://localhost:3000/v1/payments/verify \\
+  -H "Content-Type: application/json" \\
+  -H "x-api-key: <YOUR_API_KEY>" \\
+  -d '{"paymentId":"<PAYMENT_ID>","razorpayOrderId":"order_xxx","razorpayPaymentId":"pay_xxx","razorpaySignature":"<SIG>"}'`,
+  },
+  {
+    method: "GET",
+    path: "/v1/ledger/analytics",
+    auth: "x-api-key or JWT",
+    summary: "Fetch payment status breakdown and daily ledger totals for 7d, 30d, or 90d.",
+    sample: `curl "http://localhost:3000/v1/ledger/analytics?range=30d" \\
+  -H "x-api-key: <YOUR_API_KEY>"`,
+  },
+  {
+    method: "POST",
+    path: "/v1/settlements",
+    auth: "x-api-key or JWT (optional Idempotency-Key)",
+    summary: "Request a payout to the verified merchant bank account and reserve funds in the ledger.",
+    sample: `curl -X POST http://localhost:3000/v1/settlements \\
+  -H "Content-Type: application/json" \\
+  -H "x-api-key: <YOUR_API_KEY>" \\
+  -H "Idempotency-Key: settle_001" \\
+  -d '{"amount":10000}'`,
+  },
+  {
+    method: "GET",
+    path: "/v1/settlements",
+    auth: "x-api-key or JWT",
+    summary: "List merchant settlement requests with pagination.",
+    sample: `curl "http://localhost:3000/v1/settlements?page=1&limit=20" \\
   -H "x-api-key: <YOUR_API_KEY>"`,
   },
   {
