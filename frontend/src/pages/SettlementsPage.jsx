@@ -182,6 +182,7 @@ export default function SettlementsPage() {
                 }}
                 error={formError || undefined}
                 disabled={!isKycVerified || availablePaise < 100}
+                className="bg-white border-slate-300 text-slate-900 placeholder:text-slate-400 tabular-nums disabled:bg-slate-50 disabled:text-slate-400 disabled:border-slate-200 dark:bg-fin-inset dark:border-fin-border dark:text-fin-primary dark:disabled:bg-fin-canvas"
               />
               <Button
                 type="submit"

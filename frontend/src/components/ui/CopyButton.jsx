@@ -31,10 +31,10 @@ export default function CopyButton({
       onClick={handleCopy}
       title={title || label}
       aria-label={title || label}
-      className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
+      className={`inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-xs font-medium transition-colors ${
         copied
-          ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
-          : "border-[#282A30] bg-[#16171A] text-[#8E8E93] hover:border-[#363840] hover:bg-[#1C1D21] hover:text-[#FFFFFF]"
+          ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400"
+          : "border-slate-200 bg-slate-100 text-slate-600 hover:border-slate-300 hover:bg-slate-200/80 hover:text-slate-900 dark:border-[#282A30] dark:bg-[#16171A] dark:text-[#8E8E93] dark:hover:border-[#363840] dark:hover:bg-[#1C1D21] dark:hover:text-[#FFFFFF]"
       } ${className}`}
     >
       {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}

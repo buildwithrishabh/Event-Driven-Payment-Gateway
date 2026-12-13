@@ -43,8 +43,8 @@ export default function GeneralSettingsSection({ onNavigateTab }) {
             <span
               className={`chip ${
                 merchant?.isEmailVerified
-                  ? "border-emerald-500/25 bg-emerald-500/10 text-[#34D399]"
-                  : "border-amber-500/25 bg-amber-500/10 text-[#FBBF24]"
+                  ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#34D399]"
+                  : "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-[#FBBF24]"
               }`}
             >
               {merchant?.isEmailVerified ? "Verified" : "Pending"}
@@ -65,7 +65,7 @@ export default function GeneralSettingsSection({ onNavigateTab }) {
                 <button
                   type="button"
                   onClick={() => onNavigateTab("webhooks")}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-[#2DD4BF] hover:text-[#5EEAD4] transition-colors"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[#0D9488] hover:text-[#0F766E] dark:text-[#2DD4BF] dark:hover:text-[#5EEAD4] transition-colors"
                 >
                   {merchant?.webhookUrl ? "Edit" : "Set up"}
                   <ArrowRight className="h-3 w-3" />
@@ -83,7 +83,7 @@ export default function GeneralSettingsSection({ onNavigateTab }) {
                 <button
                   type="button"
                   onClick={() => onNavigateTab("bank")}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-[#2DD4BF] hover:text-[#5EEAD4] transition-colors"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[#0D9488] hover:text-[#0F766E] dark:text-[#2DD4BF] dark:hover:text-[#5EEAD4] transition-colors"
                 >
                   Bank &amp; KYC
                   <ArrowRight className="h-3 w-3" />
@@ -108,7 +108,7 @@ export default function GeneralSettingsSection({ onNavigateTab }) {
 
           {confirmSignOut ? (
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-medium text-[#FB7185]">Sign out now?</span>
+              <span className="text-xs font-medium text-rose-600 dark:text-[#FB7185]">Sign out now?</span>
               <Button variant="danger" size="sm" onClick={handleSignOut}>
                 <LogOut className="h-3.5 w-3.5" />
                 Yes, sign out

@@ -347,12 +347,12 @@ export default function AnalyticsPage() {
               <CardBody className="space-y-4">
                 {/* Interactive Inspector Strip */}
                 {activePoint && (
-                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-fin-border bg-fin-inset/60 px-3.5 py-2.5 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs dark:border-fin-border dark:bg-fin-inset/60">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono font-semibold text-fin-primary">
+                      <span className="font-mono font-semibold text-slate-900 dark:text-fin-primary">
                         {formatShortDate(activePoint.date)}
                       </span>
-                      <span className="text-fin-muted">
+                      <span className="text-slate-500 dark:text-fin-muted">
                         · {activePoint.count} ledger {activePoint.count === 1 ? "entry" : "entries"}
                       </span>
                     </div>
@@ -364,8 +364,8 @@ export default function AnalyticsPage() {
                         </span>
                       )}
                       {seriesFilter !== "credits" && (
-                        <span className="flex items-center gap-1.5 text-rose-400 font-semibold">
-                          <span className="h-2 w-2 rounded-full bg-rose-400" />
+                        <span className="flex items-center gap-1.5 text-rose-600 dark:text-rose-400 font-semibold">
+                          <span className="h-2 w-2 rounded-full bg-rose-500 dark:bg-rose-400" />
                           -{formatMoney(activePoint.debits, "INR")}
                         </span>
                       )}
@@ -391,12 +391,12 @@ export default function AnalyticsPage() {
                             x2="712"
                             y1={y}
                             y2={y}
-                            stroke="#222429"
+                            stroke="var(--chart-grid, #e2e8f0)"
                             strokeDasharray="3 3"
                           />
                         );
                       })}
-                      <line x1="8" x2="712" y1="185" y2="185" stroke="#2A2D35" />
+                      <line x1="8" x2="712" y1="185" y2="185" stroke="var(--chart-axis, #cbd5e1)" />
 
                       {timeline.map((pt, idx) => {
                         const slotW = 704 / timeline.length;
@@ -420,7 +420,7 @@ export default function AnalyticsPage() {
                               y={16}
                               width={slotW}
                               height={172}
-                              fill={isActive ? "rgba(99, 102, 241, 0.08)" : "transparent"}
+                              fill={isActive ? "var(--chart-hover-band, rgba(13, 148, 136, 0.06))" : "transparent"}
                               rx="4"
                             />
                             {seriesFilter !== "debits" && pt.credits > 0 && (
@@ -481,7 +481,7 @@ export default function AnalyticsPage() {
                               x={x}
                               y="206"
                               textAnchor={anchor}
-                              fill="#71717A"
+                              fill="var(--chart-label, #64748b)"
                               fontSize="10"
                               fontFamily="JetBrains Mono, monospace"
                             >

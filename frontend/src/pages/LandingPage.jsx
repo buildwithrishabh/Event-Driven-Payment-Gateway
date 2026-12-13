@@ -203,7 +203,7 @@ function renderHighlightedLine(line, lang) {
       return (
         <span>
           <span className="text-[#5EEAD4]">curl</span>
-          <span className="text-fin-secondary">{line.slice(line.indexOf("curl") + 4)}</span>
+          <span className="text-slate-200">{line.slice(line.indexOf("curl") + 4)}</span>
         </span>
       );
     }
@@ -211,9 +211,9 @@ function renderHighlightedLine(line, lang) {
     if (headerMatch) {
       return (
         <span>
-          <span className="text-fin-muted">{headerMatch[1]}</span>
+          <span className="text-slate-400">{headerMatch[1]}</span>
           <span className="text-[#93C5FD]">{headerMatch[2]}</span>
-          <span className="text-fin-muted">{headerMatch[3]}</span>
+          <span className="text-slate-400">{headerMatch[3]}</span>
         </span>
       );
     }
@@ -232,7 +232,7 @@ function renderHighlightedLine(line, lang) {
         </span>
       );
     }
-    return <span className="text-fin-secondary">{line}</span>;
+    return <span className="text-slate-300">{line}</span>;
   }
 
   // Node.js highlighting
@@ -267,7 +267,7 @@ function renderHighlightedLine(line, lang) {
           );
         }
         return (
-          <span key={idx} className="text-fin-secondary">
+          <span key={idx} className="text-slate-200">
             {part}
           </span>
         );
@@ -1162,8 +1162,8 @@ export default function LandingPage() {
               </div>
 
               <div className="min-w-0 lg:col-span-7">
-                <div className="overflow-hidden rounded-xl border border-fin-border bg-fin-inset">
-                  <div className="flex items-center justify-between border-b border-fin-border bg-fin-chrome px-4 py-2">
+                <div className="overflow-hidden rounded-xl border border-slate-800 bg-[#0F172A] shadow-lg">
+                  <div className="flex items-center justify-between border-b border-slate-800 bg-[#0B1120] px-4 py-2">
                     <div className="flex items-center gap-1">
                       {["curl", "node"].map((lang) => (
                         <button
@@ -1172,8 +1172,8 @@ export default function LandingPage() {
                           onClick={() => setCodeTab(lang)}
                           className={`rounded-md px-2.5 py-1 font-mono text-[11px] font-medium transition-all duration-150 ${
                             codeTab === lang
-                              ? "bg-fin-navActive text-fin-primary border-l-2 border-[#2DD4BF]"
-                              : "text-fin-muted hover:text-fin-primary"
+                              ? "bg-slate-800 text-[#F8FAFC] border-l-2 border-[#2DD4BF]"
+                              : "text-slate-400 hover:text-slate-200"
                           }`}
                         >
                           {lang === "curl" ? "cURL" : "Node.js"}
@@ -1183,7 +1183,7 @@ export default function LandingPage() {
                     <button
                       type="button"
                       onClick={handleCopySnippet}
-                      className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-mono text-[11px] text-fin-secondary hover:bg-fin-navActive hover:text-fin-primary transition-colors duration-150"
+                      className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-mono text-[11px] text-slate-300 hover:bg-slate-800 hover:text-white transition-colors duration-150"
                     >
                       {copiedCode ? (
                         <>
@@ -1200,7 +1200,7 @@ export default function LandingPage() {
                   </div>
                   <pre
                     key={codeTab}
-                    className="animate-fade-in overflow-x-auto p-4 font-mono text-xs leading-relaxed text-fin-secondary"
+                    className="animate-fade-in overflow-x-auto p-4 font-mono text-xs leading-relaxed text-slate-200"
                   >
                     <HighlightedCode code={CODE_SNIPPETS[codeTab]} lang={codeTab} />
                   </pre>

@@ -7,11 +7,11 @@
     color-scheme: light;
 
     /* ClearLedger Light Fintech Design System (Default) */
-    --bg-canvas: #f8fafc;
+    --bg-canvas: #f4f6f9;
     --bg-chrome: #ffffff;
     --bg-card: #ffffff;
     --bg-inset: #f1f5f9;
-    --bg-nav-active: #f0fdfa;
+    --bg-nav-active: #ecfdf5;
     --bg-secondary-btn: #ffffff;
     --border-subtle: #e2e8f0;
     --border-secondary-btn: #cbd5e1;
@@ -22,18 +22,23 @@
     --text-secondary: #475569;
     --text-muted: #64748b;
     --text-secondary-btn: #0f172a;
-    --shadow-card-highlight: 0 1px 2px 0 rgba(15, 23, 42, 0.04), 0 1px 3px 0 rgba(15, 23, 42, 0.03);
-    --glow-cobalt: radial-gradient(ellipse 65% 55% at 50% 0%, rgba(13, 148, 136, 0.08), transparent 72%);
+    --shadow-card-highlight: 0 1px 2px 0 rgba(15, 23, 42, 0.04), 0 1px 3px 0 rgba(15, 23, 42, 0.02);
+    --glow-cobalt: radial-gradient(ellipse 65% 55% at 50% 0%, rgba(13, 148, 136, 0.07), transparent 72%);
     --scrollbar-thumb: #cbd5e1;
     --scrollbar-thumb-hover: #94a3b8;
-    --row-hover: rgba(15, 23, 42, 0.025);
+    --row-hover: rgba(241, 245, 249, 0.75);
     --skeleton-base: #e2e8f0;
-    --skeleton-shine: rgba(255, 255, 255, 0.65);
-    --card-hover-bg: #f8fafc;
-    --focus-ring-offset: #f8fafc;
-    --focus-ring-color: rgba(13, 148, 136, 0.35);
+    --skeleton-shine: rgba(255, 255, 255, 0.7);
+    --card-hover-bg: #fcfdfe;
+    --focus-ring-offset: #f4f6f9;
+    --focus-ring-color: rgba(13, 148, 136, 0.25);
     --selection-bg: rgba(13, 148, 136, 0.16);
     --selection-color: #0f172a;
+    --dot-color: rgba(203, 213, 225, 0.55);
+    --chart-grid: #e2e8f0;
+    --chart-axis: #cbd5e1;
+    --chart-label: #64748b;
+    --chart-hover-band: rgba(13, 148, 136, 0.06);
   }
 
   .dark {
@@ -67,6 +72,11 @@
     --focus-ring-color: rgba(45, 212, 191, 0.35);
     --selection-bg: rgba(45, 212, 191, 0.22);
     --selection-color: #e5e7eb;
+    --dot-color: #26383d;
+    --chart-grid: #222429;
+    --chart-axis: #2a2d35;
+    --chart-label: #71717a;
+    --chart-hover-band: rgba(99, 102, 241, 0.08);
   }
 
   html {
@@ -179,8 +189,8 @@
     width: 100%;
     min-height: 2.75rem;
     border-radius: 0.625rem;
-    border: 1px solid var(--border-subtle);
-    background-color: var(--bg-card);
+    border: 1px solid #cbd5e1;
+    background-color: #ffffff;
     padding: 0.625rem 0.875rem;
     font-size: 1rem;
     line-height: 1.375rem;
@@ -189,6 +199,7 @@
   }
 
   .dark .input {
+    border-color: var(--border-subtle);
     background-color: var(--bg-inset);
   }
 
@@ -201,17 +212,30 @@
   }
 
   .input::placeholder {
+    color: #94a3b8;
+  }
+
+  .dark .input::placeholder {
     color: var(--text-muted);
   }
 
   .input:hover {
+    border-color: #94a3b8;
+  }
+
+  .dark .input:hover {
     border-color: var(--border-secondary-btn);
   }
 
   .input:focus {
-    border-color: var(--accent-primary);
+    border-color: #0d9488;
     outline: none;
     box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.16);
+  }
+
+  .dark .input:focus {
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.2);
   }
 
   .input[aria-invalid="true"],
@@ -227,7 +251,13 @@
 
   .input:disabled {
     cursor: not-allowed;
-    background-color: var(--bg-inset);
+    background-color: #f8fafc;
+    color: #94a3b8;
+    border-color: #e2e8f0;
+  }
+
+  .dark .input:disabled {
+    background-color: var(--bg-canvas);
     color: var(--text-muted);
     border-color: var(--border-subtle);
   }

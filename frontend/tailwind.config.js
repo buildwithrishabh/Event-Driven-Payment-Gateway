@@ -90,7 +90,7 @@ export default {
           "linear-gradient(135deg, rgba(45,212,191,0.12) 0%, rgba(20,184,166,0.06) 100%)",
         "grid-pattern":
           "linear-gradient(to right, rgba(255,255,255,0.025) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.025) 1px, transparent 1px)",
-        "dot-texture": "radial-gradient(#26383D 1px, transparent 1px)",
+        "dot-texture": "radial-gradient(var(--dot-color, rgba(203, 213, 225, 0.55)) 1px, transparent 1px)",
         "cobalt-glow": "var(--glow-cobalt)",
       },
       backgroundSize: {

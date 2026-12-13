@@ -412,7 +412,7 @@ export default function PaymentsPage() {
                 disabled
                 hint="Domestic payments only (INR)"
               >
-                <option value="INR" className="bg-fin-card text-fin-primary">
+                <option value="INR" className="bg-white text-slate-900 dark:bg-fin-card dark:text-fin-primary">
                   INR (₹)
                 </option>
               </Select>
@@ -420,12 +420,13 @@ export default function PaymentsPage() {
                 label="Link expiry (optional)"
                 value={form.expiresIn}
                 onChange={update("expiresIn")}
+                className="bg-white dark:bg-fin-inset"
               >
                 {EXPIRY_OPTIONS.map((opt) => (
                   <option
                     key={opt.value}
                     value={opt.value}
-                    className="bg-fin-card text-fin-primary"
+                    className="bg-white text-slate-900 dark:bg-fin-card dark:text-fin-primary"
                   >
                     {opt.label}
                   </option>
@@ -576,14 +577,14 @@ export default function PaymentsPage() {
 
               <form onSubmit={handleLookup} className="flex gap-1.5">
                 <input
-                  className="h-9 w-40 rounded-lg border border-fin-border bg-fin-card px-2.5 text-xs text-fin-primary placeholder:text-fin-muted focus:border-[#2DD4BF] focus:outline-none focus:ring-2 focus:ring-teal-400/20"
+                  className="h-9 w-40 rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20 dark:border-fin-border dark:bg-fin-card dark:text-fin-primary dark:placeholder:text-fin-muted dark:focus:border-[#2DD4BF]"
                   value={lookupId}
                   onChange={(event) => setLookupId(event.target.value)}
                   placeholder="Exact payment ID"
                 />
                 <Button
                   type="submit"
-                  variant="secondary"
+                  variant={lookupId.trim() ? "primary" : "secondary"}
                   size="sm"
                   disabled={!lookupId.trim()}
                 >

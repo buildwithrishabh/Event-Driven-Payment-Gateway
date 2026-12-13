@@ -332,7 +332,7 @@ export default function RefundsPage() {
               />
               <Button
                 type="submit"
-                variant="secondary"
+                variant={directLookupId.trim() ? "primary" : "secondary"}
                 size="md"
                 loading={directLoading}
                 disabled={!directLookupId.trim()}
