@@ -45,7 +45,7 @@ function NavItem({ item, onNavigate, collapsed = false }) {
           collapsed ? "justify-center px-2 py-2" : "gap-2.5 px-2.5 py-2"
         } rounded-lg text-[13px] font-medium transition-colors duration-150 ${
           isActive
-            ? "bg-teal-50 text-teal-800 border border-teal-200/80 dark:bg-[#1C2D33] dark:text-[#E5E7EB] dark:border-teal-500/25"
+            ? "bg-[#E6ECE6] text-[#193D30] border border-[#78947B]/35 dark:bg-[#202D24] dark:text-[#F1F3ED] dark:border-[#8DB69A]/30"
             : "border border-transparent text-fin-secondary hover:bg-fin-inset hover:text-fin-primary"
         }`
       }
@@ -55,7 +55,7 @@ function NavItem({ item, onNavigate, collapsed = false }) {
           <Icon
             className={`h-4 w-4 shrink-0 transition-colors ${
               isActive
-                ? "text-[#0D9488] dark:text-[#2DD4BF]"
+                ? "text-[#193D30] dark:text-[#8DB69A]"
                 : "text-fin-muted group-hover:text-fin-primary"
             }`}
           />
@@ -151,7 +151,7 @@ function SidebarInner({ onNavigate, collapsed = false, onToggleCollapse, showVer
               collapsed ? "justify-center" : "gap-2.5"
             }`}
           >
-            <div className="grid h-7 w-7 shrink-0 place-items-center rounded-md border border-teal-200 bg-teal-50 text-xs font-semibold text-teal-800 dark:border-fin-border dark:bg-fin-navActive dark:text-[#2DD4BF]">
+            <div className="grid h-7 w-7 shrink-0 place-items-center rounded-md border border-[#78947B]/35 bg-[#E6ECE6] text-xs font-semibold text-[#193D30] dark:border-fin-border dark:bg-fin-navActive dark:text-[#8DB69A]">
               {initial}
             </div>
             {!collapsed && (

@@ -48,6 +48,10 @@ export function useHealth(intervalMs = 30000) {
 
   const apiUp = Boolean(state.data && state.data.status === "OK");
   const redisUp = state.data?.service?.redis === "OK";
+  const mongoUp =
+    state.data?.service?.mongodb === undefined
+      ? true
+      : state.data?.service?.mongodb === "OK";
 
-  return { ...state, apiUp, redisUp, refresh: check };
+  return { ...state, apiUp, redisUp, mongoUp, refresh: check };
 }

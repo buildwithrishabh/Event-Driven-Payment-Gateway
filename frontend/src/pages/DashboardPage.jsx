@@ -173,7 +173,7 @@ export default function DashboardPage() {
             action={
               <Link
                 to="/payments"
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#0D9488] hover:text-[#0F766E] dark:text-[#2DD4BF] dark:hover:text-[#5EEAD4] transition-colors"
+                className="inline-flex items-center gap-1 text-xs font-medium text-[#193D30] hover:text-[#285642] dark:text-[#8DB69A] dark:hover:text-[#A7BBA6] transition-colors"
               >
                 View all <ArrowRight className="h-3.5 w-3.5" />
               </Link>
@@ -194,7 +194,7 @@ export default function DashboardPage() {
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2">
-                            <span className="font-mono text-xs font-medium text-[#0D9488] dark:text-[#2DD4BF]">
+                            <span className="font-mono text-xs font-medium text-[#193D30] dark:text-[#8DB69A]">
                               {shortId(payment.paymentId)}
                             </span>
                             <span className={`chip text-[11px] ${status.className}`}>
@@ -232,7 +232,7 @@ export default function DashboardPage() {
                           <tr key={payment.paymentId} className="hover:bg-fin-navActive/40 transition-colors">
                             <td className="px-5 py-3.5">
                               <Link
-                                className="font-mono text-xs font-medium text-[#0D9488] hover:text-[#0F766E] dark:text-[#2DD4BF] dark:hover:text-[#5EEAD4] hover:underline"
+                                className="font-mono text-xs font-medium text-[#193D30] hover:text-[#285642] dark:text-[#8DB69A] dark:hover:text-[#A7BBA6] hover:underline"
                                 to={`/payments/${payment.paymentId}`}
                               >
                                 {shortId(payment.paymentId)}

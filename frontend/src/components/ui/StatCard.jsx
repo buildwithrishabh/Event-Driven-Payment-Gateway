@@ -1,10 +1,10 @@
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 
 const TONE_ICON_STYLES = {
-  brand: "bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-500/10 dark:text-[#2DD4BF] dark:border-teal-500/20",
-  success: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/10 dark:text-[#34D399] dark:border-emerald-500/20",
-  warning: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/10 dark:text-[#FBBF24] dark:border-amber-500/20",
-  danger: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/10 dark:text-[#FB7185] dark:border-rose-500/20",
+  brand: "bg-[#E6ECE6] text-[#193D30] border-[#78947B]/35 dark:bg-[#8DB69A]/15 dark:text-[#8DB69A] dark:border-[#8DB69A]/25",
+  success: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/10 dark:text-[#78C796] dark:border-emerald-500/25",
+  warning: "bg-[#F8F3E6] text-[#7D6130] border-[#B89A62]/35 dark:bg-[#C9AB73]/12 dark:text-[#DFC48E] dark:border-[#C9AB73]/30",
+  danger: "bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-500/10 dark:text-[#F0929D] dark:border-rose-500/25",
   neutral: "bg-fin-inset text-fin-secondary border-fin-border",
 };
 

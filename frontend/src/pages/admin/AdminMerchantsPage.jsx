@@ -163,7 +163,7 @@ export default function AdminMerchantsPage() {
                   }}
                   className={`rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors ${
                     active
-                      ? "border-teal-300 bg-teal-50 text-teal-800 dark:border-[#2DD4BF]/50 dark:bg-[#1C2D33] dark:text-[#2DD4BF]"
+                      ? "border-[#78947B]/50 bg-[#E6ECE6] text-[#193D30] dark:border-[#8DB69A]/50 dark:bg-[#1C2D33] dark:text-[#8DB69A]"
                       : "border-fin-border bg-fin-card text-fin-secondary hover:border-fin-borderBtn hover:text-fin-primary"
                   }`}
                 >
@@ -260,7 +260,7 @@ export default function AdminMerchantsPage() {
                                     bps: m.commissionRateBps ?? 200,
                                   })
                                 }
-                                className="font-mono text-xs font-medium text-[#0D9488] hover:underline dark:text-[#2DD4BF]"
+                                className="font-mono text-xs font-medium text-[#193D30] hover:underline dark:text-[#8DB69A]"
                               >
                                 {((m.commissionRateBps ?? 200) / 100).toFixed(2)}% ({m.commissionRateBps ?? 200} bps)
                               </button>

@@ -81,7 +81,7 @@ function SignInForm({ onSuccess }) {
           <button
             type="button"
             onClick={() => setShowPassword((prev) => !prev)}
-            className="grid h-8 w-8 place-items-center rounded-md text-zinc-400 transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-white/[0.06] hover:text-zinc-100"
+            className="grid h-8 w-8 place-items-center rounded-md text-fin-muted transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-fin-inset hover:text-fin-primary"
             aria-label={showPassword ? "Hide password" : "Show password"}
             title={showPassword ? "Hide password" : "Show password"}
           >
@@ -164,12 +164,12 @@ function RegisterForm({ onSwitchToLogin }) {
         {created.webhookSecret && (
           <div className="rounded-xl border border-white/[0.07] bg-[#09090B] p-3.5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
             <div className="mb-1.5 flex items-center justify-between gap-2">
-              <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-zinc-400">
+              <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-fin-muted">
                 Webhook Signing Secret
               </p>
               <CopyButton value={created.webhookSecret} label="Copy secret" showLabel />
             </div>
-            <code className="block break-all font-mono text-xs text-[#2DD4BF]">
+            <code className="block break-all font-mono text-xs text-[#8DB69A]">
               {created.webhookSecret}
             </code>
           </div>
@@ -235,7 +235,7 @@ function RegisterForm({ onSwitchToLogin }) {
           <button
             type="button"
             onClick={() => setShowPassword((prev) => !prev)}
-            className="grid h-8 w-8 place-items-center rounded-md text-zinc-400 transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-white/[0.06] hover:text-zinc-100"
+            className="grid h-8 w-8 place-items-center rounded-md text-fin-muted transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-fin-inset hover:text-fin-primary"
             aria-label={showPassword ? "Hide password" : "Show password"}
             title={showPassword ? "Hide password" : "Show password"}
           >
@@ -397,7 +397,7 @@ export default function ConnectPage() {
                     onClick={() => setTab("login")}
                     className={`flex min-h-[40px] sm:min-h-[38px] items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                       tab === "login"
-                        ? "bg-fin-card text-fin-primary border border-teal-200 shadow-xs dark:bg-fin-navActive dark:border-transparent dark:border-l-2 dark:border-l-[#2DD4BF]"
+                        ? "bg-fin-card text-fin-primary border border-[#78947B]/35 shadow-xs dark:bg-fin-navActive dark:border-transparent dark:border-l-2 dark:border-l-[#8DB69A]"
                         : "text-fin-secondary hover:text-fin-primary"
                     }`}
                   >
@@ -411,7 +411,7 @@ export default function ConnectPage() {
                     onClick={() => setTab("register")}
                     className={`flex min-h-[40px] sm:min-h-[38px] items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                       tab === "register"
-                        ? "bg-fin-card text-fin-primary border border-teal-200 shadow-xs dark:bg-fin-navActive dark:border-transparent dark:border-l-2 dark:border-l-[#2DD4BF]"
+                        ? "bg-fin-card text-fin-primary border border-[#78947B]/35 shadow-xs dark:bg-fin-navActive dark:border-transparent dark:border-l-2 dark:border-l-[#8DB69A]"
                         : "text-fin-secondary hover:text-fin-primary"
                     }`}
                   >

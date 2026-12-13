@@ -70,6 +70,12 @@ function resolveLedgerCategory(entry) {
     return "REFUND_DEBIT";
   }
   if (
+    rawCategory === "SETTLEMENT_REVERSAL" ||
+    /settlement\s*reversal/i.test(desc)
+  ) {
+    return "SETTLEMENT_REVERSAL";
+  }
+  if (
     rawCategory === "SETTLEMENT_PAYOUT" ||
     Boolean(entry?.settlementId) ||
     /settlement|payout/i.test(desc)
@@ -85,6 +91,9 @@ function getEntryDescription(entry, category, paymentObj) {
   }
   if (category === "REFUND_DEBIT") {
     return entry.description || "Customer refund";
+  }
+  if (category === "SETTLEMENT_REVERSAL") {
+    return entry.description || "Settlement reversal";
   }
   if (category === "SETTLEMENT_PAYOUT") {
     return entry.description || "Bank settlement payout";
@@ -370,7 +379,7 @@ export default function LedgerPage() {
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search by ID, email, or description…"
                 aria-label="Search ledger transactions"
-                className="h-9 w-full rounded-lg border border-fin-border bg-fin-card pl-9 pr-8 text-xs text-fin-primary placeholder:text-fin-muted focus:border-[#2DD4BF] focus:outline-none focus:ring-2 focus:ring-teal-400/20"
+                className="h-9 w-full rounded-lg border border-fin-border bg-fin-card pl-9 pr-8 text-xs text-fin-primary placeholder:text-fin-muted focus:border-[#8DB69A] focus:outline-none focus:ring-2 focus:ring-[#8DB69A]/20"
               />
               {search && (
                 <button
@@ -392,7 +401,7 @@ export default function LedgerPage() {
                   value={dateFilter}
                   onChange={(e) => setDateFilter(e.target.value)}
                   aria-label="Filter by date range"
-                  className="h-9 rounded-lg border border-fin-border bg-fin-card pl-8 pr-7 text-xs font-medium text-fin-primary focus:border-[#2DD4BF] focus:outline-none focus:ring-2 focus:ring-teal-400/20"
+                  className="h-9 rounded-lg border border-fin-border bg-fin-card pl-8 pr-7 text-xs font-medium text-fin-primary focus:border-[#8DB69A] focus:outline-none focus:ring-2 focus:ring-[#8DB69A]/20"
                 >
                   {DATE_FILTERS.map((opt) => (
                     <option key={opt.id} value={opt.id} className="bg-fin-card text-fin-primary">
@@ -421,7 +430,7 @@ export default function LedgerPage() {
                   onClick={() => setTypeFilter(filter.id)}
                   className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors ${
                     active
-                      ? "border-teal-300 bg-teal-50 text-teal-800 dark:border-[#2DD4BF]/50 dark:bg-[#1C2D33] dark:text-[#2DD4BF]"
+                      ? "border-[#78947B]/50 bg-[#E6ECE6] text-[#193D30] dark:border-[#8DB69A]/50 dark:bg-[#1C2D33] dark:text-[#8DB69A]"
                       : "border-fin-border bg-fin-card text-fin-secondary hover:border-fin-borderBtn hover:text-fin-primary"
                   }`}
                 >
@@ -429,7 +438,7 @@ export default function LedgerPage() {
                   <span
                     className={`rounded px-1 py-0.5 font-mono text-[10px] leading-none ${
                       active
-                        ? "bg-teal-100 text-teal-900 dark:bg-[#2DD4BF]/15 dark:text-[#5EEAD4]"
+                        ? "bg-[#dce5dc] text-[#193D30] dark:bg-[#8DB69A]/15 dark:text-[#A7BBA6]"
                         : "bg-fin-inset text-fin-muted"
                     }`}
                   >
@@ -636,7 +645,7 @@ export default function LedgerPage() {
                                 e.stopPropagation();
                                 setSelectedEntry(entry);
                               }}
-                              className="inline-flex items-center gap-1 rounded-md border border-fin-border bg-fin-card px-2.5 py-1 text-[11px] font-medium text-fin-secondary transition-colors group-hover:border-[#2DD4BF]/40 group-hover:text-[#2DD4BF]"
+                              className="inline-flex items-center gap-1 rounded-md border border-fin-border bg-fin-card px-2.5 py-1 text-[11px] font-medium text-fin-secondary transition-colors group-hover:border-[#8DB69A]/40 group-hover:text-[#8DB69A]"
                             >
                               Details
                               <ChevronRight className="h-3 w-3" />

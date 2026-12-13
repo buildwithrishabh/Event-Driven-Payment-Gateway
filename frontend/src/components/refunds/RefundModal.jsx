@@ -367,11 +367,11 @@ export default function RefundModal({
 
             {/* Payment Selection / Selected Payment Card */}
             {activePayment ? (
-              <div className="rounded-xl border border-teal-200 bg-teal-50/40 p-4 space-y-3 dark:border-teal-500/30 dark:bg-teal-500/[0.06]">
+              <div className="rounded-xl border border-[#78947B]/35 bg-[#E6ECE6]/40 p-4 space-y-3 dark:border-[#8DB69A]/35 dark:bg-[#E6ECE6]0/[0.06]">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#0D9488] dark:text-[#2DD4BF]" />
+                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#193D30] dark:text-[#8DB69A]" />
                       <span className="text-xs font-semibold text-fin-primary">
                         Selected Payment
                       </span>
@@ -381,7 +381,7 @@ export default function RefundModal({
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
-                    <span className="rounded-md border border-fin-border bg-fin-card px-2 py-0.5 font-mono text-[11px] font-semibold text-[#0D9488] dark:text-[#2DD4BF]">
+                    <span className="rounded-md border border-fin-border bg-fin-card px-2 py-0.5 font-mono text-[11px] font-semibold text-[#193D30] dark:text-[#8DB69A]">
                       {shortId(activePayment.paymentId || activePayment._id)}
                     </span>
                     {!payment && (
@@ -439,7 +439,7 @@ export default function RefundModal({
                       setEntryMode((m) => (m === "search" ? "manual" : "search"));
                       setErrors((prev) => ({ ...prev, paymentId: undefined }));
                     }}
-                    className="inline-flex items-center gap-1 text-[11px] font-medium text-[#0D9488] hover:text-[#0F766E] dark:text-[#2DD4BF] dark:hover:text-[#5EEAD4]"
+                    className="inline-flex items-center gap-1 text-[11px] font-medium text-[#193D30] hover:text-[#285642] dark:text-[#8DB69A] dark:hover:text-[#A7BBA6]"
                   >
                     {entryMode === "search" ? (
                       <>
@@ -522,7 +522,7 @@ export default function RefundModal({
                               title={elig.reason || "Select this payment for refund"}
                               className={`flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-colors ${
                                 elig.eligible
-                                  ? "bg-fin-card hover:bg-teal-50/60 dark:hover:bg-teal-500/10 cursor-pointer"
+                                  ? "bg-fin-card hover:bg-[#E6ECE6]/60 dark:hover:bg-[#E6ECE6]0/10 cursor-pointer"
                                   : "bg-fin-inset/50 opacity-60 cursor-not-allowed"
                               }`}
                             >
@@ -589,7 +589,7 @@ export default function RefundModal({
                   }}
                   className={`flex flex-col items-start rounded-xl border p-3.5 text-left transition ${
                     refundMode === "full"
-                      ? "border-[#0D9488] bg-teal-50 ring-1 ring-teal-500/20 text-fin-primary dark:border-[#2DD4BF]/60 dark:bg-teal-400/10 dark:ring-teal-400/30"
+                      ? "border-[#193D30] bg-[#E6ECE6] ring-1 ring-[#193D30]/20 text-fin-primary dark:border-[#8DB69A]/60 dark:bg-[#8DB69A]/15 dark:ring-[#8DB69A]/30"
                       : "border-fin-border bg-fin-inset/50 hover:border-fin-borderBtn text-fin-secondary"
                   }`}
                 >
@@ -604,7 +604,7 @@ export default function RefundModal({
                   onClick={() => setRefundMode("partial")}
                   className={`flex flex-col items-start rounded-xl border p-3.5 text-left transition ${
                     refundMode === "partial"
-                      ? "border-[#0D9488] bg-teal-50 ring-1 ring-teal-500/20 text-fin-primary dark:border-[#2DD4BF]/60 dark:bg-teal-400/10 dark:ring-teal-400/30"
+                      ? "border-[#193D30] bg-[#E6ECE6] ring-1 ring-[#193D30]/20 text-fin-primary dark:border-[#8DB69A]/60 dark:bg-[#8DB69A]/15 dark:ring-[#8DB69A]/30"
                       : "border-fin-border bg-fin-inset/50 hover:border-fin-borderBtn text-fin-secondary"
                   }`}
                 >
@@ -679,7 +679,7 @@ export default function RefundModal({
             <details className="group rounded-xl border border-fin-border bg-fin-inset/60 p-3 text-xs">
               <summary className="flex cursor-pointer items-center justify-between font-semibold text-fin-primary select-none">
                 <span className="flex items-center gap-1.5">
-                  <ShieldCheck className="h-3.5 w-3.5 text-[#0D9488] dark:text-[#2DD4BF]" />
+                  <ShieldCheck className="h-3.5 w-3.5 text-[#193D30] dark:text-[#8DB69A]" />
                   <span>Idempotency Key</span>
                 </span>
                 <span className="text-fin-muted group-open:rotate-180 transition-transform">▾</span>

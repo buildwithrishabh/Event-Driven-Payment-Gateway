@@ -25,19 +25,27 @@ export default {
         ],
       },
       colors: {
-        // Primary product accent — Precision Teal
+        // Primary product accent — Forest Green & Sage
         brand: {
-          50: "rgba(45, 212, 191, 0.08)",
-          100: "rgba(45, 212, 191, 0.14)",
-          200: "rgba(45, 212, 191, 0.22)",
-          300: "#5eead4",
-          400: "#2dd4bf",
-          500: "#14b8a6",
-          600: "#0d9488",
-          700: "#0f766e",
-          800: "#115e59",
-          900: "#134e4a",
-          950: "#042f2e",
+          50: "rgba(120, 148, 123, 0.10)",
+          100: "rgba(120, 148, 123, 0.18)",
+          200: "rgba(120, 148, 123, 0.28)",
+          300: "#a7bba6",
+          400: "#8db69a",
+          500: "#78947b",
+          600: "#285642",
+          700: "#193d30",
+          800: "#143126",
+          900: "#10261e",
+          950: "#0b1a14",
+        },
+        forest: {
+          DEFAULT: "#193d30",
+          light: "#285642",
+          sage: "#78947b",
+          gold: "#b89a62",
+          ivory: "#f4f1e8",
+          border: "#e5e1d6",
         },
         // Premium Neutral Charcoal Palette (Linear / Stripe / Vercel dark theme)
         ink: {
@@ -53,7 +61,7 @@ export default {
           900: "#FAFAFA",   // high-contrast headers
           950: "#FFFFFF",   // pure white highlights
         },
-        // Obsidian Slate & Precision Cobalt Fintech tokens
+        // Warm Ivory & Forest Green Fintech semantic tokens
         fin: {
           canvas: "var(--bg-canvas)",
           chrome: "var(--bg-chrome)",
@@ -66,6 +74,8 @@ export default {
           accent: "var(--accent-primary)",
           accentHover: "var(--accent-primary-hover)",
           accentHighlight: "var(--accent-primary-highlight)",
+          sage: "var(--accent-sage)",
+          gold: "var(--accent-gold)",
           primary: "var(--text-primary)",
           secondary: "var(--text-secondary)",
           muted: "var(--text-muted)",

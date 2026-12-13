@@ -5,8 +5,10 @@ import {
   CreditCard,
   RotateCcw,
   BookText,
-  Webhook,
-  Code2,
+  Landmark,
+  ShieldCheck,
+  Users,
+  Activity,
   Settings,
   LayoutDashboard,
   BarChart3,
@@ -23,14 +25,20 @@ const QUICK_PAGES = [
   { title: "Analytics", path: "/analytics", icon: BarChart3 },
   { title: "Payments", path: "/payments", icon: CreditCard },
   { title: "Refunds", path: "/refunds", icon: RotateCcw },
-  { title: "Balance & Ledger", path: "/ledger", icon: BookText },
-  { title: "Payment Notifications (Webhooks)", path: "/webhooks", icon: Webhook },
-  { title: "Developer API Guide", path: "/api", icon: Code2 },
+  { title: "Settlements", path: "/settlements", icon: Landmark },
+  { title: "Balance Activity", path: "/ledger", icon: BookText },
   { title: "Settings", path: "/settings", icon: Settings },
 ];
 
+const ADMIN_QUICK_PAGES = [
+  { title: "Admin Overview", path: "/admin", icon: ShieldCheck },
+  { title: "Merchants & KYC", path: "/admin/merchants", icon: Users },
+  { title: "Settlement Approvals", path: "/admin/settlements", icon: Landmark },
+  { title: "Platform Operations", path: "/admin/ops", icon: Activity },
+];
+
 export default function SearchModal({ isOpen, onClose }) {
-  const { merchant } = useAuth();
+  const { merchant, isAdmin } = useAuth();
   const [query, setQuery] = useState("");
   const inputRef = useRef(null);
   const navigate = useNavigate();
@@ -76,7 +84,8 @@ export default function SearchModal({ isOpen, onClose }) {
   const looksLikePaymentId = /^[a-f0-9]{24}$/i.test(q);
 
   // Filter navigation links
-  const matchedPages = QUICK_PAGES.filter(
+  const allQuickPages = isAdmin ? [...QUICK_PAGES, ...ADMIN_QUICK_PAGES] : QUICK_PAGES;
+  const matchedPages = allQuickPages.filter(
     (page) => !q || page.title.toLowerCase().includes(q) || page.path.includes(q),
   );
 
@@ -154,15 +163,15 @@ export default function SearchModal({ isOpen, onClose }) {
             <button
               type="button"
               onClick={handleDirectLookup}
-              className="flex w-full items-center justify-between rounded-lg p-3 text-left bg-teal-50 border border-teal-200 text-teal-800 hover:bg-teal-100/70 dark:bg-teal-400/10 dark:border-teal-400/25 dark:text-[#5EEAD4] dark:hover:bg-teal-400/15 transition-colors"
+              className="flex w-full items-center justify-between rounded-lg p-3 text-left bg-[#E6ECE6] border border-[#78947B]/35 text-[#193D30] hover:bg-[#dce5dc] dark:bg-[#8DB69A]/15 dark:border-[#8DB69A]/30 dark:text-[#A7BBA6] dark:hover:bg-[#8DB69A]/20 transition-colors"
             >
               <div className="flex items-center gap-2.5">
-                <Search className="h-4 w-4 text-[#0D9488] dark:text-[#2DD4BF] shrink-0" />
+                <Search className="h-4 w-4 text-[#193D30] dark:text-[#8DB69A] shrink-0" />
                 <span className="text-xs font-medium">
                   Look up payment ID: <strong className="font-mono text-fin-primary">{q}</strong>
                 </span>
               </div>
-              <ArrowRight className="h-4 w-4 text-[#0D9488] dark:text-[#2DD4BF]" />
+              <ArrowRight className="h-4 w-4 text-[#193D30] dark:text-[#8DB69A]" />
             </button>
           )}
 
@@ -210,7 +219,7 @@ export default function SearchModal({ isOpen, onClose }) {
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-xs font-semibold text-fin-primary group-hover:text-[#0D9488] dark:group-hover:text-[#2DD4BF]">
+                          <span className="font-mono text-xs font-semibold text-fin-primary group-hover:text-[#193D30] dark:group-hover:text-[#8DB69A]">
                             {shortId(payment.paymentId)}
                           </span>
                           <span className={`rounded border px-1.5 py-0.5 text-[10px] font-medium ${st.className}`}>

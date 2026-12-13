@@ -4,8 +4,9 @@ import { useHealth } from "../../hooks/useHealth.js";
 import { useTheme } from "../../context/ThemeContext.jsx";
 
 export default function Topbar({ onOpenSidebar, onOpenSearch }) {
-  const { loading, apiUp, redisUp } = useHealth();
+  const { loading, apiUp, redisUp, mongoUp } = useHealth();
   const { isDark, toggleTheme } = useTheme();
+  const allHealthy = apiUp && redisUp && mongoUp !== false;
 
   const statusConfig = loading
     ? {
@@ -13,25 +14,25 @@ export default function Topbar({ onOpenSidebar, onOpenSearch }) {
         dotClass: "bg-fin-muted",
         pillClass: "border-fin-border bg-fin-inset text-fin-secondary",
       }
-    : apiUp && redisUp
+    : allHealthy
       ? {
           label: "Systems Ready",
-          dotClass: "bg-emerald-500",
+          dotClass: "bg-[#285642] dark:bg-[#8DB69A]",
           pillClass:
-            "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#34D399]",
+            "border-[#78947B]/35 bg-[#E6ECE6] text-[#193D30] dark:border-[#8DB69A]/30 dark:bg-[#8DB69A]/15 dark:text-[#A7BBA6]",
         }
-      : apiUp && !redisUp
+      : apiUp && (!redisUp || mongoUp === false)
         ? {
             label: "Processing Delayed",
-            dotClass: "bg-amber-500",
+            dotClass: "bg-[#B89A62]",
             pillClass:
-              "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-[#FBBF24]",
+              "border-[#B89A62]/40 bg-[#F8F3E6] text-[#7D6130] dark:border-[#C9AB73]/30 dark:bg-[#C9AB73]/12 dark:text-[#DFC48E]",
           }
         : {
             label: "Connection Issue",
-            dotClass: "bg-rose-500",
+            dotClass: "bg-rose-600 dark:bg-rose-400",
             pillClass:
-              "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-[#FB7185]",
+              "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-[#F0929D]",
           };
 
   return (

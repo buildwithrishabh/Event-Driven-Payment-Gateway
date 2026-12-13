@@ -49,7 +49,7 @@ export default function VerifyEmailPage() {
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
           <Link to="/landing" className="flex items-center gap-2.5">
             <BrandMark size="md" />
-            <span className="text-sm font-semibold tracking-tight text-[#FAFAFA]">ClearLedger</span>
+            <span className="text-sm font-semibold tracking-tight text-fin-primary">ClearLedger</span>
           </Link>
           <Link to="/connect" className={buttonClassName({ variant: "secondary", size: "sm" })}>
             Sign in
@@ -71,10 +71,10 @@ export default function VerifyEmailPage() {
                 <CheckCircle2 className="h-6 w-6" />
               </div>
               <div className="space-y-1.5">
-                <h1 className="text-xl font-semibold tracking-tight text-[#FAFAFA]">
+                <h1 className="text-xl font-semibold tracking-tight text-fin-primary">
                   Email verified
                 </h1>
-                <p className="text-xs leading-relaxed text-[#A1A1AA]">{message}</p>
+                <p className="text-xs leading-relaxed text-fin-secondary">{message}</p>
               </div>
               <div className="pt-2">
                 <Link
@@ -95,10 +95,10 @@ export default function VerifyEmailPage() {
                 <XCircle className="h-6 w-6" />
               </div>
               <div className="space-y-1.5">
-                <h1 className="text-xl font-semibold tracking-tight text-[#FAFAFA]">
+                <h1 className="text-xl font-semibold tracking-tight text-fin-primary">
                   Verification failed
                 </h1>
-                <p className="text-xs leading-relaxed text-[#A1A1AA]">{message}</p>
+                <p className="text-xs leading-relaxed text-fin-secondary">{message}</p>
               </div>
               <div className="pt-2">
                 <Link

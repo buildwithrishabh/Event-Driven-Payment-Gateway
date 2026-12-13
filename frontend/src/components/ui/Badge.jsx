@@ -1,12 +1,12 @@
 const TONES = {
   neutral: "border-fin-border bg-fin-inset text-fin-secondary",
-  brand: "border-teal-400/25 bg-teal-400/10 text-[#5EEAD4]",
-  solid: "border-transparent bg-[#2DD4BF] text-[#0D171C] font-semibold shadow-xs",
-  success: "border-emerald-500/25 bg-emerald-500/10 text-[#34D399]",
-  warning: "border-amber-500/25 bg-amber-500/10 text-[#FBBF24]",
-  danger: "border-rose-500/25 bg-rose-500/10 text-[#FB7185]",
-  purple: "border-purple-500/25 bg-purple-500/10 text-purple-300",
-  sky: "border-sky-500/25 bg-sky-500/10 text-sky-300",
+  brand: "border-[#78947B]/35 bg-[#E6ECE6] text-[#193D30] dark:border-[#8DB69A]/30 dark:bg-[#8DB69A]/15 dark:text-[#A7BBA6]",
+  solid: "border-transparent bg-[#193D30] text-[#F4F1E8] dark:bg-[#8DB69A] dark:text-[#101713] font-semibold shadow-xs",
+  success: "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#78C796]",
+  warning: "border-[#B89A62]/40 bg-[#F8F3E6] text-[#7D6130] dark:border-[#C9AB73]/30 dark:bg-[#C9AB73]/12 dark:text-[#DFC48E]",
+  danger: "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-[#F0929D]",
+  purple: "border-purple-200 bg-purple-50 text-purple-800 dark:border-purple-500/25 dark:bg-purple-500/10 dark:text-purple-300",
+  sky: "border-sky-200 bg-sky-50 text-sky-800 dark:border-sky-500/25 dark:bg-sky-500/10 dark:text-sky-300",
 };
 
 /**

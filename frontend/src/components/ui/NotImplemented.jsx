@@ -26,7 +26,7 @@ export default function NotImplemented({
         <Clock3 className="h-4 w-4 shrink-0 text-[#71717A]" />
         <p className="text-xs font-medium text-[#D4D4D8]">Coming soon</p>
         {endpoint && (
-          <code className="font-mono text-[11px] text-[#A1A1AA]">
+          <code className="font-mono text-[11px] text-fin-secondary">
             {endpoint.method} {endpoint.path}
           </code>
         )}
@@ -38,7 +38,7 @@ export default function NotImplemented({
     <div
       className={`flex flex-col items-center rounded-xl border border-dashed border-fin-border bg-fin-inset px-6 py-9 text-center ${className}`}
     >
-      <span className="mb-3.5 grid h-11 w-11 place-items-center rounded-xl border border-fin-border bg-fin-card text-[#2DD4BF]">
+      <span className="mb-3.5 grid h-11 w-11 place-items-center rounded-xl border border-fin-border bg-fin-card text-[#8DB69A]">
         <Construction className="h-5 w-5" />
       </span>
       <h3 className="text-sm font-semibold text-[#F4F4F5]">
@@ -54,7 +54,7 @@ export default function NotImplemented({
           >
             {endpoint.method}
           </span>
-          <code className="font-mono text-xs text-[#A1A1AA]">{endpoint.path}</code>
+          <code className="font-mono text-xs text-fin-secondary">{endpoint.path}</code>
         </div>
       )}
       {(note || endpoint?.purpose) && (

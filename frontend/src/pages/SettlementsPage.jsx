@@ -217,7 +217,7 @@ export default function SettlementsPage() {
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search settlement ID or payout reference…"
                 aria-label="Search settlements"
-                className="h-9 w-full rounded-lg border border-fin-border bg-fin-card pl-9 pr-8 text-xs text-fin-primary placeholder:text-fin-muted focus:border-[#2DD4BF] focus:outline-none focus:ring-2 focus:ring-teal-400/20"
+                className="h-9 w-full rounded-lg border border-fin-border bg-fin-card pl-9 pr-8 text-xs text-fin-primary placeholder:text-fin-muted focus:border-[#8DB69A] focus:outline-none focus:ring-2 focus:ring-[#8DB69A]/20"
               />
               {search && (
                 <button
@@ -254,7 +254,7 @@ export default function SettlementsPage() {
                   onClick={() => setStatusFilter(f.id)}
                   className={`rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors ${
                     active
-                      ? "border-teal-300 bg-teal-50 text-teal-800 dark:border-[#2DD4BF]/50 dark:bg-[#1C2D33] dark:text-[#2DD4BF]"
+                      ? "border-[#78947B]/50 bg-[#E6ECE6] text-[#193D30] dark:border-[#8DB69A]/50 dark:bg-[#1C2D33] dark:text-[#8DB69A]"
                       : "border-fin-border bg-fin-card text-fin-secondary hover:border-fin-borderBtn hover:text-fin-primary"
                   }`}
                 >

@@ -77,7 +77,7 @@ export const PAYMENT_REFUND_STATUS_STYLES = {
   },
   FULL: {
     label: "Fully Refunded",
-    className: "border-teal-200 bg-teal-50 text-teal-700 dark:border-teal-400/25 dark:bg-teal-400/10 dark:text-[#2DD4BF]",
+    className: "border-[#78947B]/35 bg-[#E6ECE6] text-[#193D30] dark:border-[#8DB69A]/30 dark:bg-[#8DB69A]/15 dark:text-[#A7BBA6]",
   },
 };
 
@@ -118,7 +118,11 @@ export const LEDGER_CATEGORY_STYLES = {
   },
   SETTLEMENT_PAYOUT: {
     label: "Settlement",
-    className: "border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-500/25 dark:bg-sky-500/10 dark:text-[#38BDF8]",
+    className: "border-sky-200 bg-sky-50 text-sky-800 dark:border-sky-500/25 dark:bg-sky-500/10 dark:text-[#7CC4E8]",
+  },
+  SETTLEMENT_REVERSAL: {
+    label: "Reversal",
+    className: "border-[#78947B]/35 bg-[#E6ECE6] text-[#193D30] dark:border-[#8DB69A]/30 dark:bg-[#8DB69A]/15 dark:text-[#A7BBA6]",
   },
 };
 
@@ -241,12 +245,12 @@ export const IMPLEMENTED_ENDPOINTS = [
   },
   {
     method: "POST",
-    path: "/v1/merchants",
+    path: "/v1/auth/register",
     auth: "Public",
-    summary: "Create a merchant account. The API key and webhook secret are returned once.",
-    sample: `curl -X POST http://localhost:3000/v1/merchants \\
+    summary: "Register a merchant account and send an email verification link.",
+    sample: `curl -X POST http://localhost:3000/v1/auth/register \\
   -H "Content-Type: application/json" \\
-  -d '{"name":"Nova Store","email":"dev@novastore.io","webhookUrl":"https://webhook.site/test"}'`,
+  -d '{"name":"Nova Store","email":"dev@novastore.io","password":"StrongPassword123!"}'`,
   },
   {
     method: "GET",

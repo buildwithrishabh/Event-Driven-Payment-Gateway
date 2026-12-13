@@ -32,7 +32,7 @@ export default function ProtectedRoute({ children }) {
           <div className="mx-auto mb-3 grid h-11 w-11 place-items-center rounded-lg border border-amber-500/20 bg-amber-500/10 text-amber-400">
             <AlertCircle className="h-5 w-5" />
           </div>
-          <h2 className="text-base font-semibold text-[#FAFAFA]">Gateway Connection Failed</h2>
+          <h2 className="text-base font-semibold text-fin-primary">Gateway Connection Failed</h2>
           <p className="mt-1.5 text-xs text-[#8E8E93] leading-relaxed">
             {error || "Could not reach the payment gateway to verify your credentials. Ensure the backend server is running."}
           </p>

@@ -159,8 +159,8 @@ export default function ApiKeysSettingsSection() {
             title="Save your API key now"
             description="For security, this full key is only shown once. Save it in a secure place or share it with your developer."
           />
-          <div className="flex items-center gap-2 rounded-lg border border-teal-400/30 bg-fin-inset p-3.5">
-            <code className="min-w-0 flex-1 break-all font-mono text-xs font-medium text-[#5EEAD4]">
+          <div className="flex items-center gap-2 rounded-lg border border-[#8DB69A]/35 bg-fin-inset p-3.5">
+            <code className="min-w-0 flex-1 break-all font-mono text-xs font-medium text-[#A7BBA6]">
               {revealedKey}
             </code>
             <CopyButton value={revealedKey} showLabel={false} label="Copy API key" />

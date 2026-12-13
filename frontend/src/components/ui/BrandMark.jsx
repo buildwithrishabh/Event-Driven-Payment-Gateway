@@ -11,7 +11,7 @@ export default function BrandMark({ size = "md", className = "" }) {
 
   return (
     <span
-      className={`grid ${box} shrink-0 place-items-center bg-[#2DD4BF] text-[#0D171C] border border-[#5EEAD4]/80 shadow-[inset_0_1px_0_0_rgba(94,234,212,0.5)] ${className}`}
+      className={`grid ${box} shrink-0 place-items-center bg-[#193D30] text-[#F4F1E8] border border-[#285642] shadow-[inset_0_1px_0_0_rgba(167,187,166,0.28)] dark:bg-[#8DB69A] dark:text-[#101713] dark:border-[#A7BBA6]/70 ${className}`}
       aria-hidden="true"
     >
       <svg

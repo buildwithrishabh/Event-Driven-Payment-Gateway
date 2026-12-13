@@ -24,7 +24,7 @@ export default class ErrorBoundary extends Component {
             <div className="mx-auto mb-3 grid h-11 w-11 place-items-center rounded-lg bg-rose-500/10 text-rose-400 border border-rose-500/20">
               <AlertTriangle className="h-5 w-5" />
             </div>
-            <h1 className="text-base font-semibold text-[#FAFAFA]">Something went wrong</h1>
+            <h1 className="text-base font-semibold text-fin-primary">Something went wrong</h1>
             <p className="mt-1.5 text-xs leading-relaxed text-[#8E8E93]">
               {this.state.error?.message || "An unexpected UI error occurred while rendering this view."}
             </p>

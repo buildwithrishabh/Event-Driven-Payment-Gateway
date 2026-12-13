@@ -62,13 +62,13 @@ export default function WebhooksPage() {
 
             <div className="rounded-xl border border-fin-border bg-fin-inset p-4 text-xs text-fin-secondary space-y-2">
               <p className="font-semibold text-fin-primary flex items-center gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#2DD4BF]" />
+                <span className="h-1.5 w-1.5 rounded-full bg-[#8DB69A]" />
                 Delivery Guarantees
               </p>
               <p className="text-fin-secondary leading-relaxed">
-                Events dispatched: <code className="font-mono text-[#2DD4BF] font-semibold">payment.succeeded</code>,{" "}
-                <code className="font-mono text-[#2DD4BF] font-semibold">payment.failed</code>, and{" "}
-                <code className="font-mono text-[#2DD4BF] font-semibold">refund.succeeded</code>.
+                Events dispatched: <code className="font-mono text-[#8DB69A] font-semibold">payment.succeeded</code>,{" "}
+                <code className="font-mono text-[#8DB69A] font-semibold">payment.failed</code>, and{" "}
+                <code className="font-mono text-[#8DB69A] font-semibold">refund.succeeded</code>.
               </p>
             </div>
 
@@ -80,7 +80,7 @@ export default function WebhooksPage() {
               <div className="mt-3.5 space-y-3 text-xs text-fin-secondary">
                 <p className="leading-relaxed">
                   Every dispatch includes an HMAC-SHA256 signature in the{" "}
-                  <code className="font-mono rounded border border-fin-border bg-fin-card px-1.5 py-0.5 text-[#2DD4BF]">
+                  <code className="font-mono rounded border border-fin-border bg-fin-card px-1.5 py-0.5 text-[#8DB69A]">
                     x-signature
                   </code>{" "}
                   header. Validate it against your merchant secret.
@@ -93,7 +93,7 @@ export default function WebhooksPage() {
                       label="Copy payload"
                     />
                   </div>
-                  <pre className="overflow-x-auto text-[11px] leading-relaxed text-zinc-300 font-mono">
+                  <pre className="overflow-x-auto text-[11px] leading-relaxed text-[#E7ECE7] font-mono">
                     <code>{EVENT_SAMPLE}</code>
                   </pre>
                 </div>
@@ -142,7 +142,7 @@ export default function WebhooksPage() {
               <div className="mt-3.5 space-y-2 text-xs text-fin-secondary leading-relaxed">
                 <p>
                   Inbound requests are verified automatically via the{" "}
-                  <code className="font-mono rounded border border-fin-border bg-fin-card px-1.5 py-0.5 text-[#2DD4BF]">
+                  <code className="font-mono rounded border border-fin-border bg-fin-card px-1.5 py-0.5 text-[#8DB69A]">
                     x-razorpay-signature
                   </code>{" "}
                   HMAC header before committing double-entry records.

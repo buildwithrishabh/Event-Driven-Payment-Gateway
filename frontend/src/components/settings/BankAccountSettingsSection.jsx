@@ -99,7 +99,7 @@ export default function BankAccountSettingsSection() {
       {/* Bank Account Form */}
       <section aria-labelledby="bank-form-heading" className="border-t border-fin-border pt-6">
         <div className="mb-4 flex items-start gap-3">
-          <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-fin-border bg-fin-inset text-[#2DD4BF]">
+          <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-fin-border bg-fin-inset text-[#8DB69A]">
             <Landmark className="h-4 w-4" />
           </div>
           <div>
