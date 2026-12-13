@@ -210,7 +210,10 @@ export async function verifyPayment(req, res) {
       error: error.message,
       stack: error.stack,
     });
-    return res.status(500).json({ error: "Failed to verify payment" });
+    const status = error.statusCode || 500;
+    return res
+      .status(status)
+      .json({ error: status < 500 ? error.message : "Failed to verify payment" });
   }
 }
 

@@ -26,8 +26,20 @@ export async function finalizePayment({
       return payment;
     }
 
+    // 2b. Terminal state guard: FAILED / CANCELLED payments cannot become SUCCEEDED
+    if (payment.status === "FAILED" || payment.status === "CANCELLED") {
+      await session.abortTransaction();
+      const err = new Error(
+        `Cannot finalize payment in terminal status: ${payment.status}`,
+      );
+      err.statusCode = 400;
+      throw err;
+    }
+
     // 3. Merchant commission rate fetch karke fee & netAmount calculate karo
-    const merchant = await Merchant.findById(payment.merchantId).session(session);
+    const merchant = await Merchant.findById(payment.merchantId).session(
+      session,
+    );
     const rateBps = merchant?.commissionRateBps ?? 200; // default 200 bps = 2.00%
     const feeAmount = Math.round((payment.amount * rateBps) / 10000);
     const netAmount = payment.amount - feeAmount;
@@ -94,7 +106,9 @@ export async function finalizePayment({
 
     return payment;
   } catch (error) {
-    await session.abortTransaction();
+    if (session.inTransaction()) {
+      await session.abortTransaction();
+    }
     logger.error("Failed to atomically finalize payment", {
       paymentId,
       error: error.message,

@@ -181,7 +181,8 @@ describe("Phase 0 Auth & API Key Lifecycle Integration Flow", () => {
     expect(firstKey).toMatch(/^key_/);
 
     // DB stores only SHA-256 hash
-    const dbMerchant = await Merchant.findById(merchantId).select("+apiKeyHash");
+    const dbMerchant =
+      await Merchant.findById(merchantId).select("+apiKeyHash");
     expect(dbMerchant.apiKeyHash).toBe(hashKey(firstKey));
 
     // GET /v1/merchants/me never returns raw key or hash

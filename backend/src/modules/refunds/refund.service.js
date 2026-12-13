@@ -64,7 +64,7 @@ export async function createRefund({ merchantId, paymentId, amount, reason }) {
       {
         $inc: { refundedAmount: refundAmount },
       },
-      { session, new: true }
+      { session, new: true },
     );
 
     if (!updatedPayment) {
@@ -95,7 +95,7 @@ export async function createRefund({ merchantId, paymentId, amount, reason }) {
           status: "PENDING",
         },
       ],
-      { session }
+      { session },
     );
 
     // 5. Create Outbox Event inside session
@@ -114,7 +114,7 @@ export async function createRefund({ merchantId, paymentId, amount, reason }) {
           status: "PENDING",
         },
       ],
-      { session }
+      { session },
     );
 
     // 6. Commit transaction
@@ -125,14 +125,17 @@ export async function createRefund({ merchantId, paymentId, amount, reason }) {
       .add(
         "process-refund",
         { refundId: refund._id.toString() },
-        { jobId: `refund_${refund._id}` }
+        { jobId: `refund_${refund._id}` },
       )
       .catch((err) => {
         // Outbox relay fallback is available even if this fails
-        logger.warn("Direct queue add failed for refund, outbox relay will pick it up", {
-          refundId: refund._id.toString(),
-          error: err.message,
-        });
+        logger.warn(
+          "Direct queue add failed for refund, outbox relay will pick it up",
+          {
+            refundId: refund._id.toString(),
+            error: err.message,
+          },
+        );
       });
 
     return refund;
