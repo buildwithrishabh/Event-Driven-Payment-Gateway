@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { NavLink } from "react-router-dom";
 import {
+  Activity,
   BarChart3,
   BookText,
   CreditCard,
@@ -10,13 +11,16 @@ import {
   PanelLeftOpen,
   RotateCcw,
   Settings,
+  ShieldCheck,
+  Users,
   X,
 } from "lucide-react";
-import { NAV_GROUPS } from "../../lib/constants.js";
+import { ADMIN_NAV_GROUP, NAV_GROUPS } from "../../lib/constants.js";
 import { useAuth } from "../../context/AuthContext.jsx";
 import BrandMark from "../ui/BrandMark.jsx";
 
 const ICONS = {
+  Activity,
   BarChart3,
   LayoutDashboard,
   CreditCard,
@@ -24,6 +28,8 @@ const ICONS = {
   RotateCcw,
   BookText,
   Settings,
+  ShieldCheck,
+  Users,
 };
 
 function NavItem({ item, onNavigate, collapsed = false }) {
@@ -61,8 +67,9 @@ function NavItem({ item, onNavigate, collapsed = false }) {
 }
 
 function SidebarInner({ onNavigate, collapsed = false, onToggleCollapse, showVersion = true }) {
-  const { merchant, isConnected } = useAuth();
+  const { merchant, isConnected, isAdmin } = useAuth();
   const initial = merchant?.name ? merchant.name.charAt(0).toUpperCase() : "M";
+  const groups = isAdmin ? [...NAV_GROUPS, ADMIN_NAV_GROUP] : NAV_GROUPS;
 
   return (
     <div className="flex h-full flex-col overflow-hidden border-r border-fin-border bg-fin-chrome">
@@ -101,7 +108,7 @@ function SidebarInner({ onNavigate, collapsed = false, onToggleCollapse, showVer
       </div>
 
       <nav aria-label="Main navigation" className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
-        {NAV_GROUPS.map((group) => (
+        {groups.map((group) => (
           <div key={group.label} className="space-y-1">
             {!collapsed ? (
               <div className="mb-1.5 px-2.5 text-[10px] font-semibold uppercase tracking-wider text-fin-muted">

@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect } from "react";
 import { Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import AppShell from "./components/layout/AppShell.jsx";
+import AdminRoute from "./components/layout/AdminRoute.jsx";
 import ProtectedRoute from "./components/layout/ProtectedRoute.jsx";
 import BrandMark from "./components/ui/BrandMark.jsx";
 import { buttonClassName } from "./components/ui/Button.jsx";
@@ -23,6 +24,10 @@ const ApiReferencePage = lazy(() => import("./pages/ApiReferencePage.jsx"));
 const SettingsPage = lazy(() => import("./pages/SettingsPage.jsx"));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage.jsx"));
 const CheckoutPage = lazy(() => import("./pages/CheckoutPage.jsx"));
+const AdminOverviewPage = lazy(() => import("./pages/admin/AdminOverviewPage.jsx"));
+const AdminMerchantsPage = lazy(() => import("./pages/admin/AdminMerchantsPage.jsx"));
+const AdminSettlementsPage = lazy(() => import("./pages/admin/AdminSettlementsPage.jsx"));
+const AdminOpsPage = lazy(() => import("./pages/admin/AdminOpsPage.jsx"));
 
 /** Reset scroll on navigation. */
 function ScrollToTop() {
@@ -144,6 +149,20 @@ export default function App() {
             <Route path="webhooks" element={<WebhooksPage />} />
             <Route path="api" element={<ApiReferencePage />} />
             <Route path="settings" element={<SettingsPage />} />
+          </Route>
+
+          <Route
+            path="/admin"
+            element={
+              <AdminRoute>
+                <AppShell />
+              </AdminRoute>
+            }
+          >
+            <Route index element={<AdminOverviewPage />} />
+            <Route path="merchants" element={<AdminMerchantsPage />} />
+            <Route path="settlements" element={<AdminSettlementsPage />} />
+            <Route path="ops" element={<AdminOpsPage />} />
           </Route>
 
           <Route path="*" element={<NotFoundPage />} />

@@ -140,6 +140,7 @@ export function AuthProvider({ children }) {
       status,
       error,
       isConnected: status === "connected" && Boolean(merchant && accessToken),
+      isAdmin: status === "connected" && Boolean(merchant && accessToken && merchant.role === "ADMIN"),
       login,
       register,
       logout,

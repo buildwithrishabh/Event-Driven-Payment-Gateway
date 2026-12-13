@@ -218,6 +218,16 @@ export const NAV_GROUPS = [
 
 export const NAV_ITEMS = NAV_GROUPS.flatMap((g) => g.items);
 
+export const ADMIN_NAV_GROUP = {
+  label: "Admin",
+  items: [
+    { to: "/admin", label: "Admin Overview", icon: "ShieldCheck", end: true },
+    { to: "/admin/merchants", label: "Merchants & KYC", icon: "Users" },
+    { to: "/admin/settlements", label: "Approvals", icon: "Landmark" },
+    { to: "/admin/ops", label: "Operations", icon: "Activity" },
+  ],
+};
+
 /* -------------------------------------------------------------------------- */
 /* Every endpoint actually shipped by the backend, for the API reference page. */
 /* -------------------------------------------------------------------------- */
