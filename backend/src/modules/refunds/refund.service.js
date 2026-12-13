@@ -140,7 +140,21 @@ export async function createRefund({ merchantId, paymentId, amount, reason }) {
 
     return refund;
   } catch (error) {
-    await session.abortTransaction();
+    if (session.inTransaction()) {
+      await session.abortTransaction();
+    }
+    const isWriteConflict =
+      error?.code === 112 ||
+      error?.codeName === "WriteConflict" ||
+      (typeof error?.hasErrorLabel === "function" &&
+        error.hasErrorLabel("TransientTransactionError"));
+    if (isWriteConflict) {
+      throw {
+        statusCode: 400,
+        message:
+          "Refund amount exceeds remaining refundable balance or concurrent refund in progress.",
+      };
+    }
     throw error;
   } finally {
     session.endSession();

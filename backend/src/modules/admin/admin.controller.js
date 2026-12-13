@@ -20,7 +20,10 @@ export async function listMerchants(req, res, next) {
     if (kycStatus) filter.kycStatus = kycStatus;
     if (status) filter.status = status;
     if (q && String(q).trim()) {
-      const regex = new RegExp(String(q).trim(), "i");
+      const escaped = String(q)
+        .trim()
+        .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const regex = new RegExp(escaped, "i");
       filter.$or = [{ name: regex }, { email: regex }];
     }
 

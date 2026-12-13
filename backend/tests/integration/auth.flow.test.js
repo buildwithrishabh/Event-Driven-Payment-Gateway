@@ -209,7 +209,8 @@ describe("Phase 0 Auth & API Key Lifecycle Integration Flow", () => {
     // 5. Rotate via JWT immediately invalidates Redis cache for old key
     const rotateRes = await request(app)
       .post("/v1/merchants/api-key")
-      .set("Authorization", `Bearer ${accessToken}`);
+      .set("Authorization", `Bearer ${accessToken}`)
+      .send({ password: "Password123!" });
     expect(rotateRes.status).toBe(201);
     const secondKey = rotateRes.body.apiKey;
     expect(secondKey).not.toBe(firstKey);
@@ -227,7 +228,8 @@ describe("Phase 0 Auth & API Key Lifecycle Integration Flow", () => {
     // 6. Revoke via JWT immediately blocks the active key
     const revokeRes = await request(app)
       .delete("/v1/merchants/api-key")
-      .set("Authorization", `Bearer ${accessToken}`);
+      .set("Authorization", `Bearer ${accessToken}`)
+      .send({ password: "Password123!" });
     expect(revokeRes.status).toBe(200);
 
     const revokedKeyRes = await request(app)

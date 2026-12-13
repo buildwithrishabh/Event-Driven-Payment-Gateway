@@ -371,9 +371,14 @@ describe("P0 Integration — Payments & Checkout Flows", () => {
       expect(updated.razorpayPaymentId).toBe(rzpPayId);
 
       const entries = await LedgerEntry.find({ paymentId: payment._id });
-      expect(entries).toHaveLength(1);
-      expect(entries[0].type).toBe("CREDIT");
-      expect(entries[0].amount).toBe(4500);
+      expect(entries).toHaveLength(2);
+      const creditEntry = entries.find((e) => e.category === "PAYMENT_CREDIT");
+      const feeEntry = entries.find((e) => e.category === "PLATFORM_FEE");
+      expect(creditEntry).toBeDefined();
+      expect(creditEntry.type).toBe("CREDIT");
+      expect(creditEntry.amount).toBe(4500);
+      expect(feeEntry).toBeDefined();
+      expect(feeEntry.type).toBe("DEBIT");
 
       expect(mockWebhookQueue.add).toHaveBeenCalledTimes(1);
       expect(mockWebhookQueue.add).toHaveBeenCalledWith(
@@ -397,7 +402,7 @@ describe("P0 Integration — Payments & Checkout Flows", () => {
 
       expect(res2.status).toBe(200);
       expect(await LedgerEntry.countDocuments({ paymentId: payment._id })).toBe(
-        1,
+        2,
       );
       expect(mockWebhookQueue.add).toHaveBeenCalledTimes(1);
     });
@@ -491,7 +496,7 @@ describe("P0 Integration — Payments & Checkout Flows", () => {
       expect(res.status).toBe(200);
       expect(res.body.status).toBe("SUCCEEDED");
       expect(await LedgerEntry.countDocuments({ paymentId: payment._id })).toBe(
-        1,
+        2,
       );
     });
 

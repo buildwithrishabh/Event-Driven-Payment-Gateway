@@ -5,6 +5,7 @@ const { mockSession } = vi.hoisted(() => ({
     startTransaction: vi.fn(),
     commitTransaction: vi.fn(),
     abortTransaction: vi.fn(),
+    inTransaction: vi.fn().mockReturnValue(true),
     endSession: vi.fn(),
   },
 }));

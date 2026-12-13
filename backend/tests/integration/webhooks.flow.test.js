@@ -149,7 +149,7 @@ describe("P0 Integration — Razorpay Incoming Webhooks", () => {
     expect(updated.status).toBe("SUCCEEDED");
     expect(updated.razorpayPaymentId).toBe("pay_wh_cap_1");
     expect(await LedgerEntry.countDocuments({ paymentId: payment._id })).toBe(
-      1,
+      2,
     );
     expect(mockWebhookQueue.add).toHaveBeenCalledTimes(1);
 
@@ -162,7 +162,7 @@ describe("P0 Integration — Razorpay Incoming Webhooks", () => {
 
     expect(res2.status).toBe(200);
     expect(await LedgerEntry.countDocuments({ paymentId: payment._id })).toBe(
-      1,
+      2,
     );
     expect(mockWebhookQueue.add).toHaveBeenCalledTimes(1);
   });

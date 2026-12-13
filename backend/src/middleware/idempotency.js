@@ -11,7 +11,8 @@ function hashRequest(req) {
     .digest("hex");
 }
 
-export function idempotency(options = { ttlSeconds: 86400 }) {
+export function idempotency(options = {}) {
+  const { ttlSeconds = 86400, required = true } = options;
   // default cache 24 hours
   return async (req, res, next) => {
     // only apply idempotency to mutating requests
@@ -22,6 +23,9 @@ export function idempotency(options = { ttlSeconds: 86400 }) {
     const idempotencyKey =
       req.header("idempotency-key") || req.header("x-idempotency-key");
     if (!idempotencyKey) {
+      if (!required) {
+        return next();
+      }
       return res
         .status(400)
         .json({ error: "Missing required Idempotency-Key header" });
@@ -112,7 +116,7 @@ export function idempotency(options = { ttlSeconds: 86400 }) {
         };
 
         redisClient
-          .set(redisKey, JSON.stringify(record), "EX", options.ttlSeconds)
+          .set(redisKey, JSON.stringify(record), "EX", ttlSeconds)
           .catch((error) => {
             logger.warn("Failed to save idempotency response to Redis", {
               redisKey,
