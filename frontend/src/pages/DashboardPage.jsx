@@ -295,13 +295,13 @@ export default function DashboardPage() {
                 </Button>
               }
             />
-            <CardBody className="space-y-3 p-4 sm:p-5">
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-fin-secondary">Checkout &amp; payments</span>
+            <CardBody className="space-y-2.5 p-4 sm:p-5">
+              <div className="flex items-center justify-between rounded-lg border border-fin-border/80 bg-fin-inset/50 px-3.5 py-2.5 text-xs">
+                <span className="font-medium text-fin-secondary">Checkout &amp; payments</span>
                 <StatusBadge loading={health.loading} ok={health.apiUp} />
               </div>
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-fin-secondary">Payment updates &amp; alerts</span>
+              <div className="flex items-center justify-between rounded-lg border border-fin-border/80 bg-fin-inset/50 px-3.5 py-2.5 text-xs">
+                <span className="font-medium text-fin-secondary">Payment updates &amp; alerts</span>
                 <StatusBadge loading={health.loading} ok={health.redisUp} />
               </div>
             </CardBody>
@@ -312,43 +312,51 @@ export default function DashboardPage() {
             <CardBody className="divide-y divide-fin-border p-0">
               <Link
                 to="/analytics"
-                className="flex items-center justify-between px-4 py-3 text-xs text-fin-secondary transition-colors hover:bg-fin-navActive/50 hover:text-fin-primary"
+                className="group flex items-center justify-between px-4 py-3 text-xs font-medium text-fin-secondary transition-colors hover:bg-fin-navActive/45 hover:text-fin-primary"
               >
-                <div className="flex items-center gap-2.5">
-                  <TrendingUp className="h-3.5 w-3.5 text-fin-muted" />
+                <div className="flex items-center gap-3">
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md border border-fin-border bg-fin-inset text-fin-muted transition-colors group-hover:border-[#8B3DFA]/25 group-hover:bg-fin-navActive group-hover:text-fin-accent dark:group-hover:border-[#A855F7]/30">
+                    <TrendingUp className="h-3.5 w-3.5" />
+                  </span>
                   <span>Sales &amp; Payment Analytics</span>
                 </div>
-                <ArrowRight className="h-3 w-3 text-fin-muted" />
+                <ArrowRight className="h-3.5 w-3.5 text-fin-muted transition-transform group-hover:translate-x-0.5 group-hover:text-fin-primary" />
               </Link>
               <Link
                 to="/refunds"
-                className="flex items-center justify-between px-4 py-3 text-xs text-fin-secondary transition-colors hover:bg-fin-navActive/50 hover:text-fin-primary"
+                className="group flex items-center justify-between px-4 py-3 text-xs font-medium text-fin-secondary transition-colors hover:bg-fin-navActive/45 hover:text-fin-primary"
               >
-                <div className="flex items-center gap-2.5">
-                  <RotateCcw className="h-3.5 w-3.5 text-fin-muted" />
+                <div className="flex items-center gap-3">
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md border border-fin-border bg-fin-inset text-fin-muted transition-colors group-hover:border-[#8B3DFA]/25 group-hover:bg-fin-navActive group-hover:text-fin-accent dark:group-hover:border-[#A855F7]/30">
+                    <RotateCcw className="h-3.5 w-3.5" />
+                  </span>
                   <span>Customer Refunds</span>
                 </div>
-                <ArrowRight className="h-3 w-3 text-fin-muted" />
+                <ArrowRight className="h-3.5 w-3.5 text-fin-muted transition-transform group-hover:translate-x-0.5 group-hover:text-fin-primary" />
               </Link>
               <Link
                 to="/settlements"
-                className="flex items-center justify-between px-4 py-3 text-xs text-fin-secondary transition-colors hover:bg-fin-inset hover:text-fin-primary"
+                className="group flex items-center justify-between px-4 py-3 text-xs font-medium text-fin-secondary transition-colors hover:bg-fin-navActive/45 hover:text-fin-primary"
               >
-                <div className="flex items-center gap-2.5">
-                  <Landmark className="h-3.5 w-3.5 text-fin-muted" />
+                <div className="flex items-center gap-3">
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md border border-fin-border bg-fin-inset text-fin-muted transition-colors group-hover:border-[#8B3DFA]/25 group-hover:bg-fin-navActive group-hover:text-fin-accent dark:group-hover:border-[#A855F7]/30">
+                    <Landmark className="h-3.5 w-3.5" />
+                  </span>
                   <span>Settlements &amp; Payouts</span>
                 </div>
-                <ArrowRight className="h-3 w-3 text-fin-muted" />
+                <ArrowRight className="h-3.5 w-3.5 text-fin-muted transition-transform group-hover:translate-x-0.5 group-hover:text-fin-primary" />
               </Link>
               <Link
                 to="/settings"
-                className="flex items-center justify-between px-4 py-3 text-xs text-fin-secondary transition-colors hover:bg-fin-inset hover:text-fin-primary"
+                className="group flex items-center justify-between px-4 py-3 text-xs font-medium text-fin-secondary transition-colors hover:bg-fin-navActive/45 hover:text-fin-primary"
               >
-                <div className="flex items-center gap-2.5">
-                  <Settings className="h-3.5 w-3.5 text-fin-muted" />
+                <div className="flex items-center gap-3">
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md border border-fin-border bg-fin-inset text-fin-muted transition-colors group-hover:border-[#8B3DFA]/25 group-hover:bg-fin-navActive group-hover:text-fin-accent dark:group-hover:border-[#A855F7]/30">
+                    <Settings className="h-3.5 w-3.5" />
+                  </span>
                   <span>Account Settings</span>
                 </div>
-                <ArrowRight className="h-3 w-3 text-fin-muted" />
+                <ArrowRight className="h-3.5 w-3.5 text-fin-muted transition-transform group-hover:translate-x-0.5 group-hover:text-fin-primary" />
               </Link>
             </CardBody>
           </Card>

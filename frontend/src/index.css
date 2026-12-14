@@ -24,8 +24,12 @@
     --text-secondary: #565066;
     --text-muted: #777286;
     --text-secondary-btn: #171323;
-    --shadow-card-highlight: 0 1px 2px 0 rgba(23, 19, 35, 0.04), 0 4px 12px -4px rgba(139, 61, 250, 0.05);
+    --shadow-card-highlight: 0 1px 2px 0 rgba(23, 19, 35, 0.04), 0 6px 18px -6px rgba(139, 61, 250, 0.075);
     --glow-cobalt: radial-gradient(ellipse 65% 55% at 50% 0%, rgba(139, 61, 250, 0.08), transparent 72%);
+    --bg-canvas-ambient:
+      radial-gradient(ellipse 70% 50% at 15% -5%, rgba(139, 61, 250, 0.075), transparent 65%),
+      radial-gradient(ellipse 55% 45% at 88% 8%, rgba(168, 85, 247, 0.06), transparent 60%),
+      radial-gradient(ellipse 80% 50% at 50% 100%, rgba(240, 231, 255, 0.65), transparent 70%);
     --scrollbar-thumb: #d8d0e4;
     --scrollbar-thumb-hover: #b6abca;
     --row-hover: rgba(240, 231, 255, 0.45);
@@ -64,8 +68,12 @@
     --text-secondary: #c4bfd1;
     --text-muted: #a6a0b3;
     --text-secondary-btn: #f8f6fc;
-    --shadow-card-highlight: inset 0 1px 0 0 rgba(248, 246, 252, 0.045), 0 12px 28px -12px rgba(0, 0, 0, 0.7);
+    --shadow-card-highlight: inset 0 1px 0 0 rgba(248, 246, 252, 0.06), 0 12px 30px -12px rgba(0, 0, 0, 0.72);
     --glow-cobalt: radial-gradient(ellipse 65% 55% at 50% 0%, rgba(168, 85, 247, 0.14), transparent 72%);
+    --bg-canvas-ambient:
+      radial-gradient(ellipse 68% 50% at 14% -6%, rgba(139, 92, 246, 0.14), transparent 65%),
+      radial-gradient(ellipse 52% 45% at 88% 6%, rgba(168, 85, 247, 0.095), transparent 62%),
+      radial-gradient(ellipse 75% 45% at 50% 100%, rgba(48, 32, 68, 0.24), transparent 70%);
     --scrollbar-thumb: #302a3b;
     --scrollbar-thumb-hover: #423a52;
     --row-hover: rgba(168, 85, 247, 0.07);
@@ -153,12 +161,23 @@
 
 @layer components {
   /* ---------------------------------------------------------------- Surfaces */
+  .app-canvas-ambient {
+    background-image: var(--bg-canvas-ambient);
+  }
+
+  .app-canvas-dots {
+    background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
+    background-size: 24px 24px;
+    -webkit-mask-image: radial-gradient(ellipse 78% 60% at 50% 10%, #000 25%, transparent 100%);
+    mask-image: radial-gradient(ellipse 78% 60% at 50% 10%, #000 25%, transparent 100%);
+  }
+
   .card {
     border-radius: 0.75rem;
     border: 1px solid var(--border-subtle);
     background-color: var(--bg-card);
     box-shadow: var(--shadow-card-highlight);
-    transition: border-color 150ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms cubic-bezier(0.16, 1, 0.3, 1);
+    transition: border-color 150ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .card-hover:hover {

@@ -32,11 +32,17 @@ export default function StatCard({
     <div
       className={
         featured
-          ? "relative rounded-xl border border-[#8B3DFA] bg-gradient-to-br from-[#8B3DFA] to-[#A855F7] p-5 text-white shadow-[0_8px_24px_-6px_rgba(139,61,250,0.38)] font-variant-numeric tabular-nums"
+          ? "relative overflow-hidden rounded-xl border border-[#8B3DFA] bg-gradient-to-br from-[#8B3DFA] to-[#A855F7] p-5 text-white shadow-[0_10px_26px_-8px_rgba(139,61,250,0.42)] tabular-nums"
           : "stat-tile"
       }
     >
-      <div className="flex items-center justify-between gap-3">
+      {featured && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-white/15 blur-xl"
+        />
+      )}
+      <div className="relative flex items-center justify-between gap-3">
         <p className={`text-xs font-medium ${featured ? "text-purple-100" : "text-fin-secondary"}`}>
           {label}
         </p>

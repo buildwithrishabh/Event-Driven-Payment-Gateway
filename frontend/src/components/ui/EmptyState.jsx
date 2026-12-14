@@ -9,7 +9,7 @@ export default function EmptyState({ icon: Icon, title, description, action, cla
       />
       <div className="relative z-10 flex flex-col items-center">
         {Icon && (
-          <span className="mb-3.5 grid h-10 w-10 place-items-center rounded-lg border border-fin-border bg-fin-card text-fin-secondary shadow-xs dark:bg-fin-navActive">
+          <span className="mb-3.5 grid h-11 w-11 place-items-center rounded-xl border border-fin-border bg-gradient-to-b from-fin-card to-fin-inset text-fin-secondary shadow-xs dark:from-fin-navActive dark:to-fin-inset">
             <Icon className="h-5 w-5" />
           </span>
         )}

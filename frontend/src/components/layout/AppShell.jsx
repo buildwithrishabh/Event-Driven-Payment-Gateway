@@ -38,9 +38,18 @@ export default function AppShell() {
 
   return (
     <div className="relative flex min-h-screen bg-fin-canvas text-fin-secondary">
+      {/* Subtle layered ambient lighting & masked dot texture */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
+      >
+        <div className="app-canvas-ambient absolute inset-0" />
+        <div className="app-canvas-dots absolute inset-0 opacity-[0.42] dark:opacity-[0.28]" />
+      </div>
+
       <Sidebar collapsed={collapsed} onToggleCollapse={toggleCollapse} />
       <MobileSidebar open={mobileOpen} onClose={() => setMobileOpen(false)} />
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col">
         <Topbar onOpenSidebar={() => setMobileOpen(true)} onOpenSearch={() => setSearchOpen(true)} />
         <main className="relative mx-auto w-full max-w-[1440px] flex-1 px-4 py-5 sm:px-7 sm:py-6 xl:px-9">
           <Suspense
