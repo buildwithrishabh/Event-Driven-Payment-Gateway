@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import {
   CreditCard,
@@ -77,7 +78,7 @@ export default function PaymentDetailDrawer({ payment, onClose, onRefund }) {
   const canRefund = payment.status === "SUCCEEDED" && refundableRemaining > 0;
   const checkoutUrl = `${window.location.origin}/checkout/${paymentId}`;
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex justify-end"
       role="dialog"
@@ -89,11 +90,11 @@ export default function PaymentDetailDrawer({ payment, onClose, onRefund }) {
         type="button"
         aria-label="Close payment drawer"
         onClick={onClose}
-        className="fixed inset-0 bg-slate-900/50 dark:bg-black/60 backdrop-blur-[2px] transition-opacity"
+        className="fixed inset-0 bg-slate-900/35 dark:bg-black/65 backdrop-blur-[2px] transition-opacity"
       />
 
       {/* Drawer Panel */}
-      <aside className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-fin-border bg-fin-chrome shadow-2xl">
+      <aside className="relative z-10 flex h-full w-full flex-col border-l border-fin-border bg-fin-card shadow-2xl sm:max-w-[460px]">
         {/* Header */}
         <div className="flex items-start justify-between gap-3 border-b border-fin-border px-5 py-4">
           <div className="flex min-w-0 items-center gap-2.5">
@@ -366,6 +367,7 @@ export default function PaymentDetailDrawer({ payment, onClose, onRefund }) {
           </Link>
         </div>
       </aside>
-    </div>
+    </div>,
+    document.body,
   );
 }

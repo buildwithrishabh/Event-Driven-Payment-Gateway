@@ -1,25 +1,25 @@
 import { useMemo, useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
+  AlertCircle,
   Calendar,
+  CheckCircle2,
   ChevronRight,
   Clock,
   CreditCard,
   ExternalLink,
   Link2,
+  Plus,
   RefreshCw,
   RotateCcw,
   Search,
-  Send,
   X,
 } from "lucide-react";
-import { createPayment, getPayments } from "../lib/api.js";
+import { getPayments } from "../lib/api.js";
 import {
   formatDateTime,
   formatMoney,
-  generateIdempotencyKey,
   shortId,
-  toMinorUnits,
 } from "../lib/format.js";
 import {
   PAYMENT_STATUS_STYLES,
@@ -27,21 +27,19 @@ import {
   statusStyle,
 } from "../lib/constants.js";
 import { useAuth } from "../context/AuthContext.jsx";
-import { useToast } from "../context/ToastContext.jsx";
 import { useFetch } from "../hooks/useFetch.js";
-import { saveSessionPayment } from "../lib/paymentStore.js";
 import PageHeader from "../components/ui/PageHeader.jsx";
 import Button, { buttonClassName } from "../components/ui/Button.jsx";
 import AlertBanner from "../components/ui/AlertBanner.jsx";
 import EmptyState from "../components/ui/EmptyState.jsx";
 import Pagination from "../components/ui/Pagination.jsx";
 import { SkeletonRows } from "../components/ui/Skeleton.jsx";
-import Input from "../components/ui/Input.jsx";
-import Select from "../components/ui/Select.jsx";
 import CopyButton from "../components/ui/CopyButton.jsx";
+import StatCard from "../components/ui/StatCard.jsx";
 import { Card, CardBody, CardHeader } from "../components/ui/Card.jsx";
 import RefundModal from "../components/refunds/RefundModal.jsx";
 import PaymentDetailDrawer from "../components/payments/PaymentDetailDrawer.jsx";
+import CreatePaymentDrawer from "../components/payments/CreatePaymentDrawer.jsx";
 
 const STATUS_FILTERS = [
   { id: "ALL", label: "All" },
@@ -57,21 +55,6 @@ const DATE_FILTERS = [
   { id: "7D", label: "Last 7 days" },
   { id: "30D", label: "Last 30 days" },
 ];
-
-const EXPIRY_OPTIONS = [
-  { value: "none", label: "No expiry" },
-  { value: "15m", label: "15 minutes" },
-  { value: "1h", label: "1 hour" },
-  { value: "24h", label: "24 hours" },
-  { value: "7d", label: "7 days" },
-];
-
-const EXPIRY_MS_MAP = {
-  "15m": 15 * 60 * 1000,
-  "1h": 60 * 60 * 1000,
-  "24h": 24 * 60 * 60 * 1000,
-  "7d": 7 * 24 * 60 * 60 * 1000,
-};
 
 function matchesDateFilter(createdAt, filterId) {
   if (filterId === "ALL" || !createdAt) return true;
@@ -92,8 +75,7 @@ function matchesDateFilter(createdAt, filterId) {
 }
 
 export default function PaymentsPage() {
-  const { accessToken, merchant } = useAuth();
-  const toast = useToast();
+  const { accessToken } = useAuth();
   const navigate = useNavigate();
   const [page, setPage] = useState(1);
   const paymentsFetch = useFetch(
@@ -113,29 +95,14 @@ export default function PaymentsPage() {
     totalPages: 1,
   };
 
-  const [form, setForm] = useState({
-    amount: "",
-    currency: "INR",
-    customerName: "",
-    customerEmail: "",
-    customerPhone: "",
-    description: "",
-    expiresIn: "none",
-  });
-  const [idempotencyKey, setIdempotencyKey] = useState(() =>
-    generateIdempotencyKey("pay"),
-  );
+  const [createDrawerOpen, setCreateDrawerOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [dateFilter, setDateFilter] = useState("ALL");
   const [lookupId, setLookupId] = useState("");
-  const [errors, setErrors] = useState({});
-  const [submitting, setSubmitting] = useState(false);
   const [receipt, setReceipt] = useState(null);
   const [selectedPayment, setSelectedPayment] = useState(null);
   const [refundPayment, setRefundPayment] = useState(null);
-
-  const minorAmount = toMinorUnits(form.amount, form.currency);
 
   // Live auto-polling while any payment is in-flight
   const hasInFlightPayment = useMemo(() => {
@@ -201,110 +168,9 @@ export default function PaymentsPage() {
     setDateFilter("ALL");
   }
 
-  function update(field) {
-    return (event) => {
-      setForm((current) => ({ ...current, [field]: event.target.value }));
-      setErrors((current) => ({ ...current, [field]: undefined }));
-    };
-  }
-
-  function validate() {
-    const next = {};
-    if (!form.amount || !Number.isFinite(Number(form.amount))) {
-      next.amount = "Enter a valid amount.";
-    } else if (!Number.isFinite(minorAmount) || minorAmount < 100) {
-      next.amount = "Minimum payment amount is ₹1.00.";
-    }
-    if (!form.customerName || form.customerName.trim().length < 2) {
-      next.customerName = "Enter customer name (at least 2 chars).";
-    }
-    if (
-      !form.customerEmail ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.customerEmail.trim())
-    ) {
-      next.customerEmail = "Enter a valid email address.";
-    }
-    if (
-      form.customerPhone.trim() &&
-      form.customerPhone.replace(/\D/g, "").length < 7
-    ) {
-      next.customerPhone = "Enter a valid phone number.";
-    }
-    if (form.description.trim().length > 140) {
-      next.description = "Description must be 140 characters or fewer.";
-    }
-    setErrors(next);
-    return Object.keys(next).length === 0;
-  }
-
-  async function handleSubmit(event) {
-    event.preventDefault();
-    if (!validate() || submitting) return;
-    setSubmitting(true);
-    try {
-      const description = form.description.trim();
-      const expiresAt =
-        form.expiresIn !== "none" && EXPIRY_MS_MAP[form.expiresIn]
-          ? new Date(Date.now() + EXPIRY_MS_MAP[form.expiresIn]).toISOString()
-          : null;
-
-      const { data, idempotentReplay } = await createPayment(
-        {
-          amount: minorAmount,
-          currency: form.currency,
-          customerName: form.customerName.trim(),
-          customerEmail: form.customerEmail.trim(),
-          ...(form.customerPhone.trim()
-            ? { customerPhone: form.customerPhone.trim() }
-            : {}),
-        },
-        accessToken,
-        idempotencyKey,
-      );
-
-      saveSessionPayment(
-        {
-          ...data,
-          merchantId: merchant?._id || data.merchantId,
-          customerName: form.customerName.trim(),
-          customerEmail: form.customerEmail.trim(),
-          customerPhone: form.customerPhone.trim(),
-          ...(description ? { description } : {}),
-          ...(expiresAt ? { expiresAt } : {}),
-        },
-        merchant?._id,
-      );
-
-      setReceipt({
-        payment: data,
-        replay: idempotentReplay,
-        description,
-        expiresAt,
-      });
-      paymentsFetch.refresh();
-      if (idempotentReplay) {
-        toast.warning(
-          "Existing payment returned",
-          `Payment ${shortId(data.paymentId)} was already created.`,
-        );
-      } else {
-        toast.success("Payment created", `Payment ${shortId(data.paymentId)}`);
-      }
-      setIdempotencyKey(generateIdempotencyKey("pay"));
-      setForm((current) => ({
-        ...current,
-        amount: "",
-        customerName: "",
-        customerEmail: "",
-        customerPhone: "",
-        description: "",
-        expiresIn: "none",
-      }));
-    } catch (error) {
-      toast.error("Payment failed", error.message);
-    } finally {
-      setSubmitting(false);
-    }
+  function handlePaymentCreated(createdReceipt) {
+    setReceipt(createdReceipt);
+    paymentsFetch.refresh();
   }
 
   function handleLookup(event) {
@@ -322,7 +188,59 @@ export default function PaymentsPage() {
       <PageHeader
         title="Payments"
         description="Create payment links for customers, track payment statuses, and issue refunds."
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={paymentsFetch.refresh}
+              loading={paymentsFetch.loading}
+              title="Refresh transaction history"
+            >
+              <RefreshCw className="h-3.5 w-3.5" /> Refresh
+            </Button>
+            <Button
+              variant="primary"
+              size="md"
+              onClick={() => setCreateDrawerOpen(true)}
+            >
+              <Plus className="h-4 w-4" /> Create Payment
+            </Button>
+          </div>
+        }
       />
+
+      {/* Payment Statistics Row */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard
+          label="Total Payments"
+          value={pagination.total}
+          sublabel={pagination.totalPages > 1 ? `Showing page ${page} of ${pagination.totalPages}` : "Recorded payments"}
+          icon={CreditCard}
+          tone="brand"
+        />
+        <StatCard
+          label="Succeeded"
+          value={statusCounts.SUCCEEDED}
+          sublabel={pagination.totalPages > 1 ? `Completed (page ${page})` : "Completed payments"}
+          icon={CheckCircle2}
+          tone="success"
+        />
+        <StatCard
+          label="In Progress"
+          value={statusCounts.CREATED + statusCounts.PROCESSING}
+          sublabel="Awaiting customer or bank"
+          icon={Clock}
+          tone="warning"
+        />
+        <StatCard
+          label="Failed"
+          value={statusCounts.FAILED}
+          sublabel="Unsuccessful attempts"
+          icon={AlertCircle}
+          tone="danger"
+        />
+      </div>
 
       {/* Enhanced Success State with Copyable Payment Link */}
       {receipt && (
@@ -384,133 +302,6 @@ export default function PaymentsPage() {
           </div>
         </div>
       )}
-
-      {/* Create Payment Card */}
-      <Card>
-        <CardHeader
-          title="Create a payment link"
-          description="Enter amount and customer details to generate a hosted checkout page."
-        />
-        <CardBody className="p-4 sm:p-5">
-          <form onSubmit={handleSubmit} className="max-w-4xl space-y-4" noValidate>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <Input
-                label="Amount"
-                type="number"
-                inputMode="decimal"
-                min="1"
-                step="0.01"
-                placeholder="100.00"
-                value={form.amount}
-                onChange={update("amount")}
-                error={errors.amount}
-                required
-              />
-              <Select
-                label="Currency"
-                value="INR"
-                disabled
-                hint="Domestic payments only (INR)"
-              >
-                <option value="INR" className="bg-white text-slate-900 dark:bg-fin-card dark:text-fin-primary">
-                  INR (₹)
-                </option>
-              </Select>
-              <Select
-                label="Link expiry (optional)"
-                value={form.expiresIn}
-                onChange={update("expiresIn")}
-                className="bg-white dark:bg-fin-inset"
-              >
-                {EXPIRY_OPTIONS.map((opt) => (
-                  <option
-                    key={opt.value}
-                    value={opt.value}
-                    className="bg-white text-slate-900 dark:bg-fin-card dark:text-fin-primary"
-                  >
-                    {opt.label}
-                  </option>
-                ))}
-              </Select>
-              <Input
-                label="Customer name"
-                type="text"
-                placeholder="Rishabh Sharma"
-                value={form.customerName}
-                onChange={update("customerName")}
-                error={errors.customerName}
-                required
-              />
-              <Input
-                label="Customer email"
-                type="email"
-                placeholder="customer@example.com"
-                value={form.customerEmail}
-                onChange={update("customerEmail")}
-                error={errors.customerEmail}
-                required
-              />
-              <Input
-                label="Phone number (optional)"
-                type="tel"
-                placeholder="+91 9876543210"
-                value={form.customerPhone}
-                onChange={update("customerPhone")}
-                error={errors.customerPhone}
-              />
-            </div>
-
-            <Input
-              label="Payment description (optional)"
-              type="text"
-              placeholder="e.g., Invoice #1042 — Annual Pro Plan"
-              value={form.description}
-              onChange={update("description")}
-              error={errors.description}
-              maxLength={140}
-            />
-
-            {/* Duplicate-charge Protection */}
-            <details className="group rounded-lg border border-fin-border bg-fin-inset/60 p-3.5 transition-colors">
-              <summary className="flex cursor-pointer items-center justify-between text-xs font-medium text-fin-primary select-none">
-                <span>Advanced: prevent duplicate payments (Optional)</span>
-                <span className="text-fin-muted transition group-open:rotate-180">▾</span>
-              </summary>
-              <div className="mt-3 space-y-2 text-xs text-fin-secondary">
-                <p>
-                  This unique request ID prevents accidental double-charges if your
-                  internet drops while submitting.
-                </p>
-                <div className="flex flex-wrap items-center gap-2 pt-1">
-                  <code className="min-w-0 flex-1 break-all rounded border border-fin-border bg-fin-card px-2.5 py-1.5 font-mono text-[11px] text-fin-primary">
-                    {idempotencyKey}
-                  </code>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => setIdempotencyKey(generateIdempotencyKey("pay"))}
-                  >
-                    Generate new
-                  </Button>
-                </div>
-              </div>
-            </details>
-
-            <div className="flex justify-end pt-2">
-              <Button
-                type="submit"
-                loading={submitting}
-                size="lg"
-                className="w-full sm:w-auto"
-              >
-                <Send className="h-4 w-4" />
-                {submitting ? "Creating payment…" : "Create payment"}
-              </Button>
-            </div>
-          </form>
-        </CardBody>
-      </Card>
 
       {/* Payment History & Filters */}
       <Card>
@@ -908,12 +699,27 @@ export default function PaymentsPage() {
             <EmptyState
               icon={CreditCard}
               title="No payments yet"
-              description="Create your first payment link above to start accepting payments."
+              description="Create your first payment link to start accepting payments."
+              action={
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={() => setCreateDrawerOpen(true)}
+                >
+                  <Plus className="h-3.5 w-3.5" /> Create Payment
+                </Button>
+              }
               className="py-14"
             />
           )}
         </CardBody>
       </Card>
+
+      <CreatePaymentDrawer
+        isOpen={createDrawerOpen}
+        onClose={() => setCreateDrawerOpen(false)}
+        onCreated={handlePaymentCreated}
+      />
 
       <PaymentDetailDrawer
         payment={selectedPayment}
