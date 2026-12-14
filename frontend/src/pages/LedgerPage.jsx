@@ -50,6 +50,7 @@ const DATE_FILTERS = [
   { id: "TODAY", label: "Today" },
   { id: "7D", label: "Last 7 days" },
   { id: "30D", label: "Last 30 days" },
+  { id: "CUSTOM", label: "Custom range" },
 ];
 
 /**
@@ -103,10 +104,22 @@ function getEntryDescription(entry, category, paymentObj) {
   return paymentObj?.customerEmail || entry.description || "Completed payment";
 }
 
-function matchesDateFilter(createdAt, filterId) {
+function matchesDateFilter(createdAt, filterId, customStart, customEnd) {
   if (filterId === "ALL" || !createdAt) return true;
   const entryTime = new Date(createdAt).getTime();
   if (Number.isNaN(entryTime)) return true;
+
+  if (filterId === "CUSTOM") {
+    if (customStart) {
+      const start = new Date(`${customStart}T00:00:00`).getTime();
+      if (!Number.isNaN(start) && entryTime < start) return false;
+    }
+    if (customEnd) {
+      const end = new Date(`${customEnd}T23:59:59.999`).getTime();
+      if (!Number.isNaN(end) && entryTime > end) return false;
+    }
+    return true;
+  }
 
   const now = new Date();
   if (filterId === "TODAY") {
@@ -124,6 +137,8 @@ export default function LedgerPage() {
   const [search, setSearch] = useState(() => searchParams.get("search") || "");
   const [typeFilter, setTypeFilter] = useState("ALL");
   const [dateFilter, setDateFilter] = useState("ALL");
+  const [customStartDate, setCustomStartDate] = useState("");
+  const [customEndDate, setCustomEndDate] = useState("");
   const [selectedEntry, setSelectedEntry] = useState(null);
 
   const serverQueryParams = useMemo(() => {
@@ -134,7 +149,14 @@ export default function LedgerPage() {
       params.category = typeFilter;
     }
 
-    if (dateFilter !== "ALL") {
+    if (dateFilter === "CUSTOM") {
+      if (customStartDate) {
+        params.startDate = new Date(`${customStartDate}T00:00:00`).toISOString();
+      }
+      if (customEndDate) {
+        params.endDate = new Date(`${customEndDate}T23:59:59.999`).toISOString();
+      }
+    } else if (dateFilter !== "ALL") {
       const now = new Date();
       if (dateFilter === "TODAY") {
         params.startDate = new Date(
@@ -151,7 +173,7 @@ export default function LedgerPage() {
     const q = search.trim();
     if (q) params.search = q;
     return params;
-  }, [page, typeFilter, dateFilter, search]);
+  }, [page, typeFilter, dateFilter, customStartDate, customEndDate, search]);
 
   const balance = useFetch(() => getBalance(accessToken), [accessToken], { enabled: isConnected });
   const entriesFetch = useFetch(
@@ -220,7 +242,9 @@ export default function LedgerPage() {
       if (typeFilter === "REFUND_DEBIT" && category !== "REFUND_DEBIT") return false;
       if (typeFilter === "SETTLEMENT_PAYOUT" && category !== "SETTLEMENT_PAYOUT") return false;
 
-      if (!matchesDateFilter(entry.createdAt, dateFilter)) return false;
+      if (!matchesDateFilter(entry.createdAt, dateFilter, customStartDate, customEndDate)) {
+        return false;
+      }
 
       if (!q) return true;
       const paymentObj =
@@ -243,9 +267,14 @@ export default function LedgerPage() {
 
       return haystack.includes(q);
     });
-  }, [entries, search, typeFilter, dateFilter]);
+  }, [entries, search, typeFilter, dateFilter, customStartDate, customEndDate]);
 
-  const hasActiveFilters = search.trim() !== "" || typeFilter !== "ALL" || dateFilter !== "ALL";
+  const hasActiveFilters =
+    search.trim() !== "" ||
+    typeFilter !== "ALL" ||
+    dateFilter !== "ALL" ||
+    customStartDate !== "" ||
+    customEndDate !== "";
   const totalDebitsBackend = balanceData?.totalDebits ?? 0;
   const isSinglePage = pagination.totalPages <= 1;
   const platformFeeSublabel =
@@ -264,6 +293,9 @@ export default function LedgerPage() {
     setSearch("");
     setTypeFilter("ALL");
     setDateFilter("ALL");
+    setCustomStartDate("");
+    setCustomEndDate("");
+    setPage(1);
   };
 
   const handleExportCsv = () => {
@@ -465,6 +497,39 @@ export default function LedgerPage() {
               )}
             </div>
           </div>
+
+          {dateFilter === "CUSTOM" && (
+            <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
+              <label className="flex items-center gap-1.5 text-xs text-fin-secondary">
+                <span className="text-[11px] font-medium text-fin-muted">From</span>
+                <input
+                  type="date"
+                  value={customStartDate}
+                  max={customEndDate || undefined}
+                  onChange={(e) => {
+                    setCustomStartDate(e.target.value);
+                    setPage(1);
+                  }}
+                  aria-label="Start date"
+                  className="h-8 rounded-lg border border-fin-border bg-fin-card px-2.5 text-xs text-fin-primary focus:border-[#A855F7] focus:outline-none focus:ring-2 focus:ring-[#A855F7]/20 dark:[color-scheme:dark]"
+                />
+              </label>
+              <label className="flex items-center gap-1.5 text-xs text-fin-secondary">
+                <span className="text-[11px] font-medium text-fin-muted">To</span>
+                <input
+                  type="date"
+                  value={customEndDate}
+                  min={customStartDate || undefined}
+                  onChange={(e) => {
+                    setCustomEndDate(e.target.value);
+                    setPage(1);
+                  }}
+                  aria-label="End date"
+                  className="h-8 rounded-lg border border-fin-border bg-fin-card px-2.5 text-xs text-fin-primary focus:border-[#A855F7] focus:outline-none focus:ring-2 focus:ring-[#A855F7]/20 dark:[color-scheme:dark]"
+                />
+              </label>
+            </div>
+          )}
 
           {/* Type / Category Pills */}
           <div className="flex flex-wrap items-center gap-1.5">
