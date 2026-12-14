@@ -6,11 +6,11 @@ import BrandMark from "../ui/BrandMark.jsx";
 import Button, { buttonClassName } from "../ui/Button.jsx";
 
 /**
- * Guards dashboard routes. Since the backend has no login endpoint, "logged in"
- * simply means a valid x-api-key is stored and GET /v1/merchants/me succeeded.
+ * Guards authenticated merchant & admin routes.
+ * Auth uses an in-memory JWT accessToken restored via HttpOnly refresh cookie.
  */
 export default function ProtectedRoute({ children }) {
-  const { isConnected, status, error, apiKey, refresh, disconnect } = useAuth();
+  const { isConnected, status, error, refresh, logout } = useAuth();
   const location = useLocation();
 
   if (status === "checking") {
@@ -18,14 +18,14 @@ export default function ProtectedRoute({ children }) {
       <div className="grid min-h-screen place-items-center bg-fin-canvas p-4">
         <div className="flex flex-col items-center gap-4">
           <BrandMark size="lg" />
-          <LoadingBlock label="Verifying API key…" />
+          <LoadingBlock label="Restoring your session…" />
         </div>
       </div>
     );
   }
 
-  // If a key is stored but the backend could not be reached (e.g. network down)
-  if (status === "error" && apiKey && !isConnected) {
+  // If session check failed because backend could not be reached (e.g. network down)
+  if (status === "error" && !isConnected) {
     return (
       <div className="grid min-h-screen place-items-center bg-fin-canvas p-4 text-fin-secondary">
         <div className="w-full max-w-md rounded-xl border border-fin-border bg-fin-card p-6 text-center shadow-fin-card">
@@ -40,8 +40,8 @@ export default function ProtectedRoute({ children }) {
             <Button variant="primary" size="sm" onClick={() => refresh()}>
               <RefreshCw className="h-3.5 w-3.5" /> Try again
             </Button>
-            <Button variant="secondary" size="sm" onClick={() => disconnect()}>
-              Disconnect
+            <Button variant="secondary" size="sm" onClick={() => logout()}>
+              Sign out
             </Button>
             <Link to="/landing" className={buttonClassName({ variant: "ghost", size: "sm" })}>
               <ArrowLeft className="h-3.5 w-3.5" /> Home
