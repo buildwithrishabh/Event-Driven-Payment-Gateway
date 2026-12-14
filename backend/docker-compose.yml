@@ -1,5 +1,3 @@
-version: "3.8"
-
 services:
   backend:
     build:
@@ -9,20 +7,24 @@ services:
     restart: unless-stopped
     ports:
       - "3000:3000"
+    env_file:
+      - path: .env
+        required: false
     environment:
       - PORT=3000
       - NODE_ENV=production
       - MONGODB_URI=mongodb://mongo:27017/payment_gateway?replicaSet=rs0&directConnection=true
+      - REDIS_URL=
       - REDIS_HOST=redis
       - REDIS_PORT=6379
-      - RAZORPAY_KEY_ID=${RAZORPAY_KEY_ID}
-      - RAZORPAY_KEY_SECRET=${RAZORPAY_KEY_SECRET}
-      - RAZORPAY_WEBHOOK_SECRET=${RAZORPAY_WEBHOOK_SECRET}
+      - RAZORPAY_KEY_ID=${RAZORPAY_KEY_ID:-}
+      - RAZORPAY_KEY_SECRET=${RAZORPAY_KEY_SECRET:-}
+      - RAZORPAY_WEBHOOK_SECRET=${RAZORPAY_WEBHOOK_SECRET:-}
     depends_on:
       mongo:
         condition: service_healthy
       redis:
-        condition: service_started
+        condition: service_healthy
 
   worker:
     build:
@@ -31,19 +33,26 @@ services:
     container_name: payment-worker
     restart: unless-stopped
     command: ["npm", "run", "start:worker"]
+    healthcheck:
+      disable: true
+    env_file:
+      - path: .env
+        required: false
     environment:
       - NODE_ENV=production
+      - WORKER_METRICS_PORT=9100
       - MONGODB_URI=mongodb://mongo:27017/payment_gateway?replicaSet=rs0&directConnection=true
+      - REDIS_URL=
       - REDIS_HOST=redis
       - REDIS_PORT=6379
-      - RAZORPAY_KEY_ID=${RAZORPAY_KEY_ID}
-      - RAZORPAY_KEY_SECRET=${RAZORPAY_KEY_SECRET}
-      - RAZORPAY_WEBHOOK_SECRET=${RAZORPAY_WEBHOOK_SECRET}
+      - RAZORPAY_KEY_ID=${RAZORPAY_KEY_ID:-}
+      - RAZORPAY_KEY_SECRET=${RAZORPAY_KEY_SECRET:-}
+      - RAZORPAY_WEBHOOK_SECRET=${RAZORPAY_WEBHOOK_SECRET:-}
     depends_on:
       mongo:
         condition: service_healthy
       redis:
-        condition: service_started
+        condition: service_healthy
 
   redis:
     image: redis:7-alpine
@@ -52,6 +61,11 @@ services:
     command: redis-server --appendonly yes
     ports:
       - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
     volumes:
       - redis-data:/data
 
@@ -61,7 +75,7 @@ services:
     restart: unless-stopped
     ports:
       - "27017:27017"
-    command: [ "--replSet", "rs0", "--bind_ip_all" ]
+    command: ["--replSet", "rs0", "--bind_ip_all"]
     healthcheck:
       test: >
         mongosh --eval 'try { rs.status().ok } catch(e) { rs.initiate({_id: "rs0", members: [{_id: 0, host: "mongo:27017"}]}).ok }'
@@ -83,6 +97,7 @@ services:
       - "9090:9090"
     depends_on:
       - backend
+      - worker
 
   grafana:
     image: grafana/grafana:10.4.1

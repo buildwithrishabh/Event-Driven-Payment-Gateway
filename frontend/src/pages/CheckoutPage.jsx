@@ -171,7 +171,7 @@ export default function CheckoutPage() {
         paymentId: payment.paymentId || payment._id || id,
       },
       theme: {
-        color: "#4f46e5",
+        color: "#8B3DFA",
       },
       handler: async function (response) {
         setVerifying(true);
@@ -486,7 +486,7 @@ export default function CheckoutPage() {
                         key={method.title}
                         className="flex flex-col items-center gap-1 rounded-xl border border-[#222429] bg-[#101114] p-3 text-center"
                       >
-                        <Icon className="h-4 w-4 text-[#2DD4BF]" />
+                        <Icon className="h-4 w-4 text-[#C084FC]" />
                         <span className="text-xs font-medium text-[#E4E4E7]">{method.title}</span>
                         <span className="text-[10px] text-[#71717A]">{method.subtitle}</span>
                       </div>
@@ -512,7 +512,7 @@ export default function CheckoutPage() {
 
                 {!payment.razorpayOrderId && (
                   <p className="text-center text-[11px] text-[#8E8E93]">
-                    Setting up your payment session. This usually takes a few seconds.
+                    Waiting for Razorpay order creation (Outbox / Worker). Click Refresh if this takes more than a few seconds.
                   </p>
                 )}
 
