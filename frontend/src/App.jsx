@@ -15,6 +15,7 @@ const VerifyEmailPage = lazy(() => import("./pages/VerifyEmailPage.jsx"));
 const DashboardPage = lazy(() => import("./pages/DashboardPage.jsx"));
 const AnalyticsPage = lazy(() => import("./pages/AnalyticsPage.jsx"));
 const PaymentsPage = lazy(() => import("./pages/PaymentsPage.jsx"));
+const PaymentDetailPage = lazy(() => import("./pages/PaymentDetailPage.jsx"));
 const RefundsPage = lazy(() => import("./pages/RefundsPage.jsx"));
 const SettlementsPage = lazy(() => import("./pages/SettlementsPage.jsx"));
 const LedgerPage = lazy(() => import("./pages/LedgerPage.jsx"));
@@ -141,6 +142,7 @@ export default function App() {
           >
             <Route path="analytics" element={<AnalyticsPage />} />
             <Route path="payments" element={<PaymentsPage />} />
+            <Route path="payments/:id" element={<PaymentDetailPage />} />
             <Route path="refunds" element={<RefundsPage />} />
             <Route path="settlements" element={<SettlementsPage />} />
             <Route path="ledger" element={<LedgerPage />} />

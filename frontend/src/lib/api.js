@@ -316,12 +316,18 @@ export function getBalance(accessToken) {
 /**
  * GET /v1/ledger/entries — list double-entry journal records.
  * @param {string} accessToken
- * @param {{ page?: number, limit?: number }} [params]
+ * @param {{ page?: number, limit?: number, paymentId?: string, type?: string, category?: string, startDate?: string, endDate?: string, search?: string }} [params]
  */
 export function getLedgerEntries(accessToken, params = {}) {
   const queryParams = new URLSearchParams();
   if (params.page) queryParams.set("page", String(params.page));
   if (params.limit) queryParams.set("limit", String(params.limit));
+  if (params.paymentId) queryParams.set("paymentId", params.paymentId);
+  if (params.type) queryParams.set("type", params.type);
+  if (params.category) queryParams.set("category", params.category);
+  if (params.startDate) queryParams.set("startDate", params.startDate);
+  if (params.endDate) queryParams.set("endDate", params.endDate);
+  if (params.search) queryParams.set("search", params.search);
   const query = queryParams.toString() ? `?${queryParams.toString()}` : "";
   return request(`/v1/ledger/entries${query}`, { accessToken });
 }

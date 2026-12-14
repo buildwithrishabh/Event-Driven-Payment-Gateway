@@ -681,6 +681,13 @@ export default function PaymentsPage() {
                               className="inline-flex items-center gap-2"
                               onClick={(e) => e.stopPropagation()}
                             >
+                              {(payment.status === "CREATED" ||
+                                payment.status === "PROCESSING") && (
+                                <CopyButton
+                                  value={`${window.location.origin}/checkout/${payment.paymentId || payment._id}`}
+                                  label="Copy link"
+                                />
+                              )}
                               {canRefund && (
                                 <button
                                   type="button"

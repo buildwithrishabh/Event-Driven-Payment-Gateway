@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -38,10 +38,11 @@ import LedgerEntryDrawer from "../components/ledger/LedgerEntryDrawer.jsx";
 
 const TYPE_FILTERS = [
   { id: "ALL", label: "All" },
-  { id: "CREDIT", label: "Credit" },
-  { id: "DEBIT", label: "Debit" },
-  { id: "REFUND_DEBIT", label: "Refund" },
-  { id: "PLATFORM_FEE", label: "Platform Fee" },
+  { id: "CREDIT", label: "Credits" },
+  { id: "DEBIT", label: "Debits" },
+  { id: "PLATFORM_FEE", label: "Fees" },
+  { id: "REFUND_DEBIT", label: "Refunds" },
+  { id: "SETTLEMENT_PAYOUT", label: "Payouts" },
 ];
 
 const DATE_FILTERS = [
@@ -118,16 +119,44 @@ function matchesDateFilter(createdAt, filterId) {
 
 export default function LedgerPage() {
   const { accessToken, isConnected } = useAuth();
+  const [searchParams] = useSearchParams();
   const [page, setPage] = useState(1);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(() => searchParams.get("search") || "");
   const [typeFilter, setTypeFilter] = useState("ALL");
   const [dateFilter, setDateFilter] = useState("ALL");
   const [selectedEntry, setSelectedEntry] = useState(null);
 
+  const serverQueryParams = useMemo(() => {
+    const params = { page, limit: 20 };
+    if (typeFilter === "CREDIT" || typeFilter === "DEBIT") {
+      params.type = typeFilter;
+    } else if (typeFilter !== "ALL") {
+      params.category = typeFilter;
+    }
+
+    if (dateFilter !== "ALL") {
+      const now = new Date();
+      if (dateFilter === "TODAY") {
+        params.startDate = new Date(
+          now.getFullYear(),
+          now.getMonth(),
+          now.getDate(),
+        ).toISOString();
+      } else {
+        const days = dateFilter === "7D" ? 7 : 30;
+        params.startDate = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
+      }
+    }
+
+    const q = search.trim();
+    if (q) params.search = q;
+    return params;
+  }, [page, typeFilter, dateFilter, search]);
+
   const balance = useFetch(() => getBalance(accessToken), [accessToken], { enabled: isConnected });
   const entriesFetch = useFetch(
-    () => getLedgerEntries(accessToken, { page, limit: 20 }),
-    [accessToken, page],
+    () => getLedgerEntries(accessToken, serverQueryParams),
+    [accessToken, serverQueryParams],
     { enabled: isConnected },
   );
 
@@ -164,15 +193,17 @@ export default function LedgerPage() {
       ALL: entries.length,
       CREDIT: 0,
       DEBIT: 0,
-      REFUND_DEBIT: 0,
       PLATFORM_FEE: 0,
+      REFUND_DEBIT: 0,
+      SETTLEMENT_PAYOUT: 0,
     };
     for (const entry of entries) {
       const cat = resolveLedgerCategory(entry);
       if (entry.type === "CREDIT") counts.CREDIT += 1;
       if (entry.type === "DEBIT") counts.DEBIT += 1;
-      if (cat === "REFUND_DEBIT") counts.REFUND_DEBIT += 1;
       if (cat === "PLATFORM_FEE") counts.PLATFORM_FEE += 1;
+      if (cat === "REFUND_DEBIT") counts.REFUND_DEBIT += 1;
+      if (cat === "SETTLEMENT_PAYOUT") counts.SETTLEMENT_PAYOUT += 1;
     }
     return counts;
   }, [entries]);
@@ -185,8 +216,9 @@ export default function LedgerPage() {
 
       if (typeFilter === "CREDIT" && entry.type !== "CREDIT") return false;
       if (typeFilter === "DEBIT" && entry.type !== "DEBIT") return false;
-      if (typeFilter === "REFUND_DEBIT" && category !== "REFUND_DEBIT") return false;
       if (typeFilter === "PLATFORM_FEE" && category !== "PLATFORM_FEE") return false;
+      if (typeFilter === "REFUND_DEBIT" && category !== "REFUND_DEBIT") return false;
+      if (typeFilter === "SETTLEMENT_PAYOUT" && category !== "SETTLEMENT_PAYOUT") return false;
 
       if (!matchesDateFilter(entry.createdAt, dateFilter)) return false;
 
@@ -239,6 +271,7 @@ export default function LedgerPage() {
     const headers = [
       "Entry ID",
       "Payment Reference",
+      "Settlement Reference",
       "Type",
       "Category",
       "Amount (Major)",
@@ -261,6 +294,7 @@ export default function LedgerPage() {
         return [
           entry._id,
           paymentRefId,
+          entry.settlementId || "",
           entry.type,
           category,
           signedMajor.toFixed(2),
@@ -377,7 +411,10 @@ export default function LedgerPage() {
               <input
                 type="text"
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(1);
+                }}
                 placeholder="Search by ID, email, or description…"
                 aria-label="Search ledger transactions"
                 className="h-9 w-full rounded-lg border border-fin-border bg-fin-card pl-9 pr-8 text-xs text-fin-primary placeholder:text-fin-muted focus:border-[#A855F7] focus:outline-none focus:ring-2 focus:ring-[#A855F7]/20"
@@ -385,7 +422,10 @@ export default function LedgerPage() {
               {search && (
                 <button
                   type="button"
-                  onClick={() => setSearch("")}
+                  onClick={() => {
+                    setSearch("");
+                    setPage(1);
+                  }}
                   aria-label="Clear search"
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 text-fin-muted hover:text-fin-primary"
                 >
@@ -400,7 +440,10 @@ export default function LedgerPage() {
                 compact
                 icon={Calendar}
                 value={dateFilter}
-                onChange={(e) => setDateFilter(e.target.value)}
+                onChange={(e) => {
+                  setDateFilter(e.target.value);
+                  setPage(1);
+                }}
                 aria-label="Filter by date range"
                 className="w-auto"
               >
@@ -431,7 +474,10 @@ export default function LedgerPage() {
                 <button
                   key={filter.id}
                   type="button"
-                  onClick={() => setTypeFilter(filter.id)}
+                  onClick={() => {
+                    setTypeFilter(filter.id);
+                    setPage(1);
+                  }}
                   className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors ${
                     active
                       ? "border-[#A855F7]/50 bg-[#F0E7FF] text-[#8B3DFA] dark:border-[#A855F7]/50 dark:bg-[#302044] dark:text-[#A855F7]"
@@ -488,8 +534,8 @@ export default function LedgerPage() {
                           <span
                             className={`mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-md border ${
                               isCredit
-                                ? "border-emerald-500/25 bg-emerald-500/10 text-[#34D399]"
-                                : "border-rose-500/25 bg-rose-500/10 text-[#FB7185]"
+                                ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-[#10B981]"
+                                : "border-rose-500/25 bg-rose-500/10 text-rose-600 dark:text-[#FB7185]"
                             }`}
                           >
                             {isCredit ? (
@@ -502,21 +548,42 @@ export default function LedgerPage() {
                             <p className="truncate text-xs font-medium text-fin-primary">
                               {description}
                             </p>
-                            <p className="mt-0.5 font-mono text-[11px] text-fin-muted">
-                              Ref {referenceLabel}
-                            </p>
+                            <div
+                              className="mt-0.5 flex flex-wrap items-center gap-2 font-mono text-[11px] text-fin-muted"
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              {paymentRefId ? (
+                                <Link
+                                  to={`/payments/${encodeURIComponent(paymentRefId)}`}
+                                  className="text-[#8B3DFA] hover:underline dark:text-[#C084FC]"
+                                >
+                                  Pay {shortId(paymentRefId)}
+                                </Link>
+                              ) : entry.settlementId ? (
+                                <Link
+                                  to="/settlements"
+                                  className="text-[#8B3DFA] hover:underline dark:text-[#C084FC]"
+                                >
+                                  Payout {shortId(entry.settlementId)}
+                                </Link>
+                              ) : (
+                                <span>Ref {referenceLabel}</span>
+                              )}
+                            </div>
                           </div>
                         </div>
                         <div className="text-right">
                           <span
                             className={`block text-sm font-bold tabular-nums ${
-                              isCredit ? "text-[#34D399]" : "text-[#FB7185]"
+                              isCredit
+                                ? "text-emerald-700 dark:text-[#10B981]"
+                                : "text-rose-600 dark:text-[#FB7185]"
                             }`}
                           >
                             {isCredit ? "+" : "-"}
                             {formatMoney(entry.amount, entry.currency)}
                           </span>
-                          <span className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-medium text-[#34D399]">
+                          <span className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-medium text-emerald-700 dark:text-[#10B981]">
                             <CheckCircle2 className="h-2.5 w-2.5" /> Posted
                           </span>
                         </div>
@@ -583,8 +650,8 @@ export default function LedgerPage() {
                               <span
                                 className={`mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg border ${
                                   isCredit
-                                    ? "border-emerald-500/25 bg-emerald-500/10 text-[#34D399]"
-                                    : "border-rose-500/25 bg-rose-500/10 text-[#FB7185]"
+                                    ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-[#10B981]"
+                                    : "border-rose-500/25 bg-rose-500/10 text-rose-600 dark:text-[#FB7185]"
                                 }`}
                               >
                                 {isCredit ? (
@@ -598,17 +665,37 @@ export default function LedgerPage() {
                                   {description}
                                 </p>
                                 <div
-                                  className="mt-0.5 flex items-center gap-1.5"
+                                  className="mt-0.5 flex flex-wrap items-center gap-1.5"
                                   onClick={(e) => e.stopPropagation()}
                                 >
-                                  <span className="font-mono text-[11px] text-fin-muted">
-                                    Ref {referenceLabel}
-                                  </span>
-                                  {paymentRefId && (
+                                  {paymentRefId ? (
+                                    <Link
+                                      to={`/payments/${encodeURIComponent(paymentRefId)}`}
+                                      className="font-mono text-[11px] text-[#8B3DFA] hover:underline dark:text-[#C084FC]"
+                                    >
+                                      Pay {shortId(paymentRefId)}
+                                    </Link>
+                                  ) : entry.settlementId ? (
+                                    <Link
+                                      to="/settlements"
+                                      className="font-mono text-[11px] text-[#8B3DFA] hover:underline dark:text-[#C084FC]"
+                                    >
+                                      Payout {shortId(entry.settlementId)}
+                                    </Link>
+                                  ) : (
+                                    <span className="font-mono text-[11px] text-fin-muted">
+                                      Ref {referenceLabel}
+                                    </span>
+                                  )}
+                                  {(paymentRefId || entry.settlementId) && (
                                     <CopyButton
-                                      value={String(paymentRefId)}
+                                      value={String(paymentRefId || entry.settlementId)}
                                       showLabel={false}
-                                      label="Copy payment reference"
+                                      label={
+                                        paymentRefId
+                                          ? "Copy payment reference"
+                                          : "Copy settlement reference"
+                                      }
                                     />
                                   )}
                                 </div>
@@ -626,14 +713,16 @@ export default function LedgerPage() {
                             </div>
                           </td>
                           <td className="whitespace-nowrap px-5 py-3.5">
-                            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-[#34D399]">
+                            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-[#10B981]">
                               <CheckCircle2 className="h-3 w-3" />
                               Posted
                             </span>
                           </td>
                           <td
                             className={`whitespace-nowrap px-5 py-3.5 text-right text-xs font-bold tabular-nums ${
-                              isCredit ? "text-[#34D399]" : "text-[#FB7185]"
+                              isCredit
+                                ? "text-emerald-700 dark:text-[#10B981]"
+                                : "text-rose-600 dark:text-[#FB7185]"
                             }`}
                           >
                             {isCredit ? "+" : "-"}

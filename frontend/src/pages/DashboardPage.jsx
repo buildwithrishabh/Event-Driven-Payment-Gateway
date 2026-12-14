@@ -374,7 +374,7 @@ function StatusBadge({ loading, ok }) {
         loading
           ? "border-fin-border bg-fin-inset text-fin-secondary"
           : ok
-            ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#34D399]"
+            ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#10B981]"
             : "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-[#FB7185]"
       }`}
     >
@@ -383,7 +383,7 @@ function StatusBadge({ loading, ok }) {
           loading
             ? "bg-fin-muted"
             : ok
-              ? "bg-emerald-500 dark:bg-[#34D399]"
+              ? "bg-emerald-500 dark:bg-[#10B981]"
               : "bg-rose-500 dark:bg-[#FB7185]"
         }`}
       />

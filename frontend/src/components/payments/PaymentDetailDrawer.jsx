@@ -2,14 +2,18 @@ import { useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import {
+  CheckCircle2,
+  Clock,
   CreditCard,
   ExternalLink,
+  Maximize2,
   RotateCcw,
   ShieldCheck,
   User,
   X,
+  XCircle,
 } from "lucide-react";
-import { getRefunds } from "../../lib/api.js";
+import { getPaymentRefunds } from "../../lib/api.js";
 import {
   PAYMENT_REFUND_STATUS_STYLES,
   PAYMENT_STATUS_STYLES,
@@ -44,21 +48,18 @@ export default function PaymentDetailDrawer({ payment, onClose, onRefund }) {
   }, [payment, onClose]);
 
   const refundsFetch = useFetch(
-    () => getRefunds(accessToken, { search: paymentId, limit: 20 }),
+    () => getPaymentRefunds(paymentId, accessToken),
     [accessToken, paymentId],
     { enabled: Boolean(payment && accessToken && paymentId) },
   );
 
   const refundHistory = useMemo(() => {
-    const list = refundsFetch.data?.data || [];
-    return list.filter((r) => {
-      const rPayId =
-        typeof r.paymentId === "object" && r.paymentId !== null
-          ? r.paymentId._id
-          : r.paymentId;
-      return String(rPayId || "") === String(paymentId);
-    });
-  }, [refundsFetch.data, paymentId]);
+    const list =
+      refundsFetch.data?.refunds ||
+      refundsFetch.data?.data ||
+      (Array.isArray(refundsFetch.data) ? refundsFetch.data : []);
+    return list;
+  }, [refundsFetch.data]);
 
   if (!payment) return null;
 
@@ -199,7 +200,7 @@ export default function PaymentDetailDrawer({ payment, onClose, onRefund }) {
                 </InfoRow>
                 {canRefund && (
                   <InfoRow label="Refundable Remaining">
-                    <span className="text-xs font-semibold text-emerald-700 dark:text-[#34D399] tabular-nums">
+                    <span className="text-xs font-semibold text-emerald-700 dark:text-[#10B981] tabular-nums">
                       {formatMoney(refundableRemaining, payment.currency)}
                     </span>
                   </InfoRow>
@@ -284,6 +285,46 @@ export default function PaymentDetailDrawer({ payment, onClose, onRefund }) {
             </div>
           </section>
 
+          {/* Payment Lifecycle */}
+          <section aria-label="Payment lifecycle">
+            <div className="mb-2 flex items-center gap-1.5">
+              <Clock className="h-3.5 w-3.5 text-fin-muted" />
+              <h3 className="text-[11px] font-semibold uppercase tracking-wider text-fin-muted">
+                Lifecycle
+              </h3>
+            </div>
+            <div className="rounded-xl border border-fin-border bg-fin-card p-3.5">
+              <ol className="space-y-2.5 text-xs">
+                <li className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-fin-primary font-medium">
+                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-[#10B981]" />
+                    Order Created
+                  </span>
+                  <span className="text-[11px] text-fin-muted">
+                    {formatDateTime(payment.createdAt)}
+                  </span>
+                </li>
+                <li className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-fin-primary font-medium">
+                    {payment.status === "SUCCEEDED" ? (
+                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-[#10B981]" />
+                    ) : payment.status === "FAILED" || payment.status === "CANCELLED" ? (
+                      <XCircle className="h-3.5 w-3.5 text-rose-600 dark:text-[#FB7185]" />
+                    ) : (
+                      <Clock className="h-3.5 w-3.5 text-[#8B3DFA] dark:text-[#A855F7]" />
+                    )}
+                    {pStatus.label}
+                  </span>
+                  {payment.updatedAt && (
+                    <span className="text-[11px] text-fin-muted">
+                      {formatDateTime(payment.updatedAt)}
+                    </span>
+                  )}
+                </li>
+              </ol>
+            </div>
+          </section>
+
           {/* Refund History */}
           <section aria-label="Refund history">
             <div className="mb-2 flex items-center gap-1.5">
@@ -352,10 +393,18 @@ export default function PaymentDetailDrawer({ payment, onClose, onRefund }) {
             <span />
           )}
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              to={`/payments/${encodeURIComponent(paymentId)}`}
+              onClick={onClose}
+              className={buttonClassName({ variant: "secondary", size: "sm" })}
+            >
+              <Maximize2 className="h-3.5 w-3.5" />
+              Open Full Details
+            </Link>
             {(payment.status === "CREATED" || payment.status === "PROCESSING") && (
               <Link
-                to={`/checkout/${paymentId}`}
+                to={`/checkout/${encodeURIComponent(paymentId)}`}
                 target="_blank"
                 rel="noreferrer"
                 className={buttonClassName({ variant: "primary", size: "sm" })}
@@ -367,7 +416,7 @@ export default function PaymentDetailDrawer({ payment, onClose, onRefund }) {
             <button
               type="button"
               onClick={onClose}
-              className={buttonClassName({ variant: "secondary", size: "sm" })}
+              className={buttonClassName({ variant: "ghost", size: "sm" })}
             >
               Close
             </button>

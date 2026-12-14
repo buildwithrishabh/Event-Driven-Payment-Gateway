@@ -164,7 +164,24 @@ export const listRefundsQuerySchema = z.object({
    ========================================================================== */
 
 export const listLedgerEntriesQuerySchema = z.object({
-  query: paginationQuerySchema,
+  query: z.object({
+    page: z.coerce.number().int().min(1, "page must be >= 1").default(1),
+    limit: z.coerce.number().int().min(1, "limit must be >= 1").max(50, "limit must be <= 50").default(20),
+    paymentId: objectIdSchema.optional(),
+    type: z.enum(["CREDIT", "DEBIT"]).optional(),
+    category: z
+      .enum([
+        "PAYMENT_CREDIT",
+        "PLATFORM_FEE",
+        "REFUND_DEBIT",
+        "SETTLEMENT_PAYOUT",
+        "SETTLEMENT_REVERSAL",
+      ])
+      .optional(),
+    startDate: z.string().datetime().optional(),
+    endDate: z.string().datetime().optional(),
+    search: z.string().trim().max(100).optional(),
+  }),
 });
 
 /* ==========================================================================
@@ -194,3 +211,5 @@ export const verifyCheckoutSchema = z.object({
       .min(1, "razorpaySignature is required"),
   }),
 });
+
+

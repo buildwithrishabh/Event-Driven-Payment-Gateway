@@ -95,7 +95,11 @@ export async function recordDebit(
 }
 
 // Calculate current available balance using MongoDB Aggregation Pipeline
-export async function getBalance(merchantId, currency = "INR" , { session } = {}) {
+export async function getBalance(
+  merchantId,
+  currency = "INR",
+  { session } = {},
+) {
   const pipeline = [
     {
       $match: {
@@ -139,19 +143,55 @@ export async function getBalance(merchantId, currency = "INR" , { session } = {}
 
 export async function getLedgerEntries(
   merchantId,
-  { page = 1, limit = 20 } = {},
+  {
+    page = 1,
+    limit = 20,
+    paymentId,
+    type,
+    category,
+    startDate,
+    endDate,
+    search,
+  } = {},
 ) {
   const pageNum = Math.max(1, parseInt(page, 10));
   const limitNum = Math.min(50, Math.max(1, parseInt(limit, 10)));
   const skip = (pageNum - 1) * limitNum;
+
+  const filter = { merchantId };
+  if (paymentId) filter.paymentId = paymentId;
+  if (type) filter.type = type;
+  if (category) filter.category = category;
+
+  if (startDate || endDate) {
+    filter.createdAt = {};
+    if (startDate) filter.createdAt.$gte = new Date(startDate);
+    if (endDate) filter.createdAt.$lte = new Date(endDate);
+  }
+
+  if (search) {
+    const escaped = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const regex = new RegExp(escaped, "i");
+    const orConditions = [{ description: regex }];
+    if (mongoose.Types.ObjectId.isValid(search)) {
+      orConditions.push(
+        { _id: search },
+        { paymentId: search },
+        { settlementId: search },
+      );
+    }
+
+    filter.$or = orConditions;
+  }
+
   const [entries, total] = await Promise.all([
-    LedgerEntry.find({ merchantId })
+    LedgerEntry.find(filter)
       .populate("paymentId", "customerEmail status")
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limitNum)
       .lean(),
-    LedgerEntry.countDocuments({ merchantId }),
+    LedgerEntry.countDocuments(filter),
   ]);
   return {
     data: entries,

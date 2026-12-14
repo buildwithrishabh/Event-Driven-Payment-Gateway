@@ -310,7 +310,7 @@ export default function LedgerEntryDrawer({
                       <span
                         className={`shrink-0 text-xs font-bold tabular-nums ${
                           relIsCredit
-                            ? "text-emerald-700 dark:text-[#34D399]"
+                            ? "text-emerald-700 dark:text-[#10B981]"
                             : "text-rose-600 dark:text-[#FB7185]"
                         }`}
                       >
@@ -338,15 +338,25 @@ export default function LedgerEntryDrawer({
           >
             Close
           </button>
-          {paymentRefId && (
+          {paymentRefId ? (
             <Link
-              to={`/payments?id=${encodeURIComponent(paymentRefId)}`}
+              to={`/payments/${encodeURIComponent(paymentRefId)}`}
+              onClick={onClose}
               className={buttonClassName({ variant: "primary", size: "sm" })}
             >
               View payment
               <ExternalLink className="h-3.5 w-3.5" />
             </Link>
-          )}
+          ) : entry.settlementId ? (
+            <Link
+              to="/settlements"
+              onClick={onClose}
+              className={buttonClassName({ variant: "primary", size: "sm" })}
+            >
+              View settlements
+              <ExternalLink className="h-3.5 w-3.5" />
+            </Link>
+          ) : null}
         </footer>
       </aside>
     </div>,
