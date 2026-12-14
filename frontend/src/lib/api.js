@@ -416,12 +416,14 @@ export function getSettlements(accessToken, params = {}) {
  * POST /v1/settlements — request a payout from available balance.
  * @param {string} accessToken
  * @param {{ amount?: number }} [payload]
+ * @param {string} [idempotencyKey]
  */
-export function requestSettlement(accessToken, payload = {}) {
+export function requestSettlement(accessToken, payload = {}, idempotencyKey) {
   return request("/v1/settlements", {
     method: "POST",
     accessToken,
     body: payload,
+    idempotencyKey,
   });
 }
 

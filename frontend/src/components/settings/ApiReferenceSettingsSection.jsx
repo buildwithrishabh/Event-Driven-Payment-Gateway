@@ -5,21 +5,23 @@ import { IMPLEMENTED_ENDPOINTS, PLANNED_ENDPOINTS } from "../../lib/constants.js
 import CopyButton from "../ui/CopyButton.jsx";
 
 const METHODS = {
-  GET: "border-sky-500/25 bg-sky-500/10 text-[#38BDF8]",
-  POST: "border-emerald-500/25 bg-emerald-500/10 text-[#34D399]",
-  PATCH: "border-amber-500/25 bg-amber-500/10 text-[#FBBF24]",
-  DELETE: "border-rose-500/25 bg-rose-500/10 text-[#FB7185]",
+  GET: "border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-500/25 dark:bg-sky-500/10 dark:text-[#38BDF8]",
+  POST: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#34D399]",
+  PATCH: "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-[#FBBF24]",
+  DELETE: "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-[#FB7185]",
 };
 
 const RESPONSE_EXAMPLES = {
   "GET /health": `{
-  "status": "ok",
-  "redis": "connected"
+  "status": "OK",
+  "service": { "api": "UP", "redis": "OK", "mongodb": "OK" }
 }`,
-  "POST /v1/merchants": `{
-  "merchantId": "67114a...",
-  "apiKey": "key_live_...",
-  "webhookSecret": "whsec_..."
+  "POST /v1/auth/register": `{
+  "message": "Registration successful. Please check your email to verify your account."
+}`,
+  "POST /v1/auth/login": `{
+  "accessToken": "<JWT_ACCESS_TOKEN>",
+  "merchant": { "merchantId": "67114a...", "email": "ops@kaveri.in", "role": "MERCHANT" }
 }`,
   "GET /v1/merchants/me": `{
   "merchant": {
@@ -35,6 +37,10 @@ const RESPONSE_EXAMPLES = {
   "status": "CREATED",
   "amount": 2500,
   "currency": "INR"
+}`,
+  "POST /v1/payments/verify": `{
+  "success": true,
+  "status": "SUCCEEDED"
 }`,
   "GET /v1/payments": `{
   "data": [ ... ],
@@ -55,9 +61,26 @@ const RESPONSE_EXAMPLES = {
 }`,
   "GET /v1/ledger/entries": `{
   "data": [
-    { "_id": "6711...", "type": "CREDIT", "amount": 249900, "currency": "INR" }
+    { "_id": "6711...", "type": "CREDIT", "category": "PAYMENT_CREDIT", "amount": 249900, "currency": "INR" }
   ],
   "pagination": { "page": 1, "limit": 20, "total": 12, "totalPages": 1 }
+}`,
+  "GET /v1/ledger/analytics": `{
+  "days": 30,
+  "paymentStats": [ ... ],
+  "dailyLedger": [ ... ]
+}`,
+  "POST /v1/settlements": `{
+  "settlement": {
+    "_id": "67118c...",
+    "amount": 10000,
+    "currency": "INR",
+    "status": "PENDING"
+  }
+}`,
+  "GET /v1/settlements": `{
+  "data": [ ... ],
+  "pagination": { "page": 1, "limit": 20, "total": 3, "totalPages": 1 }
 }`,
   "POST /v1/refunds": `{
   "refundId": "67115b...",
@@ -86,8 +109,10 @@ const RESPONSE_EXAMPLES = {
 };
 
 function categorizeEndpoint(path) {
+  if (path.includes("/auth")) return "Auth";
   if (path.includes("/payments")) return "Payments";
   if (path.includes("/refunds")) return "Refunds";
+  if (path.includes("/settlements")) return "Settlements";
   if (path.includes("/ledger")) return "Ledger";
   if (path.includes("/webhooks")) return "Webhooks";
   return "System & Merchant";

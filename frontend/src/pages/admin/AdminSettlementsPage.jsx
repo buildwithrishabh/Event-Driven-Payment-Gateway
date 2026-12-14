@@ -16,6 +16,7 @@ import AlertBanner from "../../components/ui/AlertBanner.jsx";
 import EmptyState from "../../components/ui/EmptyState.jsx";
 import Pagination from "../../components/ui/Pagination.jsx";
 import CopyButton from "../../components/ui/CopyButton.jsx";
+import DataTable from "../../components/ui/DataTable.jsx";
 import Input from "../../components/ui/Input.jsx";
 import ConfirmationModal from "../../components/ui/ConfirmationModal.jsx";
 import { Card, CardBody, CardHeader } from "../../components/ui/Card.jsx";
@@ -153,93 +154,172 @@ export default function AdminSettlementsPage() {
             </div>
           ) : rows.length ? (
             <>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead>
-                    <tr className="border-b border-fin-border bg-fin-inset/40 text-[11px] font-semibold uppercase tracking-wider text-fin-muted">
-                      <th className="px-5 py-3">Settlement</th>
-                      <th className="px-5 py-3">Merchant</th>
-                      <th className="px-5 py-3 text-right">Amount</th>
-                      <th className="px-5 py-3">Status</th>
-                      <th className="px-5 py-3">Payout Ref</th>
-                      <th className="px-5 py-3">Requested</th>
-                      <th className="px-5 py-3 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-fin-border">
-                    {rows.map((s) => {
+              <DataTable
+                rows={rows}
+                keyExtractor={(s) => s._id}
+                columns={[
+                  {
+                    key: "id",
+                    label: "Settlement",
+                    render: (s) => (
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-mono text-xs font-semibold text-fin-primary">
+                          {shortId(s._id)}
+                        </span>
+                        <CopyButton value={String(s._id)} showLabel={false} label="Copy ID" />
+                      </div>
+                    ),
+                  },
+                  {
+                    key: "merchant",
+                    label: "Merchant",
+                    render: (s) => (
+                      <div>
+                        <p className="text-xs font-semibold text-fin-primary">
+                          {s.merchant?.name || "—"}
+                        </p>
+                        <p className="text-[11px] text-fin-muted">
+                          {s.merchant?.bankAccount
+                            ? `${s.merchant.bankAccount.ifsc} · ••••${s.merchant.bankAccount.accountNumberLast4}`
+                            : s.merchant?.email || "—"}
+                        </p>
+                      </div>
+                    ),
+                  },
+                  {
+                    key: "amount",
+                    label: "Amount",
+                    align: "right",
+                    cellClassName: "whitespace-nowrap text-xs font-bold text-fin-primary",
+                    render: (s) => formatMoney(s.amount, s.currency),
+                  },
+                  {
+                    key: "status",
+                    label: "Status",
+                    render: (s) => {
                       const st = statusStyle(SETTLEMENT_STATUS_STYLES, s.status);
+                      return (
+                        <div>
+                          <span className={`chip ${st.className}`}>{st.label}</span>
+                          {s.failureReason && (
+                            <p className="mt-1 text-[11px] text-rose-600 dark:text-[#FB7185]">
+                              {s.failureReason}
+                            </p>
+                          )}
+                        </div>
+                      );
+                    },
+                  },
+                  {
+                    key: "payoutRef",
+                    label: "Payout Ref",
+                    cellClassName: "font-mono text-xs text-fin-secondary",
+                    render: (s) => s.processorPayoutId || <span className="text-fin-muted">—</span>,
+                  },
+                  {
+                    key: "createdAt",
+                    label: "Requested",
+                    cellClassName: "whitespace-nowrap text-xs text-fin-muted",
+                    render: (s) => formatDateTime(s.createdAt),
+                  },
+                  {
+                    key: "actions",
+                    label: "Actions",
+                    align: "right",
+                    render: (s) => {
                       const canApprove = s.status === "PENDING";
                       const canFail = s.status === "PENDING" || s.status === "PROCESSING";
                       const isBusy = busyId === s._id;
-
                       return (
-                        <tr key={s._id} className="hover:bg-fin-inset/60 transition-colors">
-                          <td className="px-5 py-3.5">
-                            <div className="flex items-center gap-1.5">
-                              <span className="font-mono font-semibold text-fin-primary">
-                                {shortId(s._id)}
-                              </span>
-                              <CopyButton value={String(s._id)} showLabel={false} label="Copy ID" />
-                            </div>
-                          </td>
-                          <td className="px-5 py-3.5">
-                            <p className="font-semibold text-fin-primary">
-                              {s.merchant?.name || "—"}
-                            </p>
-                            <p className="text-[11px] text-fin-muted">
-                              {s.merchant?.bankAccount
-                                ? `${s.merchant.bankAccount.ifsc} · ••••${s.merchant.bankAccount.accountNumberLast4}`
-                                : s.merchant?.email || "—"}
-                            </p>
-                          </td>
-                          <td className="whitespace-nowrap px-5 py-3.5 text-right font-bold text-fin-primary tabular-nums">
-                            {formatMoney(s.amount, s.currency)}
-                          </td>
-                          <td className="px-5 py-3.5">
-                            <span className={`chip ${st.className}`}>{st.label}</span>
-                            {s.failureReason && (
-                              <p className="mt-1 text-[11px] text-rose-600 dark:text-[#FB7185]">
-                                {s.failureReason}
-                              </p>
-                            )}
-                          </td>
-                          <td className="px-5 py-3.5 font-mono text-fin-secondary">
-                            {s.processorPayoutId || <span className="text-fin-muted">—</span>}
-                          </td>
-                          <td className="whitespace-nowrap px-5 py-3.5 text-fin-muted">
-                            {formatDateTime(s.createdAt)}
-                          </td>
-                          <td className="px-5 py-3.5 text-right">
-                            <div className="inline-flex items-center justify-end gap-1.5">
-                              {canApprove && (
-                                <Button
-                                  size="sm"
-                                  variant="success"
-                                  disabled={isBusy}
-                                  onClick={() => setModal({ type: "approve", settlement: s })}
-                                >
-                                  Approve
-                                </Button>
-                              )}
-                              {canFail && (
-                                <Button
-                                  size="sm"
-                                  variant="danger"
-                                  disabled={isBusy}
-                                  onClick={() => setModal({ type: "fail", settlement: s })}
-                                >
-                                  Fail &amp; Reverse
-                                </Button>
-                              )}
-                            </div>
-                          </td>
-                        </tr>
+                        <div className="inline-flex items-center justify-end gap-1.5">
+                          {canApprove && (
+                            <Button
+                              size="sm"
+                              variant="success"
+                              disabled={isBusy}
+                              onClick={() => setModal({ type: "approve", settlement: s })}
+                            >
+                              Approve
+                            </Button>
+                          )}
+                          {canFail && (
+                            <Button
+                              size="sm"
+                              variant="danger"
+                              disabled={isBusy}
+                              onClick={() => setModal({ type: "fail", settlement: s })}
+                            >
+                              Fail &amp; Reverse
+                            </Button>
+                          )}
+                        </div>
                       );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+                    },
+                  },
+                ]}
+                renderMobileCard={(s) => {
+                  const st = statusStyle(SETTLEMENT_STATUS_STYLES, s.status);
+                  const canApprove = s.status === "PENDING";
+                  const canFail = s.status === "PENDING" || s.status === "PROCESSING";
+                  const isBusy = busyId === s._id;
+                  return (
+                    <div className="space-y-3">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <span className="font-mono text-xs font-semibold text-fin-primary">
+                              {shortId(s._id)}
+                            </span>
+                            <CopyButton value={String(s._id)} showLabel={false} label="Copy ID" />
+                          </div>
+                          <p className="mt-1 truncate text-xs font-semibold text-fin-primary">
+                            {s.merchant?.name || "—"}
+                          </p>
+                          <p className="truncate text-[11px] text-fin-muted">
+                            {s.merchant?.bankAccount
+                              ? `${s.merchant.bankAccount.ifsc} · ••••${s.merchant.bankAccount.accountNumberLast4}`
+                              : s.merchant?.email || "—"}
+                          </p>
+                        </div>
+                        <span className="shrink-0 text-sm font-bold text-fin-primary tabular-nums">
+                          {formatMoney(s.amount, s.currency)}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span className={`chip ${st.className}`}>{st.label}</span>
+                        <span className="text-[11px] text-fin-muted">{formatDateTime(s.createdAt)}</span>
+                      </div>
+                      {s.failureReason && (
+                        <p className="text-[11px] text-rose-600 dark:text-[#FB7185]">{s.failureReason}</p>
+                      )}
+                      {(canApprove || canFail) && (
+                        <div className="flex flex-wrap items-center gap-2 pt-1">
+                          {canApprove && (
+                            <Button
+                              size="sm"
+                              variant="success"
+                              disabled={isBusy}
+                              onClick={() => setModal({ type: "approve", settlement: s })}
+                            >
+                              Approve
+                            </Button>
+                          )}
+                          {canFail && (
+                            <Button
+                              size="sm"
+                              variant="danger"
+                              disabled={isBusy}
+                              onClick={() => setModal({ type: "fail", settlement: s })}
+                            >
+                              Fail &amp; Reverse
+                            </Button>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                }}
+              />
               <Pagination
                 page={pagination.page}
                 totalPages={pagination.totalPages}

@@ -81,6 +81,15 @@ export default function PaymentDetailPage() {
     <div className="animate-fade-in space-y-6">
       <PageHeader
         title="Payment details"
+        breadcrumb={
+          <span className="inline-flex items-center gap-1.5">
+            <Link to="/payments" className="hover:text-fin-primary transition-colors">
+              Payments
+            </Link>
+            <span aria-hidden="true">/</span>
+            <span>Details</span>
+          </span>
+        }
         description={payment ? `Payment reference ${payment._id || id}` : "View payment status, customer info, and refund history."}
         actions={
           <div className="flex flex-wrap items-center gap-2">

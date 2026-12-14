@@ -3,14 +3,16 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight, Landmark, RefreshCw, Search, Wallet, X } from "lucide-react";
 import { getBalance, getSettlements, requestSettlement } from "../lib/api.js";
 import { SETTLEMENT_STATUS_STYLES, statusStyle } from "../lib/constants.js";
-import { formatDateTime, formatMoney, shortId } from "../lib/format.js";
+import { formatDateTime, formatMoney, generateIdempotencyKey, shortId } from "../lib/format.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useToast } from "../context/ToastContext.jsx";
 import { useFetch } from "../hooks/useFetch.js";
 import AlertBanner from "../components/ui/AlertBanner.jsx";
 import Button from "../components/ui/Button.jsx";
 import { Card, CardBody, CardHeader } from "../components/ui/Card.jsx";
+import ConfirmationModal from "../components/ui/ConfirmationModal.jsx";
 import CopyButton from "../components/ui/CopyButton.jsx";
+import DataTable from "../components/ui/DataTable.jsx";
 import EmptyState from "../components/ui/EmptyState.jsx";
 import Input from "../components/ui/Input.jsx";
 import PageHeader from "../components/ui/PageHeader.jsx";
@@ -35,6 +37,7 @@ export default function SettlementsPage() {
   const [amountRupees, setAmountRupees] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState("");
+  const [pendingConfirm, setPendingConfirm] = useState(null); // { amountPaise, idempotencyKey }
 
   const balanceFn = useCallback(() => getBalance(accessToken), [accessToken]);
   const settlementsFn = useCallback(
@@ -71,7 +74,7 @@ export default function SettlementsPage() {
 
   const isKycVerified = merchant?.kycStatus === "VERIFIED";
 
-  async function handleRequestSettlement(e) {
+  function handleRequestSettlement(e) {
     e.preventDefault();
     setFormError("");
 
@@ -89,14 +92,25 @@ export default function SettlementsPage() {
       }
     }
 
+    setPendingConfirm({
+      amountPaise: amountPaise || availablePaise,
+      payload: amountPaise ? { amount: amountPaise } : {},
+      idempotencyKey: generateIdempotencyKey("stl"),
+    });
+  }
+
+  async function confirmSettlementRequest() {
+    if (!pendingConfirm || submitting) return;
     setSubmitting(true);
     try {
       const res = await requestSettlement(
         accessToken,
-        amountPaise ? { amount: amountPaise } : {},
+        pendingConfirm.payload,
+        pendingConfirm.idempotencyKey,
       );
       const created = res?.data?.settlement;
       setAmountRupees("");
+      setPendingConfirm(null);
       toast.success(
         "Settlement requested",
         created?.amount
@@ -107,6 +121,7 @@ export default function SettlementsPage() {
     } catch (err) {
       const msg = err.message || "Settlement request failed.";
       setFormError(msg);
+      setPendingConfirm(null);
       toast.error("Settlement failed", msg);
     } finally {
       setSubmitting(false);
@@ -285,12 +300,80 @@ export default function SettlementsPage() {
             </div>
           ) : filteredRows.length ? (
             <>
-              {/* Mobile Card List */}
-              <div className="divide-y divide-fin-border md:hidden">
-                {filteredRows.map((s) => {
+              <DataTable
+                rows={filteredRows}
+                keyExtractor={(s) => s._id}
+                columns={[
+                  {
+                    key: "id",
+                    label: "Settlement ID",
+                    render: (s) => (
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-mono text-xs font-semibold text-fin-primary">
+                          {shortId(s._id)}
+                        </span>
+                        <CopyButton
+                          value={String(s._id)}
+                          showLabel={false}
+                          label="Copy settlement ID"
+                        />
+                      </div>
+                    ),
+                  },
+                  {
+                    key: "status",
+                    label: "Status",
+                    render: (s) => {
+                      const style = statusStyle(SETTLEMENT_STATUS_STYLES, s.status);
+                      return (
+                        <div>
+                          <span className={`chip ${style.className}`}>{style.label}</span>
+                          {s.failureReason && (
+                            <p className="mt-1 text-[11px] text-rose-600 dark:text-[#FB7185]">
+                              {s.failureReason}
+                            </p>
+                          )}
+                        </div>
+                      );
+                    },
+                  },
+                  {
+                    key: "amount",
+                    label: "Amount",
+                    align: "right",
+                    cellClassName: "whitespace-nowrap text-xs font-bold text-fin-primary",
+                    render: (s) => formatMoney(s.amount, s.currency),
+                  },
+                  {
+                    key: "payoutRef",
+                    label: "Payout Reference",
+                    render: (s) =>
+                      s.processorPayoutId ? (
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-mono text-xs text-fin-secondary">
+                            {s.processorPayoutId}
+                          </span>
+                          <CopyButton
+                            value={s.processorPayoutId}
+                            showLabel={false}
+                            label="Copy payout reference"
+                          />
+                        </div>
+                      ) : (
+                        <span className="text-xs text-fin-muted">—</span>
+                      ),
+                  },
+                  {
+                    key: "createdAt",
+                    label: "Requested At",
+                    cellClassName: "whitespace-nowrap text-xs text-fin-secondary",
+                    render: (s) => formatDateTime(s.createdAt),
+                  },
+                ]}
+                renderMobileCard={(s) => {
                   const style = statusStyle(SETTLEMENT_STATUS_STYLES, s.status);
                   return (
-                    <div key={s._id} className="space-y-2.5 p-4">
+                    <div className="space-y-2.5">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5">
@@ -320,7 +403,6 @@ export default function SettlementsPage() {
                           {formatMoney(s.amount, s.currency)}
                         </span>
                       </div>
-
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                         <span className={`chip ${style.className}`}>{style.label}</span>
                         <span className="text-[11px] text-fin-muted">
@@ -332,72 +414,8 @@ export default function SettlementsPage() {
                       )}
                     </div>
                   );
-                })}
-              </div>
-
-              {/* Desktop Table */}
-              <div className="hidden overflow-x-auto md:block">
-                <table className="w-full text-left">
-                  <thead>
-                    <tr className="border-b border-fin-border bg-fin-inset/20 text-[11px] uppercase tracking-wider text-fin-muted">
-                      <th className="px-5 py-3 font-semibold">Settlement ID</th>
-                      <th className="px-5 py-3 font-semibold">Status</th>
-                      <th className="px-5 py-3 text-right font-semibold">Amount</th>
-                      <th className="px-5 py-3 font-semibold">Payout Reference</th>
-                      <th className="px-5 py-3 font-semibold">Requested At</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-fin-border">
-                    {filteredRows.map((s) => {
-                      const style = statusStyle(SETTLEMENT_STATUS_STYLES, s.status);
-                      return (
-                        <tr key={s._id} className="transition-colors hover:bg-fin-navActive/40">
-                          <td className="px-5 py-3.5">
-                            <div className="flex items-center gap-1.5">
-                              <span className="font-mono text-xs font-semibold text-fin-primary">
-                                {shortId(s._id)}
-                              </span>
-                              <CopyButton
-                                value={String(s._id)}
-                                showLabel={false}
-                                label="Copy settlement ID"
-                              />
-                            </div>
-                          </td>
-                          <td className="px-5 py-3.5">
-                            <span className={`chip ${style.className}`}>{style.label}</span>
-                            {s.failureReason && (
-                              <p className="mt-1 text-[11px] text-rose-600 dark:text-[#FB7185]">{s.failureReason}</p>
-                            )}
-                          </td>
-                          <td className="whitespace-nowrap px-5 py-3.5 text-right text-xs font-bold text-fin-primary tabular-nums">
-                            {formatMoney(s.amount, s.currency)}
-                          </td>
-                          <td className="px-5 py-3.5">
-                            {s.processorPayoutId ? (
-                              <div className="flex items-center gap-1.5">
-                                <span className="font-mono text-xs text-fin-secondary">
-                                  {s.processorPayoutId}
-                                </span>
-                                <CopyButton
-                                  value={s.processorPayoutId}
-                                  showLabel={false}
-                                  label="Copy payout reference"
-                                />
-                              </div>
-                            ) : (
-                              <span className="text-xs text-fin-muted">—</span>
-                            )}
-                          </td>
-                          <td className="whitespace-nowrap px-5 py-3.5 text-xs text-fin-secondary">
-                            {formatDateTime(s.createdAt)}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+                }}
+              />
 
               <Pagination
                 page={pagination.page}
@@ -435,6 +453,23 @@ export default function SettlementsPage() {
           )}
         </CardBody>
       </Card>
+
+      <ConfirmationModal
+        isOpen={Boolean(pendingConfirm)}
+        onClose={() => {
+          if (!submitting) setPendingConfirm(null);
+        }}
+        onConfirm={confirmSettlementRequest}
+        title="Confirm Settlement Payout"
+        description={
+          pendingConfirm
+            ? `Reserve ${formatMoney(pendingConfirm.amountPaise, currency)} from your available ledger balance for bank transfer?`
+            : ""
+        }
+        confirmLabel="Request Settlement"
+        variant="primary"
+        loading={submitting}
+      />
     </div>
   );
 }
