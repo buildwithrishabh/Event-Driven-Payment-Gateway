@@ -21,7 +21,7 @@ const ICON_WRAP = {
   success: "bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20",
   error: "bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-500/10 dark:text-rose-400 dark:border-rose-500/20",
   warning: "bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/20",
-  info: "bg-[#EFF6FF] text-[#2563EB] border border-[#3B82F6]/35 dark:bg-[#3B82F6]/15 dark:text-[#3B82F6] dark:border-[#3B82F6]/30",
+  info: "bg-[#F0E7FF] text-[#8B3DFA] border border-[#A855F7]/35 dark:bg-[#A855F7]/15 dark:text-[#A855F7] dark:border-[#A855F7]/30",
 };
 
 export function ToastProvider({ children }) {

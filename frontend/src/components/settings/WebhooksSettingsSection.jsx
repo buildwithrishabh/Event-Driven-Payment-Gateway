@@ -92,7 +92,7 @@ export default function WebhooksSettingsSection() {
       <section aria-labelledby="outbound-webhook-heading" className="space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-fin-border pb-3">
           <div className="flex items-start gap-2.5">
-            <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-md border border-fin-border bg-fin-inset text-[#3B82F6]">
+            <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-md border border-fin-border bg-fin-inset text-[#A855F7]">
               <ArrowUpFromLine className="h-3.5 w-3.5" />
             </span>
             <div>
@@ -153,7 +153,7 @@ export default function WebhooksSettingsSection() {
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="rounded-lg border border-fin-border bg-fin-inset p-3.5 text-xs space-y-1.5">
             <p className="font-semibold text-fin-primary flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#3B82F6]" />
+              <span className="h-1.5 w-1.5 rounded-full bg-[#A855F7]" />
               Automatic retries
             </p>
             <p className="text-fin-secondary leading-relaxed">
@@ -165,8 +165,8 @@ export default function WebhooksSettingsSection() {
             <p className="font-semibold text-fin-primary">Updates sent</p>
             <p className="text-fin-secondary leading-relaxed">
               Sends alerts for{" "}
-              <code className="font-mono text-[#3B82F6] font-medium">payment.succeeded</code> and{" "}
-              <code className="font-mono text-[#3B82F6] font-medium">payment.failed</code>.
+              <code className="font-mono text-[#A855F7] font-medium">payment.succeeded</code> and{" "}
+              <code className="font-mono text-[#A855F7] font-medium">payment.failed</code>.
             </p>
           </div>
         </div>
@@ -179,7 +179,7 @@ export default function WebhooksSettingsSection() {
           <div className="mt-3 space-y-3 text-xs text-fin-secondary">
             <p className="leading-relaxed">
               Every outbound request includes an HMAC-SHA256 digest in the{" "}
-              <code className="font-mono rounded border border-fin-border bg-fin-card px-1.5 py-0.5 text-[#3B82F6]">
+              <code className="font-mono rounded border border-fin-border bg-fin-card px-1.5 py-0.5 text-[#A855F7]">
                 x-signature
               </code>{" "}
               header. Verify it against your merchant webhook secret before processing.
@@ -240,7 +240,7 @@ export default function WebhooksSettingsSection() {
           </summary>
           <div className="mt-3 text-xs text-fin-secondary leading-relaxed">
             Inbound requests are verified against the raw request body via the{" "}
-            <code className="font-mono rounded border border-fin-border bg-fin-card px-1.5 py-0.5 text-[#3B82F6]">
+            <code className="font-mono rounded border border-fin-border bg-fin-card px-1.5 py-0.5 text-[#A855F7]">
               x-razorpay-signature
             </code>{" "}
             HMAC header before any ledger credit or payment status update is committed.

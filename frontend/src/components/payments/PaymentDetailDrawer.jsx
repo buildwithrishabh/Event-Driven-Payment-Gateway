@@ -98,7 +98,7 @@ export default function PaymentDetailDrawer({ payment, onClose, onRefund }) {
         {/* Header */}
         <div className="flex items-start justify-between gap-3 border-b border-fin-border px-5 py-4">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-fin-border bg-fin-inset text-[#2563EB] dark:text-[#3B82F6]">
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-fin-border bg-fin-inset text-[#8B3DFA] dark:text-[#A855F7]">
               <CreditCard className="h-4 w-4" />
             </span>
             <div className="min-w-0">
@@ -234,7 +234,7 @@ export default function PaymentDetailDrawer({ payment, onClose, onRefund }) {
               <dl className="divide-y divide-fin-border">
                 <InfoRow label="Payment ID">
                   <div className="flex items-center justify-end gap-1.5">
-                    <span className="font-mono text-xs text-[#2563EB] dark:text-[#3B82F6]">
+                    <span className="font-mono text-xs text-[#8B3DFA] dark:text-[#A855F7]">
                       {shortId(paymentId)}
                     </span>
                     <CopyButton

@@ -77,7 +77,7 @@ export const PAYMENT_REFUND_STATUS_STYLES = {
   },
   FULL: {
     label: "Fully Refunded",
-    className: "border-[#3B82F6]/35 bg-[#EFF6FF] text-[#2563EB] dark:border-[#3B82F6]/30 dark:bg-[#3B82F6]/15 dark:text-[#60A5FA]",
+    className: "border-[#A855F7]/35 bg-[#F0E7FF] text-[#8B3DFA] dark:border-[#A855F7]/30 dark:bg-[#A855F7]/15 dark:text-[#C084FC]",
   },
 };
 
@@ -122,7 +122,7 @@ export const LEDGER_CATEGORY_STYLES = {
   },
   SETTLEMENT_REVERSAL: {
     label: "Reversal",
-    className: "border-[#3B82F6]/35 bg-[#EFF6FF] text-[#2563EB] dark:border-[#3B82F6]/30 dark:bg-[#3B82F6]/15 dark:text-[#60A5FA]",
+    className: "border-[#A855F7]/35 bg-[#F0E7FF] text-[#8B3DFA] dark:border-[#A855F7]/30 dark:bg-[#A855F7]/15 dark:text-[#C084FC]",
   },
 };
 

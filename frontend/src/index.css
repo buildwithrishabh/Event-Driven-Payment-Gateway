@@ -6,81 +6,81 @@
   :root {
     color-scheme: light;
 
-    /* ClearLedger Dual-Surface Hybrid — Light Institutional Workspace (Default) */
-    --bg-canvas: #f9fafc;
-    --bg-chrome: #ffffff;
+    /* ClearLedger Finora-Inspired Purple Fintech Design System (Default Light) */
+    --bg-canvas: #f7f5fc;
+    --bg-chrome: #fbfaff;
     --bg-card: #ffffff;
-    --bg-inset: #f1f5f9;
-    --bg-nav-active: #eff6ff;
+    --bg-inset: #f3effa;
+    --bg-nav-active: #f0e7ff;
     --bg-secondary-btn: #ffffff;
-    --border-subtle: #e2e8f0;
-    --border-secondary-btn: #cbd5e1;
-    --accent-primary: #2563eb;
-    --accent-primary-hover: #1d4ed8;
-    --accent-primary-highlight: #3b82f6;
+    --border-subtle: #e9e4f0;
+    --border-secondary-btn: #d8d0e4;
+    --accent-primary: #8b3dfa;
+    --accent-primary-hover: #7c2ae8;
+    --accent-primary-highlight: #a855f7;
     --accent-sage: #059669;
     --accent-gold: #d97706;
-    --text-primary: #0f172a;
-    --text-secondary: #475569;
-    --text-muted: #64748b;
-    --text-secondary-btn: #0f172a;
-    --shadow-card-highlight: 0 1px 2px 0 rgba(15, 23, 42, 0.04), 0 1px 3px 0 rgba(15, 23, 42, 0.02);
-    --glow-cobalt: radial-gradient(ellipse 65% 55% at 50% 0%, rgba(37, 99, 235, 0.07), transparent 72%);
-    --scrollbar-thumb: #cbd5e1;
-    --scrollbar-thumb-hover: #94a3b8;
-    --row-hover: rgba(241, 245, 249, 0.72);
-    --skeleton-base: #e2e8f0;
+    --text-primary: #171323;
+    --text-secondary: #565066;
+    --text-muted: #777286;
+    --text-secondary-btn: #171323;
+    --shadow-card-highlight: 0 1px 2px 0 rgba(23, 19, 35, 0.04), 0 4px 12px -4px rgba(139, 61, 250, 0.05);
+    --glow-cobalt: radial-gradient(ellipse 65% 55% at 50% 0%, rgba(139, 61, 250, 0.08), transparent 72%);
+    --scrollbar-thumb: #d8d0e4;
+    --scrollbar-thumb-hover: #b6abca;
+    --row-hover: rgba(240, 231, 255, 0.45);
+    --skeleton-base: #e9e4f0;
     --skeleton-shine: rgba(255, 255, 255, 0.78);
-    --card-hover-bg: #fcfdff;
-    --focus-ring-offset: #f9fafc;
-    --focus-ring-color: rgba(37, 99, 235, 0.28);
-    --selection-bg: rgba(37, 99, 235, 0.16);
-    --selection-color: #0f172a;
-    --dot-color: rgba(203, 213, 225, 0.5);
-    --chart-grid: #e2e8f0;
-    --chart-axis: #cbd5e1;
-    --chart-label: #64748b;
-    --chart-hover-band: rgba(37, 99, 235, 0.05);
+    --card-hover-bg: #fdfcff;
+    --focus-ring-offset: #f7f5fc;
+    --focus-ring-color: rgba(139, 61, 250, 0.28);
+    --selection-bg: rgba(139, 61, 250, 0.16);
+    --selection-color: #171323;
+    --dot-color: rgba(182, 171, 202, 0.45);
+    --chart-grid: #e9e4f0;
+    --chart-axis: #d8d0e4;
+    --chart-label: #777286;
+    --chart-hover-band: rgba(139, 61, 250, 0.07);
   }
 
   .dark {
     color-scheme: dark;
 
-    /* ClearLedger Dual-Surface Hybrid — Deep Navy Dark Mode */
-    --bg-canvas: #0b1120;
-    --bg-chrome: #0f172a;
-    --bg-card: #111c33;
-    --bg-inset: #0d1526;
-    --bg-nav-active: #172542;
-    --bg-secondary-btn: #16223b;
-    --border-subtle: #1e2d4a;
-    --border-secondary-btn: #2c4066;
-    --accent-primary: #3b82f6;
-    --accent-primary-hover: #60a5fa;
-    --accent-primary-highlight: #60a5fa;
+    /* ClearLedger Rich Black & Violet Dark Design System */
+    --bg-canvas: #0a090e;
+    --bg-chrome: #100e16;
+    --bg-card: #15121d;
+    --bg-inset: #1d1928;
+    --bg-nav-active: #302044;
+    --bg-secondary-btn: #1d1928;
+    --border-subtle: #302a3b;
+    --border-secondary-btn: #423a52;
+    --accent-primary: #a855f7;
+    --accent-primary-hover: #8b5cf6;
+    --accent-primary-highlight: #c084fc;
     --accent-sage: #10b981;
     --accent-gold: #f59e0b;
-    --text-primary: #f1f5f9;
-    --text-secondary: #cbd5e1;
-    --text-muted: #94a3b8;
-    --text-secondary-btn: #f1f5f9;
-    --shadow-card-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.045), 0 10px 26px -12px rgba(2, 6, 23, 0.65);
-    --glow-cobalt: radial-gradient(ellipse 65% 55% at 50% 0%, rgba(59, 130, 246, 0.12), transparent 72%);
-    --scrollbar-thumb: #1e2d4a;
-    --scrollbar-thumb-hover: #2c4066;
-    --row-hover: rgba(59, 130, 246, 0.06);
-    --skeleton-base: rgba(241, 245, 249, 0.06);
-    --skeleton-shine: rgba(241, 245, 249, 0.10);
-    --card-hover-bg: #15223d;
-    --focus-ring-offset: #0b1120;
-    --focus-ring-color: rgba(59, 130, 246, 0.38);
-    --selection-bg: rgba(59, 130, 246, 0.25);
-    --selection-color: #f1f5f9;
-    --dot-color: #1e2d4a;
-    --chart-grid: #1a2742;
-    --chart-axis: #263759;
-    --chart-label: #94a3b8;
-    --chart-hover-band: rgba(59, 130, 246, 0.09);
+    --text-primary: #f8f6fc;
+    --text-secondary: #c4bfd1;
+    --text-muted: #a6a0b3;
+    --text-secondary-btn: #f8f6fc;
+    --shadow-card-highlight: inset 0 1px 0 0 rgba(248, 246, 252, 0.045), 0 12px 28px -12px rgba(0, 0, 0, 0.7);
+    --glow-cobalt: radial-gradient(ellipse 65% 55% at 50% 0%, rgba(168, 85, 247, 0.14), transparent 72%);
+    --scrollbar-thumb: #302a3b;
+    --scrollbar-thumb-hover: #423a52;
+    --row-hover: rgba(168, 85, 247, 0.07);
+    --skeleton-base: rgba(248, 246, 252, 0.06);
+    --skeleton-shine: rgba(248, 246, 252, 0.10);
+    --card-hover-bg: #1d1928;
+    --focus-ring-offset: #0a090e;
+    --focus-ring-color: rgba(168, 85, 247, 0.4);
+    --selection-bg: rgba(168, 85, 247, 0.28);
+    --selection-color: #f8f6fc;
+    --dot-color: #302a3b;
+    --chart-grid: #252031;
+    --chart-axis: #3a3248;
+    --chart-label: #a6a0b3;
+    --chart-hover-band: rgba(168, 85, 247, 0.11);
   }
 
   html {
@@ -232,14 +232,14 @@
   }
 
   .input:focus {
-    border-color: #2563eb;
+    border-color: #8b3dfa;
     outline: none;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    box-shadow: 0 0 0 3px rgba(139, 61, 250, 0.15);
   }
 
   .dark .input:focus {
     border-color: var(--accent-primary);
-    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.24);
+    box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.24);
   }
 
   .input[aria-invalid="true"],
@@ -403,8 +403,8 @@
   .hero-radial-glow {
     background: radial-gradient(
       ellipse 70% 60% at 50% 45%,
-      rgba(37, 99, 235, 0.12) 0%,
-      rgba(59, 130, 246, 0.04) 45%,
+      rgba(139, 61, 250, 0.14) 0%,
+      rgba(168, 85, 247, 0.05) 45%,
       transparent 75%
     );
   }

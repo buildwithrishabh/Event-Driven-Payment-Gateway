@@ -25,26 +25,26 @@ export default {
         ],
       },
       colors: {
-        // Primary product accent — Royal Blue (Dual-Surface Hybrid)
+        // Primary product accent — Finora Purple & Violet
         brand: {
-          50: "rgba(37, 99, 235, 0.08)",
-          100: "rgba(37, 99, 235, 0.14)",
-          200: "rgba(37, 99, 235, 0.24)",
-          300: "#93c5fd",
-          400: "#60a5fa",
-          500: "#3b82f6",
-          600: "#2563eb",
-          700: "#1d4ed8",
-          800: "#1e40af",
-          900: "#1e3a8a",
-          950: "#0b1120",
+          50: "rgba(139, 61, 250, 0.08)",
+          100: "rgba(139, 61, 250, 0.14)",
+          200: "rgba(139, 61, 250, 0.24)",
+          300: "#d8b4fe",
+          400: "#c084fc",
+          500: "#a855f7",
+          600: "#8b3dfa",
+          700: "#7c2ae8",
+          800: "#6b21a8",
+          900: "#581c87",
+          950: "#302044",
         },
         navy: {
-          950: "#0b1120",
-          900: "#0f172a",
-          850: "#111c33",
-          800: "#172542",
-          700: "#1e2d4a",
+          950: "#0a090e",
+          900: "#100e16",
+          850: "#15121d",
+          800: "#1d1928",
+          700: "#302a3b",
         },
         // Premium Neutral Charcoal Palette (Linear / Stripe / Vercel dark theme)
         ink: {
@@ -94,9 +94,9 @@ export default {
         },
       },
       backgroundImage: {
-        "brand-gradient": "linear-gradient(135deg, #2dd4bf 0%, #14b8a6 100%)",
+        "brand-gradient": "linear-gradient(135deg, #8B3DFA 0%, #A855F7 100%)",
         "brand-gradient-soft":
-          "linear-gradient(135deg, rgba(45,212,191,0.12) 0%, rgba(20,184,166,0.06) 100%)",
+          "linear-gradient(135deg, rgba(139,61,250,0.12) 0%, rgba(168,85,247,0.06) 100%)",
         "grid-pattern":
           "linear-gradient(to right, rgba(255,255,255,0.025) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.025) 1px, transparent 1px)",
         "dot-texture": "radial-gradient(var(--dot-color, rgba(203, 213, 225, 0.55)) 1px, transparent 1px)",

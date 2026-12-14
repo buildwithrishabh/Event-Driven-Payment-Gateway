@@ -211,15 +211,15 @@ export default function SearchModal({ isOpen, onClose }) {
             <button
               type="button"
               onClick={handleDirectLookup}
-              className="flex w-full items-center justify-between rounded-lg p-3 text-left bg-[#EFF6FF] border border-[#3B82F6]/35 text-[#2563EB] hover:bg-[#DBEAFE] dark:bg-[#3B82F6]/15 dark:border-[#3B82F6]/30 dark:text-[#60A5FA] dark:hover:bg-[#3B82F6]/20 transition-colors"
+              className="flex w-full items-center justify-between rounded-lg p-3 text-left bg-[#F0E7FF] border border-[#A855F7]/35 text-[#8B3DFA] hover:bg-[#E9D5FF] dark:bg-[#A855F7]/15 dark:border-[#A855F7]/30 dark:text-[#C084FC] dark:hover:bg-[#A855F7]/20 transition-colors"
             >
               <div className="flex items-center gap-2.5">
-                <Search className="h-4 w-4 text-[#2563EB] dark:text-[#3B82F6] shrink-0" />
+                <Search className="h-4 w-4 text-[#8B3DFA] dark:text-[#A855F7] shrink-0" />
                 <span className="text-xs font-medium">
                   Look up payment ID: <strong className="font-mono text-fin-primary">{q}</strong>
                 </span>
               </div>
-              <ArrowRight className="h-4 w-4 text-[#2563EB] dark:text-[#3B82F6]" />
+              <ArrowRight className="h-4 w-4 text-[#8B3DFA] dark:text-[#A855F7]" />
             </button>
           )}
 
@@ -267,7 +267,7 @@ export default function SearchModal({ isOpen, onClose }) {
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-xs font-semibold text-fin-primary group-hover:text-[#2563EB] dark:group-hover:text-[#3B82F6]">
+                          <span className="font-mono text-xs font-semibold text-fin-primary group-hover:text-[#8B3DFA] dark:group-hover:text-[#A855F7]">
                             {shortId(payment.paymentId)}
                           </span>
                           <span className={`rounded border px-1.5 py-0.5 text-[10px] font-medium ${st.className}`}>

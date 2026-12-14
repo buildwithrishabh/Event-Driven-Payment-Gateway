@@ -3,7 +3,7 @@ import { Loader2 } from "lucide-react";
 
 const VARIANTS = {
   primary:
-    "bg-[#2563EB] text-[#FFFFFF] font-semibold hover:bg-[#059669] active:bg-[#1D4ED8] border border-[#2563EB] shadow-xs dark:bg-[#3B82F6] dark:text-[#0B1120] dark:border-[#60A5FA]/70 dark:hover:bg-[#60A5FA] dark:active:bg-[#3B82F6]",
+    "bg-gradient-to-r from-[#8B3DFA] to-[#A855F7] text-white font-semibold hover:from-[#7C2AE8] hover:to-[#9333EA] active:from-[#6D28D9] active:to-[#7E22CE] border border-[#8B3DFA] shadow-xs dark:border-[#A855F7]/70",
   secondary:
     "bg-fin-card text-fin-primary border border-fin-borderBtn hover:bg-fin-inset active:bg-fin-inset/80 shadow-xs",
   subtle:
@@ -15,7 +15,7 @@ const VARIANTS = {
   ghost:
     "bg-transparent text-fin-secondary hover:bg-fin-inset hover:text-fin-primary border border-transparent",
   link:
-    "bg-transparent text-[#2563EB] dark:text-[#3B82F6] underline-offset-4 hover:underline p-0 h-auto border-transparent",
+    "bg-transparent text-[#8B3DFA] dark:text-[#A855F7] underline-offset-4 hover:underline p-0 h-auto border-transparent",
 };
 
 const SIZES = {
@@ -28,7 +28,7 @@ const SIZES = {
 };
 
 const BASE =
-  "inline-flex items-center justify-center font-medium transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/25 dark:focus-visible:ring-[#3B82F6]/30 disabled:bg-[#F1F5F9] disabled:text-[#94A3B8] disabled:border-[#E2E8F0] disabled:shadow-none disabled:pointer-events-none disabled:cursor-not-allowed dark:disabled:bg-fin-inset dark:disabled:text-fin-muted dark:disabled:border-fin-border dark:disabled:opacity-50 whitespace-nowrap select-none";
+  "inline-flex items-center justify-center font-medium transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B3DFA]/30 dark:focus-visible:ring-[#A855F7]/35 disabled:bg-[#F3EFFA] disabled:text-[#9E98AE] disabled:border-[#E9E4F0] disabled:shadow-none disabled:pointer-events-none disabled:cursor-not-allowed dark:disabled:bg-fin-inset dark:disabled:text-fin-muted dark:disabled:border-fin-border dark:disabled:opacity-50 whitespace-nowrap select-none";
 
 /**
  * Shared class builder so `<Link>` elements can match `<Button>` styling.

@@ -22,6 +22,7 @@ import EmptyState from "../components/ui/EmptyState.jsx";
 import Button, { buttonClassName } from "../components/ui/Button.jsx";
 import CopyButton from "../components/ui/CopyButton.jsx";
 import Pagination from "../components/ui/Pagination.jsx";
+import Select from "../components/ui/Select.jsx";
 import { Card, CardBody, CardHeader } from "../components/ui/Card.jsx";
 import RefundModal from "../components/refunds/RefundModal.jsx";
 
@@ -291,18 +292,29 @@ export default function RefundsPage() {
           description="All customer refund requests and their current status."
           action={
             <div className="flex w-full items-center gap-2 sm:w-auto">
-              <select
+              <Select
+                compact
                 aria-label="Filter refunds by status"
-                className="input h-10 w-full rounded-lg border-fin-border bg-fin-card px-3 py-0 text-xs text-fin-primary sm:h-8 sm:w-auto sm:min-h-0"
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
+                className="w-full sm:w-auto"
               >
-                <option value="ALL">All Statuses</option>
-                <option value="SUCCEEDED">Succeeded</option>
-                <option value="PENDING">Pending</option>
-                <option value="PROCESSING">Processing</option>
-                <option value="FAILED">Failed</option>
-              </select>
+                <option value="ALL" className="bg-white text-slate-900 dark:bg-fin-card dark:text-fin-primary">
+                  All Statuses
+                </option>
+                <option value="SUCCEEDED" className="bg-white text-slate-900 dark:bg-fin-card dark:text-fin-primary">
+                  Succeeded
+                </option>
+                <option value="PENDING" className="bg-white text-slate-900 dark:bg-fin-card dark:text-fin-primary">
+                  Pending
+                </option>
+                <option value="PROCESSING" className="bg-white text-slate-900 dark:bg-fin-card dark:text-fin-primary">
+                  Processing
+                </option>
+                <option value="FAILED" className="bg-white text-slate-900 dark:bg-fin-card dark:text-fin-primary">
+                  Failed
+                </option>
+              </Select>
             </div>
           }
         />
@@ -371,7 +383,7 @@ export default function RefundsPage() {
                     <span className="block font-mono text-[11px] uppercase tracking-wider text-fin-muted">
                       Refund ID
                     </span>
-                    <span className="break-all font-mono font-semibold text-[#2563EB] dark:text-[#3B82F6]">
+                    <span className="break-all font-mono font-semibold text-[#8B3DFA] dark:text-[#A855F7]">
                       {directResult.item._id}
                     </span>
                   </div>
@@ -401,7 +413,7 @@ export default function RefundsPage() {
                     </span>
                     <Link
                       to={`/payments?id=${encodeURIComponent(directResult.item.paymentId)}`}
-                      className="font-mono font-semibold text-[#2563EB] hover:text-[#059669] dark:text-[#3B82F6] dark:hover:text-[#60A5FA] hover:underline"
+                      className="font-mono font-semibold text-[#8B3DFA] hover:text-[#7C2AE8] dark:text-[#A855F7] dark:hover:text-[#C084FC] hover:underline"
                     >
                       {shortId(directResult.item.paymentId)} →
                     </Link>
@@ -415,7 +427,7 @@ export default function RefundsPage() {
                       className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-fin-border bg-fin-inset/60 p-2.5 text-xs"
                     >
                       <div className="flex flex-wrap items-center gap-2.5">
-                        <span className="font-mono font-semibold text-[#2563EB] dark:text-[#3B82F6]">
+                        <span className="font-mono font-semibold text-[#8B3DFA] dark:text-[#A855F7]">
                           {shortId(rfn._id)}
                         </span>
                         <span className="font-bold text-fin-primary">
@@ -452,7 +464,7 @@ export default function RefundsPage() {
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0 flex-1 space-y-1">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="font-mono text-xs font-semibold text-[#2563EB] dark:text-[#3B82F6]">
+                            <span className="font-mono text-xs font-semibold text-[#8B3DFA] dark:text-[#A855F7]">
                               {shortId(refund._id)}
                             </span>
                             <CopyButton value={refund._id} showLabel={false} label="Copy refund ID" />
@@ -462,7 +474,7 @@ export default function RefundsPage() {
                             <span>Payment:</span>
                             <Link
                               to={`/payments?id=${encodeURIComponent(refund.paymentId)}`}
-                              className="font-mono font-medium text-[#2563EB] hover:text-[#059669] dark:text-[#3B82F6] dark:hover:text-[#60A5FA] hover:underline"
+                              className="font-mono font-medium text-[#8B3DFA] hover:text-[#7C2AE8] dark:text-[#A855F7] dark:hover:text-[#C084FC] hover:underline"
                             >
                               {shortId(refund.paymentId)}
                             </Link>
@@ -509,7 +521,7 @@ export default function RefundsPage() {
                       <tr key={refund._id} className="hover:bg-fin-inset/60 transition-colors">
                         <td className="px-5 py-3.5">
                           <div className="flex items-center gap-1.5">
-                            <span className="font-mono text-xs font-semibold text-[#2563EB] dark:text-[#3B82F6]">
+                            <span className="font-mono text-xs font-semibold text-[#8B3DFA] dark:text-[#A855F7]">
                               {shortId(refund._id)}
                             </span>
                             <CopyButton value={refund._id} showLabel={false} label="Copy refund ID" />
@@ -519,7 +531,7 @@ export default function RefundsPage() {
                           <div className="flex items-center gap-1.5">
                             <Link
                               to={`/payments?id=${encodeURIComponent(refund.paymentId)}`}
-                              className="font-mono text-xs font-semibold text-[#2563EB] hover:text-[#059669] dark:text-[#3B82F6] dark:hover:text-[#60A5FA] hover:underline"
+                              className="font-mono text-xs font-semibold text-[#8B3DFA] hover:text-[#7C2AE8] dark:text-[#A855F7] dark:hover:text-[#C084FC] hover:underline"
                             >
                               {shortId(refund.paymentId)}
                             </Link>
@@ -555,7 +567,7 @@ export default function RefundsPage() {
                         <td className="px-5 py-3.5 text-right whitespace-nowrap">
                           <Link
                             to={`/payments?id=${encodeURIComponent(refund.paymentId)}`}
-                            className="text-xs font-semibold text-[#2563EB] hover:text-[#059669] dark:text-[#3B82F6] dark:hover:text-[#60A5FA] hover:underline"
+                            className="text-xs font-semibold text-[#8B3DFA] hover:text-[#7C2AE8] dark:text-[#A855F7] dark:hover:text-[#C084FC] hover:underline"
                           >
                             Payment →
                           </Link>

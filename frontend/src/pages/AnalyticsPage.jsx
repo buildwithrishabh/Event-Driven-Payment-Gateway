@@ -30,9 +30,9 @@ const RANGES = [
 ];
 
 const STATUS_BAR_COLORS = {
-  SUCCEEDED: "bg-[#059669] dark:bg-[#3B82F6]",
+  SUCCEEDED: "bg-[#059669] dark:bg-[#A855F7]",
   PROCESSING: "bg-[#D97706] dark:bg-[#F59E0B]",
-  CREATED: "bg-[#3B82F6] dark:bg-[#60A5FA]",
+  CREATED: "bg-[#A855F7] dark:bg-[#C084FC]",
   FAILED: "bg-rose-600 dark:bg-rose-400",
   CANCELLED: "bg-[#94A3B8] dark:bg-[#6F786E]",
 };
@@ -235,7 +235,7 @@ export default function AnalyticsPage() {
                   }}
                   className={`min-h-[34px] rounded-md px-2.5 text-xs font-medium transition-colors sm:min-h-0 sm:py-1 ${
                     range === item.id
-                      ? "bg-[#2563EB] text-white font-semibold shadow-xs dark:bg-[#3B82F6] dark:text-[#0B1120]"
+                      ? "bg-[#8B3DFA] text-white font-semibold shadow-xs dark:bg-[#A855F7] dark:text-[#0B1120]"
                       : "text-fin-secondary hover:text-fin-primary"
                   }`}
                 >
@@ -381,6 +381,13 @@ export default function AnalyticsPage() {
                       role="img"
                       aria-label="Daily revenue and refunds bar chart"
                     >
+                      {/* Subtle Purple Gradient for Credits */}
+                      <defs>
+                        <linearGradient id="finoraCreditBar" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#A855F7" />
+                          <stop offset="100%" stopColor="#8B3DFA" />
+                        </linearGradient>
+                      </defs>
                       {/* Horizontal grid lines */}
                       {[0.25, 0.5, 0.75, 1].map((ratio) => {
                         const y = 185 - ratio * 155;
@@ -420,7 +427,7 @@ export default function AnalyticsPage() {
                               y={16}
                               width={slotW}
                               height={172}
-                              fill={isActive ? "var(--chart-hover-band, rgba(13, 148, 136, 0.06))" : "transparent"}
+                              fill={isActive ? "var(--chart-hover-band, rgba(139, 61, 250, 0.07))" : "transparent"}
                               rx="4"
                             />
                             {seriesFilter !== "debits" && pt.credits > 0 && (
@@ -434,8 +441,8 @@ export default function AnalyticsPage() {
                                 width={barW}
                                 height={Math.max(3, creditH)}
                                 rx="2"
-                                fill={isActive ? "#34d399" : "#10b981"}
-                                opacity={isActive ? 1 : 0.82}
+                                fill="url(#finoraCreditBar)"
+                                opacity={isActive ? 1 : 0.85}
                               />
                             )}
                             {seriesFilter !== "credits" && pt.debits > 0 && (
@@ -518,7 +525,7 @@ export default function AnalyticsPage() {
                 action={
                   <Link
                     to="/payments"
-                    className="inline-flex items-center gap-1 text-xs font-medium text-[#3B82F6] hover:text-[#60A5FA]"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[#A855F7] hover:text-[#C084FC]"
                   >
                     Payments <ArrowRight className="h-3.5 w-3.5" />
                   </Link>

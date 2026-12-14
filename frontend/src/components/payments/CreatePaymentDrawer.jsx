@@ -197,7 +197,7 @@ export default function CreatePaymentDrawer({ isOpen, onClose, onCreated }) {
         {/* Fixed Header */}
         <div className="flex shrink-0 items-start justify-between gap-3 border-b border-fin-border bg-fin-chrome px-5 py-4">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-fin-border bg-fin-inset text-[#2563EB] dark:text-[#3B82F6]">
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-fin-border bg-fin-inset text-[#8B3DFA] dark:text-[#A855F7]">
               <CreditCard className="h-4 w-4" />
             </span>
             <div className="min-w-0">
@@ -283,7 +283,6 @@ export default function CreatePaymentDrawer({ isOpen, onClose, onCreated }) {
                 label="Link expiry (optional)"
                 value={form.expiresIn}
                 onChange={update("expiresIn")}
-                className="bg-white dark:bg-fin-inset"
               >
                 {EXPIRY_OPTIONS.map((opt) => (
                   <option
@@ -351,7 +350,7 @@ export default function CreatePaymentDrawer({ isOpen, onClose, onCreated }) {
               <details className="group rounded-lg border border-fin-border bg-fin-inset/60 p-3.5 transition-colors">
                 <summary className="flex cursor-pointer items-center justify-between text-xs font-medium text-fin-primary select-none">
                   <span className="inline-flex items-center gap-1.5">
-                    <ShieldCheck className="h-3.5 w-3.5 text-[#2563EB] dark:text-[#3B82F6]" />
+                    <ShieldCheck className="h-3.5 w-3.5 text-[#8B3DFA] dark:text-[#A855F7]" />
                     Advanced: Duplicate-charge protection
                   </span>
                   <span className="text-fin-muted transition group-open:rotate-180">

@@ -31,6 +31,7 @@ import AlertBanner from "../components/ui/AlertBanner.jsx";
 import EmptyState from "../components/ui/EmptyState.jsx";
 import Pagination from "../components/ui/Pagination.jsx";
 import CopyButton from "../components/ui/CopyButton.jsx";
+import Select from "../components/ui/Select.jsx";
 import { Card, CardBody, CardHeader } from "../components/ui/Card.jsx";
 import { SkeletonCard, SkeletonRows } from "../components/ui/Skeleton.jsx";
 import LedgerEntryDrawer from "../components/ledger/LedgerEntryDrawer.jsx";
@@ -379,7 +380,7 @@ export default function LedgerPage() {
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search by ID, email, or description…"
                 aria-label="Search ledger transactions"
-                className="h-9 w-full rounded-lg border border-fin-border bg-fin-card pl-9 pr-8 text-xs text-fin-primary placeholder:text-fin-muted focus:border-[#3B82F6] focus:outline-none focus:ring-2 focus:ring-[#3B82F6]/20"
+                className="h-9 w-full rounded-lg border border-fin-border bg-fin-card pl-9 pr-8 text-xs text-fin-primary placeholder:text-fin-muted focus:border-[#A855F7] focus:outline-none focus:ring-2 focus:ring-[#A855F7]/20"
               />
               {search && (
                 <button
@@ -395,21 +396,24 @@ export default function LedgerPage() {
 
             {/* Date Filter */}
             <div className="flex items-center gap-2">
-              <div className="relative flex items-center">
-                <Calendar className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-fin-muted" />
-                <select
-                  value={dateFilter}
-                  onChange={(e) => setDateFilter(e.target.value)}
-                  aria-label="Filter by date range"
-                  className="h-9 rounded-lg border border-fin-border bg-fin-card pl-8 pr-7 text-xs font-medium text-fin-primary focus:border-[#3B82F6] focus:outline-none focus:ring-2 focus:ring-[#3B82F6]/20"
-                >
-                  {DATE_FILTERS.map((opt) => (
-                    <option key={opt.id} value={opt.id} className="bg-fin-card text-fin-primary">
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <Select
+                compact
+                icon={Calendar}
+                value={dateFilter}
+                onChange={(e) => setDateFilter(e.target.value)}
+                aria-label="Filter by date range"
+                className="w-auto"
+              >
+                {DATE_FILTERS.map((opt) => (
+                  <option
+                    key={opt.id}
+                    value={opt.id}
+                    className="bg-white text-slate-900 dark:bg-fin-card dark:text-fin-primary"
+                  >
+                    {opt.label}
+                  </option>
+                ))}
+              </Select>
 
               {hasActiveFilters && (
                 <Button variant="ghost" size="sm" onClick={resetFilters}>
@@ -430,7 +434,7 @@ export default function LedgerPage() {
                   onClick={() => setTypeFilter(filter.id)}
                   className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors ${
                     active
-                      ? "border-[#3B82F6]/50 bg-[#EFF6FF] text-[#2563EB] dark:border-[#3B82F6]/50 dark:bg-[#1C2D33] dark:text-[#3B82F6]"
+                      ? "border-[#A855F7]/50 bg-[#F0E7FF] text-[#8B3DFA] dark:border-[#A855F7]/50 dark:bg-[#302044] dark:text-[#A855F7]"
                       : "border-fin-border bg-fin-card text-fin-secondary hover:border-fin-borderBtn hover:text-fin-primary"
                   }`}
                 >
@@ -438,7 +442,7 @@ export default function LedgerPage() {
                   <span
                     className={`rounded px-1 py-0.5 font-mono text-[10px] leading-none ${
                       active
-                        ? "bg-[#DBEAFE] text-[#2563EB] dark:bg-[#3B82F6]/15 dark:text-[#60A5FA]"
+                        ? "bg-[#E9D5FF] text-[#8B3DFA] dark:bg-[#A855F7]/15 dark:text-[#C084FC]"
                         : "bg-fin-inset text-fin-muted"
                     }`}
                   >
@@ -645,7 +649,7 @@ export default function LedgerPage() {
                                 e.stopPropagation();
                                 setSelectedEntry(entry);
                               }}
-                              className="inline-flex items-center gap-1 rounded-md border border-fin-border bg-fin-card px-2.5 py-1 text-[11px] font-medium text-fin-secondary transition-colors group-hover:border-[#3B82F6]/40 group-hover:text-[#3B82F6]"
+                              className="inline-flex items-center gap-1 rounded-md border border-fin-border bg-fin-card px-2.5 py-1 text-[11px] font-medium text-fin-secondary transition-colors group-hover:border-[#A855F7]/40 group-hover:text-[#A855F7]"
                             >
                               Details
                               <ChevronRight className="h-3 w-3" />

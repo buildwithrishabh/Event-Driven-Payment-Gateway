@@ -136,6 +136,7 @@ export default function DashboardPage() {
             label="Available balance"
             icon={Wallet}
             tone="brand"
+            featured
             value={formatMoney(balanceData?.availableBalance ?? 0, currency)}
             sublabel="Net balance after fees, refunds & payouts"
           />
@@ -173,7 +174,7 @@ export default function DashboardPage() {
             action={
               <Link
                 to="/payments"
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#2563EB] hover:text-[#1D4ED8] dark:text-[#3B82F6] dark:hover:text-[#60A5FA] transition-colors"
+                className="inline-flex items-center gap-1 text-xs font-medium text-[#8B3DFA] hover:text-[#7C2AE8] dark:text-[#A855F7] dark:hover:text-[#C084FC] transition-colors"
               >
                 View all <ArrowRight className="h-3.5 w-3.5" />
               </Link>
@@ -194,7 +195,7 @@ export default function DashboardPage() {
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2">
-                            <span className="font-mono text-xs font-medium text-[#2563EB] dark:text-[#3B82F6]">
+                            <span className="font-mono text-xs font-medium text-[#8B3DFA] dark:text-[#A855F7]">
                               {shortId(payment.paymentId)}
                             </span>
                             <span className={`chip text-[11px] ${status.className}`}>
@@ -232,7 +233,7 @@ export default function DashboardPage() {
                           <tr key={payment.paymentId} className="hover:bg-fin-navActive/40 transition-colors">
                             <td className="px-5 py-3.5">
                               <Link
-                                className="font-mono text-xs font-medium text-[#2563EB] hover:text-[#059669] dark:text-[#3B82F6] dark:hover:text-[#60A5FA] hover:underline"
+                                className="font-mono text-xs font-medium text-[#8B3DFA] hover:text-[#7C2AE8] dark:text-[#A855F7] dark:hover:text-[#C084FC] hover:underline"
                                 to={`/payments?id=${encodeURIComponent(payment.paymentId)}`}
                               >
                                 {shortId(payment.paymentId)}

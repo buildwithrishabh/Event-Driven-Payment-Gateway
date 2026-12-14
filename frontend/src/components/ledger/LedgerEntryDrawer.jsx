@@ -198,7 +198,7 @@ export default function LedgerEntryDrawer({
                     <div className="flex items-center justify-end gap-1.5">
                       <Link
                         to={`/payments?id=${encodeURIComponent(paymentRefId)}`}
-                        className="rounded-md border border-[#3B82F6]/35 bg-[#EFF6FF] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#2563EB] hover:bg-[#DBEAFE] transition-colors dark:border-[#3B82F6]/30 dark:bg-blue-500/10 dark:text-[#3B82F6] dark:hover:bg-blue-500/20"
+                        className="rounded-md border border-[#A855F7]/35 bg-[#F0E7FF] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#8B3DFA] hover:bg-[#E9D5FF] transition-colors dark:border-[#A855F7]/30 dark:bg-purple-500/10 dark:text-[#A855F7] dark:hover:bg-purple-500/20"
                       >
                         {shortId(paymentRefId)}
                       </Link>
@@ -292,7 +292,7 @@ export default function LedgerEntryDrawer({
                       key={rel._id}
                       type="button"
                       onClick={() => onSelectEntry(rel)}
-                      className="flex w-full items-center justify-between gap-3 rounded-xl border border-fin-border bg-fin-card p-3.5 text-left shadow-xs transition-colors hover:border-fin-borderBtn hover:bg-fin-inset/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/30"
+                      className="flex w-full items-center justify-between gap-3 rounded-xl border border-fin-border bg-fin-card p-3.5 text-left shadow-xs transition-colors hover:border-fin-borderBtn hover:bg-fin-inset/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B3DFA]/30"
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-1.5">

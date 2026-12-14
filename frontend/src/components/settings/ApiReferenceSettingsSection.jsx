@@ -164,7 +164,7 @@ export default function ApiReferenceSettingsSection() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-lg border border-[#3B82F6]/20 bg-[#3B82F6]/[0.05] px-4 py-3 text-xs text-fin-secondary">
+      <div className="rounded-lg border border-[#A855F7]/20 bg-[#A855F7]/[0.05] px-4 py-3 text-xs text-fin-secondary">
         <span className="font-semibold text-fin-primary">For developers:</span> Use these endpoints
         and examples to connect your website or backend server to ClearLedger. If you only use the
         dashboard to create payment links and refunds, you can skip this section.
@@ -191,14 +191,14 @@ export default function ApiReferenceSettingsSection() {
         <div className="rounded-lg border border-fin-border bg-fin-inset p-3.5 space-y-1">
           <p className="font-semibold text-fin-primary">Authentication</p>
           <p className="text-fin-secondary leading-relaxed">
-            Pass <code className="font-mono text-[#3B82F6]">x-api-key</code> on server calls. All
+            Pass <code className="font-mono text-[#A855F7]">x-api-key</code> on server calls. All
             amounts are integer minor units (paise).
           </p>
         </div>
         <div className="rounded-lg border border-fin-border bg-fin-inset p-3.5 space-y-1">
           <p className="font-semibold text-fin-primary">Idempotency</p>
           <p className="text-fin-secondary leading-relaxed">
-            Send <code className="font-mono text-[#3B82F6]">Idempotency-Key</code> on{" "}
+            Send <code className="font-mono text-[#A855F7]">Idempotency-Key</code> on{" "}
             <code className="font-mono text-fin-primary">POST /v1/payments</code> and{" "}
             <code className="font-mono text-fin-primary">POST /v1/refunds</code>.
           </p>
@@ -247,7 +247,7 @@ export default function ApiReferenceSettingsSection() {
                     onClick={() => setSelectedKey(key)}
                     className={`flex w-full items-center gap-2.5 px-3 py-2.5 text-left transition-colors ${
                       isSelected
-                        ? "bg-fin-navActive border-l-2 border-l-[#3B82F6]"
+                        ? "bg-fin-navActive border-l-2 border-l-[#A855F7]"
                         : "border-l-2 border-l-transparent hover:bg-fin-navActive/40"
                     }`}
                   >

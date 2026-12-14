@@ -169,7 +169,7 @@ function RegisterForm({ onSwitchToLogin }) {
               </p>
               <CopyButton value={created.webhookSecret} label="Copy secret" showLabel />
             </div>
-            <code className="block break-all font-mono text-xs text-[#3B82F6]">
+            <code className="block break-all font-mono text-xs text-[#A855F7]">
               {created.webhookSecret}
             </code>
           </div>
@@ -397,7 +397,7 @@ export default function ConnectPage() {
                     onClick={() => setTab("login")}
                     className={`flex min-h-[40px] sm:min-h-[38px] items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                       tab === "login"
-                        ? "bg-fin-card text-fin-primary border border-[#3B82F6]/35 shadow-xs dark:bg-fin-navActive dark:border-transparent dark:border-l-2 dark:border-l-[#3B82F6]"
+                        ? "bg-fin-card text-fin-primary border border-[#A855F7]/35 shadow-xs dark:bg-fin-navActive dark:border-transparent dark:border-l-2 dark:border-l-[#A855F7]"
                         : "text-fin-secondary hover:text-fin-primary"
                     }`}
                   >
@@ -411,7 +411,7 @@ export default function ConnectPage() {
                     onClick={() => setTab("register")}
                     className={`flex min-h-[40px] sm:min-h-[38px] items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                       tab === "register"
-                        ? "bg-fin-card text-fin-primary border border-[#3B82F6]/35 shadow-xs dark:bg-fin-navActive dark:border-transparent dark:border-l-2 dark:border-l-[#3B82F6]"
+                        ? "bg-fin-card text-fin-primary border border-[#A855F7]/35 shadow-xs dark:bg-fin-navActive dark:border-transparent dark:border-l-2 dark:border-l-[#A855F7]"
                         : "text-fin-secondary hover:text-fin-primary"
                     }`}
                   >

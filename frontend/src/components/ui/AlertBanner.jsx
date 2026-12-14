@@ -27,10 +27,10 @@ const TONES = {
   },
   info: {
     container:
-      "border-[#3B82F6]/35 bg-[#EFF6FF]/70 dark:border-[#3B82F6]/25 dark:bg-[#3B82F6]/[0.08]",
+      "border-[#A855F7]/35 bg-[#F0E7FF]/70 dark:border-[#A855F7]/25 dark:bg-[#A855F7]/[0.08]",
     icon: Info,
-    iconColor: "text-[#2563EB] dark:text-[#3B82F6]",
-    titleColor: "text-[#2563EB] dark:text-fin-primary",
+    iconColor: "text-[#8B3DFA] dark:text-[#A855F7]",
+    titleColor: "text-[#8B3DFA] dark:text-fin-primary",
     descColor: "text-[#059669] dark:text-fin-secondary",
   },
 };
