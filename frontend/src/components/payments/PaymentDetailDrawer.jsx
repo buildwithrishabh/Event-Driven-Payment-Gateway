@@ -349,6 +349,21 @@ export default function PaymentDetailDrawer({ payment, onClose, onRefund }) {
               Issue refund
             </Button>
           ) : (
+            <span />
+          )}
+
+          <div className="flex items-center gap-2">
+            {(payment.status === "CREATED" || payment.status === "PROCESSING") && (
+              <Link
+                to={`/checkout/${paymentId}`}
+                target="_blank"
+                rel="noreferrer"
+                className={buttonClassName({ variant: "primary", size: "sm" })}
+              >
+                Open checkout
+                <ExternalLink className="h-3.5 w-3.5" />
+              </Link>
+            )}
             <button
               type="button"
               onClick={onClose}
@@ -356,15 +371,7 @@ export default function PaymentDetailDrawer({ payment, onClose, onRefund }) {
             >
               Close
             </button>
-          )}
-
-          <Link
-            to={`/payments/${paymentId}`}
-            className={buttonClassName({ variant: "primary", size: "sm" })}
-          >
-            Full details
-            <ExternalLink className="h-3.5 w-3.5" />
-          </Link>
+          </div>
         </div>
       </aside>
     </div>,

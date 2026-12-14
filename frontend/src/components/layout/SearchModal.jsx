@@ -152,14 +152,14 @@ export default function SearchModal({ isOpen, onClose }) {
   }
 
   function handleSelectPayment(id) {
-    navigate(`/payments/${id}`);
+    navigate(`/payments?id=${encodeURIComponent(id)}`);
     onClose();
   }
 
   function handleDirectLookup(e) {
     e.preventDefault();
     if (!looksLikePaymentId) return;
-    navigate(`/payments/${q}`);
+    navigate(`/payments?id=${encodeURIComponent(q)}`);
     onClose();
   }
 

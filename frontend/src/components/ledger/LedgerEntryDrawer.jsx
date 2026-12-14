@@ -197,7 +197,7 @@ export default function LedgerEntryDrawer({
                   <InfoRow label="Payment Reference">
                     <div className="flex items-center justify-end gap-1.5">
                       <Link
-                        to={`/payments/${paymentRefId}`}
+                        to={`/payments?id=${encodeURIComponent(paymentRefId)}`}
                         className="rounded-md border border-[#3B82F6]/35 bg-[#EFF6FF] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#2563EB] hover:bg-[#DBEAFE] transition-colors dark:border-[#3B82F6]/30 dark:bg-blue-500/10 dark:text-[#3B82F6] dark:hover:bg-blue-500/20"
                       >
                         {shortId(paymentRefId)}
@@ -340,7 +340,7 @@ export default function LedgerEntryDrawer({
           </button>
           {paymentRefId && (
             <Link
-              to={`/payments/${paymentRefId}`}
+              to={`/payments?id=${encodeURIComponent(paymentRefId)}`}
               className={buttonClassName({ variant: "primary", size: "sm" })}
             >
               View payment

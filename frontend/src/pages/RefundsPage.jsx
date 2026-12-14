@@ -400,7 +400,7 @@ export default function RefundsPage() {
                       Target Payment
                     </span>
                     <Link
-                      to={`/payments/${directResult.item.paymentId}`}
+                      to={`/payments?id=${encodeURIComponent(directResult.item.paymentId)}`}
                       className="font-mono font-semibold text-[#2563EB] hover:text-[#059669] dark:text-[#3B82F6] dark:hover:text-[#60A5FA] hover:underline"
                     >
                       {shortId(directResult.item.paymentId)} →
@@ -461,7 +461,7 @@ export default function RefundsPage() {
                           <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-fin-secondary">
                             <span>Payment:</span>
                             <Link
-                              to={`/payments/${refund.paymentId}`}
+                              to={`/payments?id=${encodeURIComponent(refund.paymentId)}`}
                               className="font-mono font-medium text-[#2563EB] hover:text-[#059669] dark:text-[#3B82F6] dark:hover:text-[#60A5FA] hover:underline"
                             >
                               {shortId(refund.paymentId)}
@@ -518,7 +518,7 @@ export default function RefundsPage() {
                         <td className="px-5 py-3.5">
                           <div className="flex items-center gap-1.5">
                             <Link
-                              to={`/payments/${refund.paymentId}`}
+                              to={`/payments?id=${encodeURIComponent(refund.paymentId)}`}
                               className="font-mono text-xs font-semibold text-[#2563EB] hover:text-[#059669] dark:text-[#3B82F6] dark:hover:text-[#60A5FA] hover:underline"
                             >
                               {shortId(refund.paymentId)}
@@ -554,7 +554,7 @@ export default function RefundsPage() {
                         </td>
                         <td className="px-5 py-3.5 text-right whitespace-nowrap">
                           <Link
-                            to={`/payments/${refund.paymentId}`}
+                            to={`/payments?id=${encodeURIComponent(refund.paymentId)}`}
                             className="text-xs font-semibold text-[#2563EB] hover:text-[#059669] dark:text-[#3B82F6] dark:hover:text-[#60A5FA] hover:underline"
                           >
                             Payment →

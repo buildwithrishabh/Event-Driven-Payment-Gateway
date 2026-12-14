@@ -1,5 +1,5 @@
-import { useMemo, useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useMemo, useState, useEffect, useCallback } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   AlertCircle,
   Calendar,
@@ -15,7 +15,7 @@ import {
   Search,
   X,
 } from "lucide-react";
-import { getPayments } from "../lib/api.js";
+import { getPayment, getPayments } from "../lib/api.js";
 import {
   formatDateTime,
   formatMoney,
@@ -27,6 +27,7 @@ import {
   statusStyle,
 } from "../lib/constants.js";
 import { useAuth } from "../context/AuthContext.jsx";
+import { useToast } from "../context/ToastContext.jsx";
 import { useFetch } from "../hooks/useFetch.js";
 import PageHeader from "../components/ui/PageHeader.jsx";
 import Button, { buttonClassName } from "../components/ui/Button.jsx";
@@ -76,7 +77,8 @@ function matchesDateFilter(createdAt, filterId) {
 
 export default function PaymentsPage() {
   const { accessToken } = useAuth();
-  const navigate = useNavigate();
+  const toast = useToast();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [page, setPage] = useState(1);
   const paymentsFetch = useFetch(
     () => getPayments(accessToken, { page, limit: 20 }),
@@ -173,10 +175,39 @@ export default function PaymentsPage() {
     paymentsFetch.refresh();
   }
 
+  const openPaymentById = useCallback(
+    async (rawId) => {
+      const id = String(rawId || "").trim();
+      if (!id || !accessToken) return;
+      const localMatch = payments.find((p) => p.paymentId === id || p._id === id);
+      if (localMatch) {
+        setSelectedPayment(localMatch);
+        return;
+      }
+      try {
+        const { data } = await getPayment(id, accessToken);
+        const found = data?.payment || data;
+        if (found) {
+          setSelectedPayment({ ...found, paymentId: found.paymentId || found._id });
+        }
+      } catch (err) {
+        toast.error("Payment lookup failed", err.message || "Payment not found.");
+      }
+    },
+    [accessToken, payments, toast],
+  );
+
+  const deepLinkId = searchParams.get("id");
+  useEffect(() => {
+    if (!deepLinkId || !accessToken) return;
+    openPaymentById(deepLinkId);
+    setSearchParams({}, { replace: true });
+  }, [deepLinkId, accessToken, openPaymentById, setSearchParams]);
+
   function handleLookup(event) {
     event.preventDefault();
     const id = lookupId.trim();
-    if (id) navigate(`/payments/${encodeURIComponent(id)}`);
+    if (id) openPaymentById(id);
   }
 
   const receiptLink = receipt?.payment?.paymentId
@@ -289,12 +320,13 @@ export default function PaymentsPage() {
               >
                 <ExternalLink className="h-3.5 w-3.5" /> Open checkout
               </Link>
-              <Link
-                to={`/payments/${receipt.payment.paymentId}`}
-                className={buttonClassName({ variant: "secondary", size: "sm" })}
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => openPaymentById(receipt.payment.paymentId)}
               >
                 View details
-              </Link>
+              </Button>
               <Button variant="ghost" size="sm" onClick={() => setReceipt(null)}>
                 Dismiss
               </Button>

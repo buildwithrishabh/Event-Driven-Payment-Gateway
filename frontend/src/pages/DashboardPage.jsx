@@ -189,7 +189,7 @@ export default function DashboardPage() {
                     return (
                       <Link
                         key={payment.paymentId}
-                        to={`/payments/${payment.paymentId}`}
+                        to={`/payments?id=${encodeURIComponent(payment.paymentId)}`}
                         className="flex min-h-[56px] items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-fin-navActive/50 active:bg-fin-navActive"
                       >
                         <div className="min-w-0 flex-1">
@@ -233,7 +233,7 @@ export default function DashboardPage() {
                             <td className="px-5 py-3.5">
                               <Link
                                 className="font-mono text-xs font-medium text-[#2563EB] hover:text-[#059669] dark:text-[#3B82F6] dark:hover:text-[#60A5FA] hover:underline"
-                                to={`/payments/${payment.paymentId}`}
+                                to={`/payments?id=${encodeURIComponent(payment.paymentId)}`}
                               >
                                 {shortId(payment.paymentId)}
                               </Link>
