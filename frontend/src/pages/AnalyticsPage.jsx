@@ -347,12 +347,12 @@ export default function AnalyticsPage() {
               <CardBody className="space-y-4">
                 {/* Interactive Inspector Strip */}
                 {activePoint && (
-                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs dark:border-fin-border dark:bg-fin-inset/60">
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-fin-border bg-fin-inset px-3.5 py-2 text-xs">
                     <div className="flex items-center gap-2">
-                      <span className="font-mono font-semibold text-slate-900 dark:text-fin-primary">
+                      <span className="font-mono font-semibold text-fin-primary">
                         {formatShortDate(activePoint.date)}
                       </span>
-                      <span className="text-slate-500 dark:text-fin-muted">
+                      <span className="text-fin-muted">
                         · {activePoint.count} ledger {activePoint.count === 1 ? "entry" : "entries"}
                       </span>
                     </div>
