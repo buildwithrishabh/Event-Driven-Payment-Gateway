@@ -67,9 +67,11 @@ function buildFallbackFromLists(payments, entries, days) {
     if (dt.getTime() < sinceMs) continue;
     const dateKey = toDateKey(dt);
     const type = entry.type || "CREDIT";
-    const mapKey = `${dateKey}:${type}`;
+    const category =
+      entry.category || (type === "CREDIT" ? "PAYMENT_CREDIT" : "REFUND_DEBIT");
+    const mapKey = `${dateKey}:${type}:${category}`;
     const cur = ledgerMap.get(mapKey) || {
-      _id: { date: dateKey, type },
+      _id: { date: dateKey, type, category },
       total: 0,
       count: 0,
     };
@@ -161,14 +163,28 @@ export default function AnalyticsPage() {
       .filter((item) => item.count > 0 || item.status === "SUCCEEDED" || item.status === "FAILED");
 
     // Build continuous daily timeline
+    // Only PAYMENT_CREDIT counts toward Sales and REFUND_DEBIT toward Refunds;
+    // PLATFORM_FEE and settlement entries are tracked separately so fees never show as refunds.
     const byDate = new Map();
     for (const entry of daily) {
       const dateKey = entry?._id?.date;
       const type = entry?._id?.type;
+      const category = entry?._id?.category;
       if (!dateKey) continue;
-      const rec = byDate.get(dateKey) || { date: dateKey, credits: 0, debits: 0, count: 0 };
-      if (type === "CREDIT") rec.credits += entry.total || 0;
-      if (type === "DEBIT") rec.debits += entry.total || 0;
+      const rec = byDate.get(dateKey) || {
+        date: dateKey,
+        credits: 0,
+        debits: 0,
+        fees: 0,
+        count: 0,
+      };
+      if (type === "CREDIT" && (!category || category === "PAYMENT_CREDIT")) {
+        rec.credits += entry.total || 0;
+      } else if (type === "DEBIT" && (!category || category === "REFUND_DEBIT")) {
+        rec.debits += entry.total || 0;
+      } else if (category === "PLATFORM_FEE") {
+        rec.fees += entry.total || 0;
+      }
       rec.count += entry.count || 0;
       byDate.set(dateKey, rec);
     }
@@ -178,7 +194,7 @@ export default function AnalyticsPage() {
     for (let i = days - 1; i >= 0; i--) {
       const dt = new Date(today.getTime() - i * 24 * 60 * 60 * 1000);
       const key = toDateKey(dt);
-      const found = byDate.get(key) || { date: key, credits: 0, debits: 0, count: 0 };
+      const found = byDate.get(key) || { date: key, credits: 0, debits: 0, fees: 0, count: 0 };
       series.push(found);
     }
 
@@ -367,6 +383,12 @@ export default function AnalyticsPage() {
                         <span className="flex items-center gap-1.5 text-rose-600 dark:text-rose-400 font-semibold">
                           <span className="h-2 w-2 rounded-full bg-rose-500 dark:bg-rose-400" />
                           -{formatMoney(activePoint.debits, "INR")}
+                        </span>
+                      )}
+                      {activePoint.fees > 0 && (
+                        <span className="flex items-center gap-1.5 text-amber-600 dark:text-amber-400 font-medium">
+                          <span className="h-2 w-2 rounded-full bg-amber-500 dark:bg-amber-400" />
+                          Fee -{formatMoney(activePoint.fees, "INR")}
                         </span>
                       )}
                     </div>

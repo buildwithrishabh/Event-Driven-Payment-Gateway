@@ -222,7 +222,7 @@ export async function getAnalytics(merchantId, range = "30d") {
         },
       },
     ]),
-    // 2. Daily CREDIT vs DEBIT time series
+    // 2. Daily CREDIT vs DEBIT time series grouped by category
     LedgerEntry.aggregate([
       { $match: { merchantId: mId, createdAt: { $gte: since } } },
       {
@@ -230,6 +230,12 @@ export async function getAnalytics(merchantId, range = "30d") {
           _id: {
             date: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } },
             type: "$type",
+            category: {
+              $ifNull: [
+                "$category",
+                { $cond: [{ $eq: ["$type", "CREDIT"] }, "PAYMENT_CREDIT", "REFUND_DEBIT"] },
+              ],
+            },
           },
           total: { $sum: "$amount" },
           count: { $sum: 1 },

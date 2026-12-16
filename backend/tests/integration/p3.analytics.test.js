@@ -97,6 +97,54 @@ describe("P3 Analytics, Validation & Boundary Tests", () => {
       expect(fallbackRes.status).toBe(200);
       expect(fallbackRes.body.days === 30 || fallbackRes.body.range === "30d").toBe(true);
     });
+
+    it("groups dailyLedger by category so PLATFORM_FEE is separate from REFUND_DEBIT", async () => {
+      const { merchant, apiKey } = await createTestMerchant();
+      const payment = await createTestPayment(merchant._id, {
+        status: "SUCCEEDED",
+        amount: 5500,
+      });
+
+      await LedgerEntry.create([
+        {
+          merchantId: merchant._id,
+          paymentId: payment._id,
+          type: "CREDIT",
+          category: "PAYMENT_CREDIT",
+          amount: 5500,
+          currency: "INR",
+          description: "Captured payment",
+        },
+        {
+          merchantId: merchant._id,
+          paymentId: payment._id,
+          type: "DEBIT",
+          category: "PLATFORM_FEE",
+          amount: 10,
+          currency: "INR",
+          description: "Platform fee for payment",
+        },
+      ]);
+
+      const res = await request(app)
+        .get("/v1/ledger/analytics?range=30d")
+        .set("x-api-key", apiKey);
+
+      expect(res.status).toBe(200);
+      const creditRow = res.body.dailyLedger.find(
+        (r) => r._id.type === "CREDIT" && r._id.category === "PAYMENT_CREDIT",
+      );
+      const feeRow = res.body.dailyLedger.find(
+        (r) => r._id.type === "DEBIT" && r._id.category === "PLATFORM_FEE",
+      );
+      const refundRow = res.body.dailyLedger.find(
+        (r) => r._id.type === "DEBIT" && r._id.category === "REFUND_DEBIT",
+      );
+
+      expect(creditRow?.total).toBe(5500);
+      expect(feeRow?.total).toBe(10);
+      expect(refundRow).toBeUndefined();
+    });
   });
 
   describe("POST /v1/settlements — validation & idempotency boundaries", () => {
