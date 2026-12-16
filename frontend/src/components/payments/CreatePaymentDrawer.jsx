@@ -129,6 +129,7 @@ export default function CreatePaymentDrawer({ isOpen, onClose, onCreated }) {
           ...(form.customerPhone.trim()
             ? { customerPhone: form.customerPhone.trim() }
             : {}),
+          ...(expiresAt ? { expiresAt } : {}),
         },
         accessToken,
         idempotencyKey,
