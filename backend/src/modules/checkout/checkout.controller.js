@@ -4,6 +4,14 @@ import { verifyPaymentSignature } from "../processors/razorpay.processor.js";
 import { finalizePayment } from "../payments/payment.service.js";
 import { logger } from "../../config/logger.js";
 
+function isPaymentLinkExpired(payment) {
+  return (
+    payment.status !== "SUCCEEDED" &&
+    Boolean(payment.expiresAt) &&
+    new Date(payment.expiresAt) <= new Date()
+  );
+}
+
 // GET /v1/checkout/:id
 export async function getCheckoutSession(req, res) {
   try {
@@ -22,6 +30,10 @@ export async function getCheckoutSession(req, res) {
       return res.status(404).json({ error: "Checkout session not found" });
     }
 
+    if (isPaymentLinkExpired(payment)) {
+      return res.status(400).json({ error: "This payment link has expired" });
+    }
+
     return res.json({
       paymentId: payment._id,
       amount: payment.amount,
@@ -33,6 +45,7 @@ export async function getCheckoutSession(req, res) {
       razorpayPaymentId: payment.razorpayPaymentId,
       razorpayKeyId: process.env.RAZORPAY_KEY_ID || null,
       failureReason: payment.failureReason,
+      expiresAt: payment.expiresAt,
       merchant: {
         name: payment.merchantId?.name || "Merchant Store",
         email: payment.merchantId?.email || null,
@@ -79,6 +92,10 @@ export async function verifyCheckoutPayment(req, res) {
       return res.status(404).json({ error: "Payment not found" });
     }
 
+    if (isPaymentLinkExpired(payment)) {
+      return res.status(400).json({ error: "This payment link has expired" });
+    }
+
     // 2. Check: Payment ke paas upstream orderId hona chahiye
     if (!payment.razorpayOrderId) {
       return res.status(400).json({
@@ -104,7 +121,6 @@ export async function verifyCheckoutPayment(req, res) {
       return res.status(400).json({ error: "Invalid payment signature" });
     }
 
-  
     const updatePayment = await finalizePayment({
       paymentId: payment._id,
       razorpayPaymentId,

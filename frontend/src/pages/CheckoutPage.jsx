@@ -4,6 +4,7 @@ import {
   Ban,
   Building2,
   CheckCircle2,
+  Clock,
   CreditCard,
   Info,
   Lock,
@@ -50,6 +51,21 @@ function loadRazorpayScript() {
   });
 }
 
+function formatCountdown(ms) {
+  if (ms <= 0) return "00m 00s";
+  const totalSeconds = Math.floor(ms / 1000);
+  const days = Math.floor(totalSeconds / 86400);
+  const hours = Math.floor((totalSeconds % 86400) / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+
+  if (days > 0) return `${days}d ${hours}h ${minutes}m`;
+  if (hours > 0) {
+    return `${hours}h ${String(minutes).padStart(2, "0")}m ${String(seconds).padStart(2, "0")}s`;
+  }
+  return `${String(minutes).padStart(2, "0")}m ${String(seconds).padStart(2, "0")}s`;
+}
+
 const PAYMENT_METHODS = [
   { icon: QrCode, title: "UPI & QR", subtitle: "GPay, PhonePe, Paytm" },
   { icon: CreditCard, title: "Cards", subtitle: "Visa, Mastercard, RuPay" },
@@ -68,6 +84,7 @@ export default function CheckoutPage() {
   const [submitting, setSubmitting] = useState(false);
   const [verifying, setVerifying] = useState(false);
   const [submitError, setSubmitError] = useState("");
+  const [remainingMs, setRemainingMs] = useState(null);
   const submittingRef = useRef(false);
 
   const fetchSession = useCallback(
@@ -227,6 +244,39 @@ export default function CheckoutPage() {
     }
   };
 
+  const isSucceeded = payment?.status === "SUCCEEDED";
+  const isFailed = payment?.status === "FAILED";
+  const isCancelled = payment?.status === "CANCELLED";
+  const isReadyToPay = Boolean(payment) && !isSucceeded && !isFailed && !isCancelled;
+
+  // Live expiry countdown clock when payment.expiresAt is set
+  useEffect(() => {
+    if (!payment?.expiresAt || !isReadyToPay) {
+      setRemainingMs(null);
+      return;
+    }
+
+    const expiryTime = new Date(payment.expiresAt).getTime();
+    if (Number.isNaN(expiryTime)) {
+      setRemainingMs(null);
+      return;
+    }
+
+    const updateRemaining = () => {
+      const diff = expiryTime - Date.now();
+      setRemainingMs(Math.max(0, diff));
+    };
+
+    updateRemaining();
+    const interval = setInterval(updateRemaining, 1000);
+    return () => clearInterval(interval);
+  }, [payment?.expiresAt, isReadyToPay]);
+
+  const isExpired =
+    isReadyToPay &&
+    Boolean(payment?.expiresAt) &&
+    remainingMs !== null &&
+    remainingMs <= 0;
   // Loading state
   if (loading && !payment) {
     return (
@@ -265,10 +315,8 @@ export default function CheckoutPage() {
     );
   }
 
-  const isSucceeded = payment.status === "SUCCEEDED";
-  const isFailed = payment.status === "FAILED";
-  const isCancelled = payment.status === "CANCELLED";
-  const isReadyToPay = !isSucceeded && !isFailed && !isCancelled;
+  const isExpiringSoon =
+    remainingMs !== null && remainingMs > 0 && remainingMs <= 2 * 60 * 1000;
 
   return (
     <CheckoutLayout merchantName={merchantName} isTestMode={isTestMode}>
@@ -309,6 +357,29 @@ export default function CheckoutPage() {
               <p className="mt-1.5 text-xs text-[#8E8E93]">
                 Pay to <strong className="font-medium text-[#F4F4F5]">{merchantName}</strong>
               </p>
+              {isReadyToPay && remainingMs !== null && (
+                <div
+                  className={`mt-3 inline-flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs ${
+                    isExpired
+                      ? "border-rose-500/30 bg-rose-500/10 text-rose-300"
+                      : isExpiringSoon
+                        ? "border-amber-500/30 bg-amber-500/10 text-amber-300"
+                        : "border-[#2B2638] bg-[#1D1928] text-[#D4D4D8]"
+                  }`}
+                >
+                  <Clock className="h-3.5 w-3.5 shrink-0" />
+                  {isExpired ? (
+                    <span className="font-medium">Payment link expired</span>
+                  ) : (
+                    <span>
+                      Expires in{" "}
+                      <strong className="font-mono font-semibold tabular-nums text-[#FAFAFA]">
+                        {formatCountdown(remainingMs)}
+                      </strong>
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Concise Order Breakdown */}
@@ -499,15 +570,17 @@ export default function CheckoutPage() {
                   size="xl"
                   className="w-full"
                   loading={submitting || verifying}
-                  disabled={!payment.razorpayOrderId || verifying}
+                  disabled={!payment.razorpayOrderId || verifying || isExpired}
                   onClick={handlePayNow}
                 >
                   <Lock className="h-4 w-4" />
-                  {verifying
-                    ? "Confirming payment…"
-                    : payment.razorpayOrderId
-                    ? `Pay ${formatMoney(payment.amount, payment.currency)}`
-                    : "Preparing payment…"}
+                  {isExpired
+                    ? "Payment link expired"
+                    : verifying
+                      ? "Confirming payment…"
+                      : payment.razorpayOrderId
+                        ? `Pay ${formatMoney(payment.amount, payment.currency)}`
+                        : "Preparing payment…"}
                 </Button>
 
                 {!payment.razorpayOrderId && (

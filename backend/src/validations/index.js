@@ -74,6 +74,11 @@ export const createPaymentSchema = z.object({
       .trim()
       .optional()
       .nullable(),
+    expiresAt: z
+      .string()
+      .datetime()
+      .optional()
+      .nullable(),
   }),
 });
 

@@ -7,8 +7,14 @@ import { finalizePayment } from "./payment.service.js";
 
 // POST /v1/payments
 export async function createPayment(req, res) {
-  const { amount, currency, customerName, customerEmail, customerPhone } =
-    req.body;
+  const {
+    amount,
+    currency,
+    customerName,
+    customerEmail,
+    customerPhone,
+    expiresAt,
+  } = req.body;
 
   if (currency && currency.toUpperCase() !== "INR") {
     return res.status(400).json({
@@ -45,6 +51,7 @@ export async function createPayment(req, res) {
           customerEmail,
           customerPhone: customerPhone || null,
           status: "CREATED",
+          expiresAt: expiresAt ? new Date(expiresAt) : null,
         },
       ],
       { session },
@@ -82,6 +89,7 @@ export async function createPayment(req, res) {
       amount: payment.amount,
       currency: payment.currency,
       status: payment.status,
+      expiresAt: payment.expiresAt,
       createdAt: payment.createdAt,
     });
   } catch (error) {

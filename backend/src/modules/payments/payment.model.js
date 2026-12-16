@@ -57,6 +57,11 @@ const paymentSchema = new mongoose.Schema(
       type: String,
       default: null,
     },
+    expiresAt: {
+      type: Date,
+      default: null,
+      index: true,
+    },
     processingLock: {
       workerId: { type: String, default: null },
       lockedAt: { type: Date, default: null },

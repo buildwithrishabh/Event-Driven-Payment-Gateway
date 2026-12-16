@@ -126,6 +126,59 @@ export async function runReconciliationSweep() {
       }
     }
   }
+
+  // 3. Sweep expired payment links: created / processing past expiresAt
+  const expiredPayment = await Payment.find({
+    status: { $in: ["CREATED", "PROCESSING"] },
+    expiresAt: { $ne: null, $lte: new Date() },
+  });
+
+  for (const expired of expiredPayment) {
+    try {
+      // Agar razorpay order bana tha toh pehle check karo ki expire hone se phele pay toh nahi hua hai
+      if (expired.razorpayOrderId) {
+        const orderPayments = await fetchOrderPayments(expired.razorpayOrderId);
+        const captured = (orderPayments.items || []).find(
+          (p) => p.status === "captured",
+        );
+        if (captured) {
+          await finalizePayment({
+            paymentId: expired._id,
+            razorpayPaymentId: captured.id,
+          });
+          continue;
+        }
+      }
+
+      ((expired.status = "FAILED"),
+        (expired.failureReason = "Payment Link Expired"),
+        (expired.processingLock = null));
+      await expired.save();
+
+      if (webhookQueue) {
+        await webhookQueue.add("send-webhook", {
+          merchantId: expired.merchantId.toString(),
+          paymentId: expired._id,
+          eventType: "payment.failed",
+          payload: {
+            event: "payment.failed",
+            data: {
+              paymentId: expired._id,
+              status: "FAILED",
+              failureReason: expired.failureReason,
+              amount: expired.amount,
+              currency: expired.currency,
+            },
+          },
+        });
+      }
+      logger.info(`⌛ Expired payment link ${expired._id} marked as FAILED.`);
+    } catch (err) {
+      logger.error(
+        `Failed to sweep expired payment ${expired._id}: ${err.message}`,
+      );
+    }
+  }
 }
 
 export function startReconciliationWorker(intervalMs = 60000) {
