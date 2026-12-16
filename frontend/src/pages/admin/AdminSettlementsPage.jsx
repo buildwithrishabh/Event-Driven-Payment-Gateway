@@ -227,19 +227,31 @@ export default function AdminSettlementsPage() {
                     label: "Actions",
                     align: "right",
                     render: (s) => {
-                      const canApprove = s.status === "PENDING";
+                      const hasBank = Boolean(
+                        s.merchant?.bankAccount?.accountNumberLast4 || s.merchant?.bankAccount?.ifsc,
+                      );
+                      const canApprove = s.status === "PENDING" && hasBank;
+                      const showDisabledApprove = s.status === "PENDING" && !hasBank;
                       const canFail = s.status === "PENDING" || s.status === "PROCESSING";
                       const isBusy = busyId === s._id;
                       return (
                         <div className="inline-flex items-center justify-end gap-1.5">
-                          {canApprove && (
+                          {(canApprove || showDisabledApprove) && (
                             <Button
                               size="sm"
                               variant="success"
-                              disabled={isBusy}
-                              onClick={() => setModal({ type: "approve", settlement: s })}
+                              disabled={isBusy || !hasBank}
+                              title={
+                                hasBank
+                                  ? "Approve bank payout"
+                                  : "Merchant bank account missing — Fail & Reverse instead"
+                              }
+                              onClick={() => {
+                                if (!hasBank) return;
+                                setModal({ type: "approve", settlement: s });
+                              }}
                             >
-                              Approve
+                              {hasBank ? "Approve" : "No bank"}
                             </Button>
                           )}
                           {canFail && (
@@ -259,7 +271,11 @@ export default function AdminSettlementsPage() {
                 ]}
                 renderMobileCard={(s) => {
                   const st = statusStyle(SETTLEMENT_STATUS_STYLES, s.status);
-                  const canApprove = s.status === "PENDING";
+                  const hasBank = Boolean(
+                    s.merchant?.bankAccount?.accountNumberLast4 || s.merchant?.bankAccount?.ifsc,
+                  );
+                  const canApprove = s.status === "PENDING" && hasBank;
+                  const showDisabledApprove = s.status === "PENDING" && !hasBank;
                   const canFail = s.status === "PENDING" || s.status === "PROCESSING";
                   const isBusy = busyId === s._id;
                   return (
@@ -292,16 +308,24 @@ export default function AdminSettlementsPage() {
                       {s.failureReason && (
                         <p className="text-[11px] text-rose-600 dark:text-[#FB7185]">{s.failureReason}</p>
                       )}
-                      {(canApprove || canFail) && (
+                      {(canApprove || showDisabledApprove || canFail) && (
                         <div className="flex flex-wrap items-center gap-2 pt-1">
-                          {canApprove && (
+                          {(canApprove || showDisabledApprove) && (
                             <Button
                               size="sm"
                               variant="success"
-                              disabled={isBusy}
-                              onClick={() => setModal({ type: "approve", settlement: s })}
+                              disabled={isBusy || !hasBank}
+                              title={
+                                hasBank
+                                  ? "Approve bank payout"
+                                  : "Merchant bank account missing — Fail & Reverse instead"
+                              }
+                              onClick={() => {
+                                if (!hasBank) return;
+                                setModal({ type: "approve", settlement: s });
+                              }}
                             >
-                              Approve
+                              {hasBank ? "Approve" : "No bank"}
                             </Button>
                           )}
                           {canFail && (

@@ -141,7 +141,10 @@ export default function AdminMerchantsPage() {
             {search && (
               <button
                 type="button"
-                onClick={() => setSearch("")}
+                onClick={() => {
+                setSearch("");
+                setPage(1);
+              }}
                 aria-label="Clear search"
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 text-fin-muted hover:text-fin-primary"
               >
@@ -189,7 +192,183 @@ export default function AdminMerchantsPage() {
             </div>
           ) : merchants.length ? (
             <>
-              <div className="overflow-x-auto">
+              {/* Mobile Card List (320px - 767px) */}
+              <div className="divide-y divide-fin-border md:hidden">
+                {merchants.map((m) => {
+                  const kyc = statusStyle(KYC_STATUS_STYLES, m.kycStatus || "PENDING");
+                  const st = statusStyle(MERCHANT_STATUS_STYLES, m.status || "ACTIVE");
+                  const isEditing = editingCommission?.id === m._id;
+                  const isBusy = busyId === m._id;
+                  const hasBankAccount = Boolean(
+                    m.bankAccount?.accountNumberLast4 || m.bankAccount?.ifsc,
+                  );
+
+                  return (
+                    <div key={m._id} className="space-y-3 p-4 text-xs">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="truncate font-semibold text-fin-primary">{m.name}</p>
+                          <p className="truncate text-[11px] text-fin-muted">{m.email}</p>
+                        </div>
+                        <div className="flex shrink-0 flex-wrap gap-1">
+                          <span className={`chip ${kyc.className}`}>{kyc.label}</span>
+                          <span className={`chip ${st.className}`}>{st.label}</span>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-fin-border bg-fin-inset/40 px-3 py-2 text-[11px]">
+                        <div>
+                          <span className="text-fin-muted">Bank: </span>
+                          {hasBankAccount ? (
+                            <span className="font-mono text-fin-primary">
+                              {m.bankAccount.ifsc} · ••••{m.bankAccount.accountNumberLast4}
+                            </span>
+                          ) : (
+                            <span className="font-medium text-amber-700 dark:text-[#FBBF24]">
+                              Not added
+                            </span>
+                          )}
+                        </div>
+                        {isEditing ? (
+                          <div className="flex items-center gap-1">
+                            <input
+                              type="number"
+                              min="0"
+                              max="5000"
+                              value={editingCommission.bps}
+                              onChange={(e) =>
+                                setEditingCommission({ id: m._id, bps: e.target.value })
+                              }
+                              className="input h-7 min-h-0 w-16 px-2 py-0 text-xs"
+                            />
+                            <Button
+                              size="icon-sm"
+                              variant="primary"
+                              loading={isBusy}
+                              onClick={() => saveCommission(m)}
+                              aria-label="Save commission"
+                            >
+                              <Check className="h-3 w-3" />
+                            </Button>
+                            <Button
+                              size="icon-sm"
+                              variant="ghost"
+                              onClick={() => setEditingCommission(null)}
+                              aria-label="Cancel commission edit"
+                            >
+                              <X className="h-3 w-3" />
+                            </Button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setEditingCommission({
+                                id: m._id,
+                                bps: m.commissionRateBps ?? 200,
+                              })
+                            }
+                            className="font-mono font-medium text-[#8B3DFA] hover:underline dark:text-[#A855F7]"
+                          >
+                            {((m.commissionRateBps ?? 200) / 100).toFixed(2)}%
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {m.kycStatus !== "VERIFIED" && (
+                          <Button
+                            size="sm"
+                            variant="success"
+                            disabled={isBusy || !hasBankAccount}
+                            title={
+                              hasBankAccount
+                                ? "Verify merchant KYC"
+                                : "Merchant must add a bank account first"
+                            }
+                            onClick={() => {
+                              if (!hasBankAccount) return;
+                              setConfirmAction({
+                                merchant: m,
+                                type: "kyc",
+                                value: "VERIFIED",
+                                title: "Verify merchant KYC",
+                                description: `Approve KYC for ${m.name}? Settlements will be unlocked.`,
+                                confirmLabel: "Verify KYC",
+                                variant: "primary",
+                              });
+                            }}
+                          >
+                            {hasBankAccount ? "Verify" : "Bank required"}
+                          </Button>
+                        )}
+                        {m.kycStatus !== "REJECTED" && (
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            disabled={isBusy}
+                            onClick={() =>
+                              setConfirmAction({
+                                merchant: m,
+                                type: "kyc",
+                                value: "REJECTED",
+                                title: "Reject merchant KYC",
+                                description: `Reject KYC for ${m.name}?`,
+                                confirmLabel: "Reject KYC",
+                                variant: "danger",
+                              })
+                            }
+                          >
+                            Reject
+                          </Button>
+                        )}
+                        {m.status === "ACTIVE" ? (
+                          <Button
+                            size="sm"
+                            variant="danger"
+                            disabled={isBusy}
+                            onClick={() =>
+                              setConfirmAction({
+                                merchant: m,
+                                type: "status",
+                                value: "SUSPENDED",
+                                title: "Suspend merchant",
+                                description: `Suspend ${m.name}? Their API key cache will be invalidated immediately.`,
+                                confirmLabel: "Suspend",
+                                variant: "danger",
+                              })
+                            }
+                          >
+                            Suspend
+                          </Button>
+                        ) : (
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            disabled={isBusy}
+                            onClick={() =>
+                              setConfirmAction({
+                                merchant: m,
+                                type: "status",
+                                value: "ACTIVE",
+                                title: "Activate merchant",
+                                description: `Reactivate ${m.name}?`,
+                                confirmLabel: "Activate",
+                                variant: "primary",
+                              })
+                            }
+                          >
+                            Activate
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Desktop Table (768px+) */}
+              <div className="hidden overflow-x-auto md:block">
                 <table className="w-full text-left text-xs">
                   <thead>
                     <tr className="border-b border-fin-border bg-fin-inset/40 text-[11px] font-semibold uppercase tracking-wider text-fin-muted">
@@ -207,6 +386,9 @@ export default function AdminMerchantsPage() {
                       const st = statusStyle(MERCHANT_STATUS_STYLES, m.status || "ACTIVE");
                       const isEditing = editingCommission?.id === m._id;
                       const isBusy = busyId === m._id;
+                      const hasBankAccount = Boolean(
+                        m.bankAccount?.accountNumberLast4 || m.bankAccount?.ifsc,
+                      );
 
                       return (
                         <tr key={m._id} className="hover:bg-fin-inset/60 transition-colors">
@@ -267,7 +449,7 @@ export default function AdminMerchantsPage() {
                             )}
                           </td>
                           <td className="px-5 py-3.5">
-                            {m.bankAccount ? (
+                            {hasBankAccount ? (
                               <div className="text-[11px] text-fin-secondary">
                                 <p className="font-mono text-fin-primary">
                                   ••••{m.bankAccount.accountNumberLast4}
@@ -275,7 +457,9 @@ export default function AdminMerchantsPage() {
                                 <p className="text-fin-muted">{m.bankAccount.ifsc}</p>
                               </div>
                             ) : (
-                              <span className="text-[11px] text-fin-muted">Not added</span>
+                              <span className="text-[11px] font-medium text-amber-700 dark:text-[#FBBF24]">
+                                Not added
+                              </span>
                             )}
                           </td>
                           <td className="px-5 py-3.5 text-right">
@@ -284,8 +468,14 @@ export default function AdminMerchantsPage() {
                                 <Button
                                   size="sm"
                                   variant="success"
-                                  disabled={isBusy}
-                                  onClick={() =>
+                                  disabled={isBusy || !hasBankAccount}
+                                  title={
+                                    hasBankAccount
+                                      ? "Verify merchant KYC"
+                                      : "Merchant must add a bank account before KYC verification"
+                                  }
+                                  onClick={() => {
+                                    if (!hasBankAccount) return;
                                     setConfirmAction({
                                       merchant: m,
                                       type: "kyc",
@@ -294,10 +484,10 @@ export default function AdminMerchantsPage() {
                                       description: `Approve KYC for ${m.name}? Settlements will be unlocked.`,
                                       confirmLabel: "Verify KYC",
                                       variant: "primary",
-                                    })
-                                  }
+                                    });
+                                  }}
                                 >
-                                  Verify
+                                  {hasBankAccount ? "Verify" : "Bank required"}
                                 </Button>
                               )}
                               {m.kycStatus !== "REJECTED" && (

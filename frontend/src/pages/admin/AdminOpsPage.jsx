@@ -126,7 +126,7 @@ export default function AdminOpsPage() {
                     </div>
                     <div>
                       <span className="text-fin-muted">Active</span>
-                      <p className="font-mono font-semibold text-emerald-700 dark:text-[#34D399]">
+                      <p className="font-mono font-semibold text-emerald-700 dark:text-[#10B981]">
                         {counts?.active ?? 0}
                       </p>
                     </div>
@@ -184,6 +184,14 @@ export default function AdminOpsPage() {
             <div className="p-5">
               <SkeletonRows rows={4} />
             </div>
+          ) : outboxFetch.error ? (
+            <div className="p-5">
+              <AlertBanner
+                tone="error"
+                title="Unable to load outbox events"
+                description={outboxFetch.error.message}
+              />
+            </div>
           ) : outboxRows.length ? (
             <>
               <div className="overflow-x-auto">
@@ -206,7 +214,17 @@ export default function AdminOpsPage() {
                           {evt.eventType || evt.type || "—"}
                         </td>
                         <td className="px-5 py-3">
-                          <span className="chip chip-neutral">{evt.status}</span>
+                          <span
+                            className={`chip ${
+                              evt.status === "PROCESSED"
+                                ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#10B981]"
+                                : evt.status === "FAILED"
+                                  ? "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-[#FB7185]"
+                                  : "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-[#FBBF24]"
+                            }`}
+                          >
+                            {evt.status}
+                          </span>
                         </td>
                         <td className="px-5 py-3 tabular-nums text-fin-secondary">
                           {evt.attempts ?? 0}
@@ -262,6 +280,14 @@ export default function AdminOpsPage() {
           {auditFetch.loading && !auditRows.length ? (
             <div className="p-5">
               <SkeletonRows rows={4} />
+            </div>
+          ) : auditFetch.error ? (
+            <div className="p-5">
+              <AlertBanner
+                tone="error"
+                title="Unable to load audit logs"
+                description={auditFetch.error.message}
+              />
             </div>
           ) : auditRows.length ? (
             <>
