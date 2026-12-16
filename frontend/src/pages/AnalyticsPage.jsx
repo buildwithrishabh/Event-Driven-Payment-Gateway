@@ -30,9 +30,9 @@ const RANGES = [
 ];
 
 const STATUS_BAR_COLORS = {
-  SUCCEEDED: "bg-[#059669] dark:bg-[#A855F7]",
+  SUCCEEDED: "bg-[#059669] dark:bg-[#6366F1]",
   PROCESSING: "bg-[#D97706] dark:bg-[#F59E0B]",
-  CREATED: "bg-[#A855F7] dark:bg-[#C084FC]",
+  CREATED: "bg-[#6366F1] dark:bg-[#818CF8]",
   FAILED: "bg-rose-600 dark:bg-rose-400",
   CANCELLED: "bg-[#94A3B8] dark:bg-[#6F786E]",
 };
@@ -235,7 +235,7 @@ export default function AnalyticsPage() {
                   }}
                   className={`min-h-[34px] rounded-md px-2.5 text-xs font-medium transition-colors sm:min-h-0 sm:py-1 ${
                     range === item.id
-                      ? "bg-[#8B3DFA] text-white font-semibold shadow-xs dark:bg-[#A855F7] dark:text-[#0B1120]"
+                      ? "bg-[#4338CA] text-white font-semibold shadow-xs dark:bg-[#6366F1] dark:text-[#0B1120]"
                       : "text-fin-secondary hover:text-fin-primary"
                   }`}
                 >
@@ -384,8 +384,8 @@ export default function AnalyticsPage() {
                       {/* Subtle Purple Gradient for Credits */}
                       <defs>
                         <linearGradient id="finoraCreditBar" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#A855F7" />
-                          <stop offset="100%" stopColor="#8B3DFA" />
+                          <stop offset="0%" stopColor="#6366F1" />
+                          <stop offset="100%" stopColor="#4338CA" />
                         </linearGradient>
                       </defs>
                       {/* Horizontal grid lines */}
@@ -427,7 +427,7 @@ export default function AnalyticsPage() {
                               y={16}
                               width={slotW}
                               height={172}
-                              fill={isActive ? "var(--chart-hover-band, rgba(139, 61, 250, 0.07))" : "transparent"}
+                              fill={isActive ? "var(--chart-hover-band, rgba(67, 56, 202, 0.07))" : "transparent"}
                               rx="4"
                             />
                             {seriesFilter !== "debits" && pt.credits > 0 && (
@@ -525,7 +525,7 @@ export default function AnalyticsPage() {
                 action={
                   <Link
                     to="/payments"
-                    className="inline-flex items-center gap-1 text-xs font-medium text-[#A855F7] hover:text-[#C084FC]"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[#6366F1] hover:text-[#818CF8]"
                   >
                     Payments <ArrowRight className="h-3.5 w-3.5" />
                   </Link>

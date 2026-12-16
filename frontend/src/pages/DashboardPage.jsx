@@ -174,7 +174,7 @@ export default function DashboardPage() {
             action={
               <Link
                 to="/payments"
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#8B3DFA] hover:text-[#7C2AE8] dark:text-[#A855F7] dark:hover:text-[#C084FC] transition-colors"
+                className="inline-flex items-center gap-1 text-xs font-medium text-[#4338CA] hover:text-[#3730A3] dark:text-[#6366F1] dark:hover:text-[#818CF8] transition-colors"
               >
                 View all <ArrowRight className="h-3.5 w-3.5" />
               </Link>
@@ -195,7 +195,7 @@ export default function DashboardPage() {
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2">
-                            <span className="font-mono text-xs font-medium text-[#8B3DFA] dark:text-[#A855F7]">
+                            <span className="font-mono text-xs font-medium text-[#4338CA] dark:text-[#6366F1]">
                               {shortId(payment.paymentId)}
                             </span>
                             <span className={`chip text-[11px] ${status.className}`}>
@@ -233,7 +233,7 @@ export default function DashboardPage() {
                           <tr key={payment.paymentId} className="hover:bg-fin-navActive/40 transition-colors">
                             <td className="px-5 py-3.5">
                               <Link
-                                className="font-mono text-xs font-medium text-[#8B3DFA] hover:text-[#7C2AE8] dark:text-[#A855F7] dark:hover:text-[#C084FC] hover:underline"
+                                className="font-mono text-xs font-medium text-[#4338CA] hover:text-[#3730A3] dark:text-[#6366F1] dark:hover:text-[#818CF8] hover:underline"
                                 to={`/payments?id=${encodeURIComponent(payment.paymentId)}`}
                               >
                                 {shortId(payment.paymentId)}
@@ -315,7 +315,7 @@ export default function DashboardPage() {
                 className="group flex items-center justify-between px-4 py-3 text-xs font-medium text-fin-secondary transition-colors hover:bg-fin-navActive/45 hover:text-fin-primary"
               >
                 <div className="flex items-center gap-3">
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md border border-fin-border bg-fin-inset text-fin-muted transition-colors group-hover:border-[#8B3DFA]/25 group-hover:bg-fin-navActive group-hover:text-fin-accent dark:group-hover:border-[#A855F7]/30">
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md border border-fin-border bg-fin-inset text-fin-muted transition-colors group-hover:border-[#4338CA]/25 group-hover:bg-fin-navActive group-hover:text-fin-accent dark:group-hover:border-[#6366F1]/30">
                     <TrendingUp className="h-3.5 w-3.5" />
                   </span>
                   <span>Sales &amp; Payment Analytics</span>
@@ -327,7 +327,7 @@ export default function DashboardPage() {
                 className="group flex items-center justify-between px-4 py-3 text-xs font-medium text-fin-secondary transition-colors hover:bg-fin-navActive/45 hover:text-fin-primary"
               >
                 <div className="flex items-center gap-3">
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md border border-fin-border bg-fin-inset text-fin-muted transition-colors group-hover:border-[#8B3DFA]/25 group-hover:bg-fin-navActive group-hover:text-fin-accent dark:group-hover:border-[#A855F7]/30">
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md border border-fin-border bg-fin-inset text-fin-muted transition-colors group-hover:border-[#4338CA]/25 group-hover:bg-fin-navActive group-hover:text-fin-accent dark:group-hover:border-[#6366F1]/30">
                     <RotateCcw className="h-3.5 w-3.5" />
                   </span>
                   <span>Customer Refunds</span>
@@ -339,7 +339,7 @@ export default function DashboardPage() {
                 className="group flex items-center justify-between px-4 py-3 text-xs font-medium text-fin-secondary transition-colors hover:bg-fin-navActive/45 hover:text-fin-primary"
               >
                 <div className="flex items-center gap-3">
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md border border-fin-border bg-fin-inset text-fin-muted transition-colors group-hover:border-[#8B3DFA]/25 group-hover:bg-fin-navActive group-hover:text-fin-accent dark:group-hover:border-[#A855F7]/30">
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md border border-fin-border bg-fin-inset text-fin-muted transition-colors group-hover:border-[#4338CA]/25 group-hover:bg-fin-navActive group-hover:text-fin-accent dark:group-hover:border-[#6366F1]/30">
                     <Landmark className="h-3.5 w-3.5" />
                   </span>
                   <span>Settlements &amp; Payouts</span>
@@ -351,7 +351,7 @@ export default function DashboardPage() {
                 className="group flex items-center justify-between px-4 py-3 text-xs font-medium text-fin-secondary transition-colors hover:bg-fin-navActive/45 hover:text-fin-primary"
               >
                 <div className="flex items-center gap-3">
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md border border-fin-border bg-fin-inset text-fin-muted transition-colors group-hover:border-[#8B3DFA]/25 group-hover:bg-fin-navActive group-hover:text-fin-accent dark:group-hover:border-[#A855F7]/30">
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md border border-fin-border bg-fin-inset text-fin-muted transition-colors group-hover:border-[#4338CA]/25 group-hover:bg-fin-navActive group-hover:text-fin-accent dark:group-hover:border-[#6366F1]/30">
                     <Settings className="h-3.5 w-3.5" />
                   </span>
                   <span>Account Settings</span>

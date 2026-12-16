@@ -11,7 +11,7 @@ export default function CheckoutLayout({
   children,
 }) {
   return (
-    <div className="dark min-h-screen bg-[#0A090E] text-[#D4D4D8] flex flex-col font-sans overflow-x-clip">
+    <div className="dark min-h-screen bg-[#090B10] text-[#D4D4D8] flex flex-col font-sans overflow-x-clip">
       {/* Minimal Checkout Header */}
       <header className="sticky top-0 z-30 border-b border-[#222429] bg-[#0B0C0E]/90 backdrop-blur-md print:hidden">
         <div className="mx-auto flex h-14 max-w-4xl items-center justify-between gap-3 px-4 sm:px-6">

@@ -383,7 +383,7 @@ export default function RefundsPage() {
                     <span className="block font-mono text-[11px] uppercase tracking-wider text-fin-muted">
                       Refund ID
                     </span>
-                    <span className="break-all font-mono font-semibold text-[#8B3DFA] dark:text-[#A855F7]">
+                    <span className="break-all font-mono font-semibold text-[#4338CA] dark:text-[#6366F1]">
                       {directResult.item._id}
                     </span>
                   </div>
@@ -413,7 +413,7 @@ export default function RefundsPage() {
                     </span>
                     <Link
                       to={`/payments?id=${encodeURIComponent(directResult.item.paymentId)}`}
-                      className="font-mono font-semibold text-[#8B3DFA] hover:text-[#7C2AE8] dark:text-[#A855F7] dark:hover:text-[#C084FC] hover:underline"
+                      className="font-mono font-semibold text-[#4338CA] hover:text-[#3730A3] dark:text-[#6366F1] dark:hover:text-[#818CF8] hover:underline"
                     >
                       {shortId(directResult.item.paymentId)} →
                     </Link>
@@ -427,7 +427,7 @@ export default function RefundsPage() {
                       className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-fin-border bg-fin-inset/60 p-2.5 text-xs"
                     >
                       <div className="flex flex-wrap items-center gap-2.5">
-                        <span className="font-mono font-semibold text-[#8B3DFA] dark:text-[#A855F7]">
+                        <span className="font-mono font-semibold text-[#4338CA] dark:text-[#6366F1]">
                           {shortId(rfn._id)}
                         </span>
                         <span className="font-bold text-fin-primary">
@@ -464,7 +464,7 @@ export default function RefundsPage() {
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0 flex-1 space-y-1">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="font-mono text-xs font-semibold text-[#8B3DFA] dark:text-[#A855F7]">
+                            <span className="font-mono text-xs font-semibold text-[#4338CA] dark:text-[#6366F1]">
                               {shortId(refund._id)}
                             </span>
                             <CopyButton value={refund._id} showLabel={false} label="Copy refund ID" />
@@ -474,7 +474,7 @@ export default function RefundsPage() {
                             <span>Payment:</span>
                             <Link
                               to={`/payments?id=${encodeURIComponent(refund.paymentId)}`}
-                              className="font-mono font-medium text-[#8B3DFA] hover:text-[#7C2AE8] dark:text-[#A855F7] dark:hover:text-[#C084FC] hover:underline"
+                              className="font-mono font-medium text-[#4338CA] hover:text-[#3730A3] dark:text-[#6366F1] dark:hover:text-[#818CF8] hover:underline"
                             >
                               {shortId(refund.paymentId)}
                             </Link>
@@ -521,7 +521,7 @@ export default function RefundsPage() {
                       <tr key={refund._id} className="hover:bg-fin-inset/60 transition-colors">
                         <td className="px-5 py-3.5">
                           <div className="flex items-center gap-1.5">
-                            <span className="font-mono text-xs font-semibold text-[#8B3DFA] dark:text-[#A855F7]">
+                            <span className="font-mono text-xs font-semibold text-[#4338CA] dark:text-[#6366F1]">
                               {shortId(refund._id)}
                             </span>
                             <CopyButton value={refund._id} showLabel={false} label="Copy refund ID" />
@@ -531,7 +531,7 @@ export default function RefundsPage() {
                           <div className="flex items-center gap-1.5">
                             <Link
                               to={`/payments?id=${encodeURIComponent(refund.paymentId)}`}
-                              className="font-mono text-xs font-semibold text-[#8B3DFA] hover:text-[#7C2AE8] dark:text-[#A855F7] dark:hover:text-[#C084FC] hover:underline"
+                              className="font-mono text-xs font-semibold text-[#4338CA] hover:text-[#3730A3] dark:text-[#6366F1] dark:hover:text-[#818CF8] hover:underline"
                             >
                               {shortId(refund.paymentId)}
                             </Link>
@@ -567,7 +567,7 @@ export default function RefundsPage() {
                         <td className="px-5 py-3.5 text-right whitespace-nowrap">
                           <Link
                             to={`/payments?id=${encodeURIComponent(refund.paymentId)}`}
-                            className="text-xs font-semibold text-[#8B3DFA] hover:text-[#7C2AE8] dark:text-[#A855F7] dark:hover:text-[#C084FC] hover:underline"
+                            className="text-xs font-semibold text-[#4338CA] hover:text-[#3730A3] dark:text-[#6366F1] dark:hover:text-[#818CF8] hover:underline"
                           >
                             Payment →
                           </Link>

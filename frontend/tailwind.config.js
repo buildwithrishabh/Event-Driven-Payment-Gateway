@@ -6,7 +6,7 @@ export default {
     extend: {
       fontFamily: {
         sans: [
-          "Plus Jakarta Sans",
+          "IBM Plex Sans",
           "Inter",
           "ui-sans-serif",
           "system-ui",
@@ -25,26 +25,26 @@ export default {
         ],
       },
       colors: {
-        // Primary product accent — Finora Purple & Violet
+        // Primary product accent — Swiss Institutional Indigo
         brand: {
-          50: "rgba(139, 61, 250, 0.08)",
-          100: "rgba(139, 61, 250, 0.14)",
-          200: "rgba(139, 61, 250, 0.24)",
-          300: "#d8b4fe",
-          400: "#c084fc",
-          500: "#a855f7",
-          600: "#8b3dfa",
-          700: "#7c2ae8",
-          800: "#6b21a8",
-          900: "#581c87",
-          950: "#302044",
+          50: "rgba(67, 56, 202, 0.07)",
+          100: "rgba(67, 56, 202, 0.13)",
+          200: "rgba(67, 56, 202, 0.22)",
+          300: "#a5b4fc",
+          400: "#818cf8",
+          500: "#6366f1",
+          600: "#4f46e5",
+          700: "#4338ca",
+          800: "#3730a3",
+          900: "#312e81",
+          950: "#1e1b4b",
         },
         navy: {
-          950: "#0a090e",
-          900: "#100e16",
-          850: "#15121d",
-          800: "#1d1928",
-          700: "#302a3b",
+          950: "#090b10",
+          900: "#0d1017",
+          850: "#121620",
+          800: "#181d29",
+          700: "#232938",
         },
         // Premium Neutral Charcoal Palette (Linear / Stripe / Vercel dark theme)
         ink: {
@@ -94,9 +94,9 @@ export default {
         },
       },
       backgroundImage: {
-        "brand-gradient": "linear-gradient(135deg, #8B3DFA 0%, #A855F7 100%)",
+        "brand-gradient": "linear-gradient(135deg, #3730A3 0%, #4F46E5 100%)",
         "brand-gradient-soft":
-          "linear-gradient(135deg, rgba(139,61,250,0.12) 0%, rgba(168,85,247,0.06) 100%)",
+          "linear-gradient(135deg, rgba(67,56,202,0.10) 0%, rgba(99,102,241,0.05) 100%)",
         "grid-pattern":
           "linear-gradient(to right, rgba(255,255,255,0.025) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.025) 1px, transparent 1px)",
         "dot-texture": "radial-gradient(var(--dot-color, rgba(203, 213, 225, 0.55)) 1px, transparent 1px)",

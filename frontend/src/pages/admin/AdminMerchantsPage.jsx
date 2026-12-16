@@ -166,7 +166,7 @@ export default function AdminMerchantsPage() {
                   }}
                   className={`rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors ${
                     active
-                      ? "border-[#A855F7]/50 bg-[#F0E7FF] text-[#8B3DFA] dark:border-[#A855F7]/50 dark:bg-[#302044] dark:text-[#A855F7]"
+                      ? "border-[#6366F1]/50 bg-[#EEF2FF] text-[#4338CA] dark:border-[#6366F1]/50 dark:bg-[#1E253B] dark:text-[#6366F1]"
                       : "border-fin-border bg-fin-card text-fin-secondary hover:border-fin-borderBtn hover:text-fin-primary"
                   }`}
                 >
@@ -268,7 +268,7 @@ export default function AdminMerchantsPage() {
                                 bps: m.commissionRateBps ?? 200,
                               })
                             }
-                            className="font-mono font-medium text-[#8B3DFA] hover:underline dark:text-[#A855F7]"
+                            className="font-mono font-medium text-[#4338CA] hover:underline dark:text-[#6366F1]"
                           >
                             {((m.commissionRateBps ?? 200) / 100).toFixed(2)}%
                           </button>
@@ -442,7 +442,7 @@ export default function AdminMerchantsPage() {
                                     bps: m.commissionRateBps ?? 200,
                                   })
                                 }
-                                className="font-mono text-xs font-medium text-[#8B3DFA] hover:underline dark:text-[#A855F7]"
+                                className="font-mono text-xs font-medium text-[#4338CA] hover:underline dark:text-[#6366F1]"
                               >
                                 {((m.commissionRateBps ?? 200) / 100).toFixed(2)}% ({m.commissionRateBps ?? 200} bps)
                               </button>

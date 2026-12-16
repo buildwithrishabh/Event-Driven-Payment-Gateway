@@ -1,7 +1,7 @@
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 
 const TONE_ICON_STYLES = {
-  brand: "bg-[#F0E7FF] text-[#8B3DFA] border-[#8B3DFA]/20 dark:bg-[#302044] dark:text-[#A855F7] dark:border-[#A855F7]/30",
+  brand: "bg-[#EEF2FF] text-[#4338CA] border-[#4338CA]/20 dark:bg-[#1E253B] dark:text-[#818CF8] dark:border-[#6366F1]/30",
   success: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/10 dark:text-[#10B981] dark:border-emerald-500/25",
   warning: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/12 dark:text-[#F59E0B] dark:border-amber-500/30",
   danger: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/10 dark:text-[#F87171] dark:border-rose-500/25",
@@ -32,18 +32,18 @@ export default function StatCard({
     <div
       className={
         featured
-          ? "relative overflow-hidden rounded-xl border border-[#8B3DFA] bg-gradient-to-br from-[#8B3DFA] to-[#A855F7] p-5 text-white shadow-[0_10px_26px_-8px_rgba(139,61,250,0.42)] tabular-nums"
+          ? "relative overflow-hidden rounded-xl border border-[#4338CA]/75 bg-gradient-to-br from-[#0F172A] via-[#1E1B4B] to-[#312E81] p-5 text-white shadow-[0_10px_28px_-8px_rgba(30,27,75,0.45)] tabular-nums"
           : "stat-tile"
       }
     >
       {featured && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-white/15 blur-xl"
+          className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-indigo-400/15 blur-xl"
         />
       )}
       <div className="relative flex items-center justify-between gap-3">
-        <p className={`text-xs font-medium ${featured ? "text-purple-100" : "text-fin-secondary"}`}>
+        <p className={`text-xs font-medium ${featured ? "text-indigo-200" : "text-fin-secondary"}`}>
           {label}
         </p>
         {Icon && (
@@ -81,7 +81,7 @@ export default function StatCard({
               )}
             </div>
             {sublabel && (
-              <p className={`mt-1 text-xs ${featured ? "text-purple-100/85" : "text-fin-muted"}`}>
+              <p className={`mt-1 text-xs ${featured ? "text-indigo-200/80" : "text-fin-muted"}`}>
                 {sublabel}
               </p>
             )}

@@ -19,9 +19,9 @@ export default function Topbar({ onOpenSidebar, onOpenSearch }) {
     : allHealthy
       ? {
           label: "Systems Ready",
-          dotClass: "bg-[#059669] dark:bg-[#A855F7]",
+          dotClass: "bg-[#059669] dark:bg-[#6366F1]",
           pillClass:
-            "border-[#A855F7]/35 bg-[#F0E7FF] text-[#8B3DFA] dark:border-[#A855F7]/30 dark:bg-[#A855F7]/15 dark:text-[#C084FC]",
+            "border-[#6366F1]/35 bg-[#EEF2FF] text-[#4338CA] dark:border-[#6366F1]/30 dark:bg-[#6366F1]/15 dark:text-[#818CF8]",
         }
       : apiUp && (!redisUp || mongoUp === false)
         ? {

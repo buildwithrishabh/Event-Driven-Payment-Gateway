@@ -46,7 +46,7 @@ function NavItem({ item, onNavigate, collapsed = false }) {
           collapsed ? "justify-center px-2 py-2" : "gap-2.5 px-2.5 py-2"
         } rounded-lg text-[13px] font-medium transition-colors duration-150 ${
           isActive
-            ? "bg-[#F0E7FF] text-[#6D28D9] border border-[#8B3DFA]/25 dark:bg-[#302044] dark:text-[#F8F6FC] dark:border-[#A855F7]/35"
+            ? "bg-[#EEF2FF] text-[#3730A3] border border-[#4338CA]/25 dark:bg-[#1E253B] dark:text-[#F8F6FC] dark:border-[#6366F1]/35"
             : "border border-transparent text-fin-secondary hover:bg-fin-inset hover:text-fin-primary"
         }`
       }
@@ -56,7 +56,7 @@ function NavItem({ item, onNavigate, collapsed = false }) {
           <Icon
             className={`h-4 w-4 shrink-0 transition-colors ${
               isActive
-                ? "text-[#8B3DFA] dark:text-[#A855F7]"
+                ? "text-[#4338CA] dark:text-[#6366F1]"
                 : "text-fin-muted group-hover:text-fin-primary"
             }`}
           />
@@ -165,7 +165,7 @@ function SidebarInner({ onNavigate, collapsed = false, onToggleCollapse, showVer
               collapsed ? "justify-center" : "gap-2.5"
             }`}
           >
-            <div className="grid h-7 w-7 shrink-0 place-items-center rounded-md border border-[#8B3DFA]/25 bg-[#F0E7FF] text-xs font-semibold text-[#6D28D9] dark:border-[#A855F7]/35 dark:bg-[#302044] dark:text-[#D8B4FE]">
+            <div className="grid h-7 w-7 shrink-0 place-items-center rounded-md border border-[#4338CA]/25 bg-[#EEF2FF] text-xs font-semibold text-[#3730A3] dark:border-[#6366F1]/35 dark:bg-[#1E253B] dark:text-[#A5B4FC]">
               {initial}
             </div>
             {!collapsed && (

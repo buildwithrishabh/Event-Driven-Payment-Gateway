@@ -387,7 +387,7 @@ export default function PaymentDetailPage() {
                       : step.state === "error"
                         ? "border-rose-500/40 bg-rose-500/15 text-rose-600 dark:text-[#FB7185]"
                         : step.state === "active"
-                          ? "border-[#A855F7]/40 bg-[#F0E7FF] text-[#8B3DFA] dark:bg-[#302044] dark:text-[#C084FC]"
+                          ? "border-[#6366F1]/40 bg-[#EEF2FF] text-[#4338CA] dark:bg-[#1E253B] dark:text-[#818CF8]"
                           : "border-fin-border bg-fin-inset text-fin-muted";
 
                   return (
@@ -548,7 +548,7 @@ export default function PaymentDetailPage() {
               <dl className="divide-y divide-fin-border">
                 <InfoRow label="Payment ID">
                   <div className="flex items-center justify-end gap-1.5">
-                    <span className="font-mono text-xs text-[#8B3DFA] dark:text-[#A855F7]">
+                    <span className="font-mono text-xs text-[#4338CA] dark:text-[#6366F1]">
                       {shortId(paymentId)}
                     </span>
                     <CopyButton value={String(paymentId)} showLabel={false} label="Copy payment ID" />

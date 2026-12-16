@@ -449,7 +449,7 @@ export default function LedgerPage() {
                 }}
                 placeholder="Search by ID, email, or description…"
                 aria-label="Search ledger transactions"
-                className="h-9 w-full rounded-lg border border-fin-border bg-fin-card pl-9 pr-8 text-xs text-fin-primary placeholder:text-fin-muted focus:border-[#A855F7] focus:outline-none focus:ring-2 focus:ring-[#A855F7]/20"
+                className="h-9 w-full rounded-lg border border-fin-border bg-fin-card pl-9 pr-8 text-xs text-fin-primary placeholder:text-fin-muted focus:border-[#6366F1] focus:outline-none focus:ring-2 focus:ring-[#6366F1]/20"
               />
               {search && (
                 <button
@@ -511,7 +511,7 @@ export default function LedgerPage() {
                     setPage(1);
                   }}
                   aria-label="Start date"
-                  className="h-8 rounded-lg border border-fin-border bg-fin-card px-2.5 text-xs text-fin-primary focus:border-[#A855F7] focus:outline-none focus:ring-2 focus:ring-[#A855F7]/20 dark:[color-scheme:dark]"
+                  className="h-8 rounded-lg border border-fin-border bg-fin-card px-2.5 text-xs text-fin-primary focus:border-[#6366F1] focus:outline-none focus:ring-2 focus:ring-[#6366F1]/20 dark:[color-scheme:dark]"
                 />
               </label>
               <label className="flex items-center gap-1.5 text-xs text-fin-secondary">
@@ -525,7 +525,7 @@ export default function LedgerPage() {
                     setPage(1);
                   }}
                   aria-label="End date"
-                  className="h-8 rounded-lg border border-fin-border bg-fin-card px-2.5 text-xs text-fin-primary focus:border-[#A855F7] focus:outline-none focus:ring-2 focus:ring-[#A855F7]/20 dark:[color-scheme:dark]"
+                  className="h-8 rounded-lg border border-fin-border bg-fin-card px-2.5 text-xs text-fin-primary focus:border-[#6366F1] focus:outline-none focus:ring-2 focus:ring-[#6366F1]/20 dark:[color-scheme:dark]"
                 />
               </label>
             </div>
@@ -545,7 +545,7 @@ export default function LedgerPage() {
                   }}
                   className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors ${
                     active
-                      ? "border-[#A855F7]/50 bg-[#F0E7FF] text-[#8B3DFA] dark:border-[#A855F7]/50 dark:bg-[#302044] dark:text-[#A855F7]"
+                      ? "border-[#6366F1]/50 bg-[#EEF2FF] text-[#4338CA] dark:border-[#6366F1]/50 dark:bg-[#1E253B] dark:text-[#6366F1]"
                       : "border-fin-border bg-fin-card text-fin-secondary hover:border-fin-borderBtn hover:text-fin-primary"
                   }`}
                 >
@@ -553,7 +553,7 @@ export default function LedgerPage() {
                   <span
                     className={`rounded px-1 py-0.5 font-mono text-[10px] leading-none ${
                       active
-                        ? "bg-[#E9D5FF] text-[#8B3DFA] dark:bg-[#A855F7]/15 dark:text-[#C084FC]"
+                        ? "bg-[#C7D2FE] text-[#4338CA] dark:bg-[#6366F1]/15 dark:text-[#818CF8]"
                         : "bg-fin-inset text-fin-muted"
                     }`}
                   >
@@ -620,14 +620,14 @@ export default function LedgerPage() {
                               {paymentRefId ? (
                                 <Link
                                   to={`/payments/${encodeURIComponent(paymentRefId)}`}
-                                  className="text-[#8B3DFA] hover:underline dark:text-[#C084FC]"
+                                  className="text-[#4338CA] hover:underline dark:text-[#818CF8]"
                                 >
                                   Pay {shortId(paymentRefId)}
                                 </Link>
                               ) : entry.settlementId ? (
                                 <Link
                                   to="/settlements"
-                                  className="text-[#8B3DFA] hover:underline dark:text-[#C084FC]"
+                                  className="text-[#4338CA] hover:underline dark:text-[#818CF8]"
                                 >
                                   Payout {shortId(entry.settlementId)}
                                 </Link>
@@ -736,14 +736,14 @@ export default function LedgerPage() {
                                   {paymentRefId ? (
                                     <Link
                                       to={`/payments/${encodeURIComponent(paymentRefId)}`}
-                                      className="font-mono text-[11px] text-[#8B3DFA] hover:underline dark:text-[#C084FC]"
+                                      className="font-mono text-[11px] text-[#4338CA] hover:underline dark:text-[#818CF8]"
                                     >
                                       Pay {shortId(paymentRefId)}
                                     </Link>
                                   ) : entry.settlementId ? (
                                     <Link
                                       to="/settlements"
-                                      className="font-mono text-[11px] text-[#8B3DFA] hover:underline dark:text-[#C084FC]"
+                                      className="font-mono text-[11px] text-[#4338CA] hover:underline dark:text-[#818CF8]"
                                     >
                                       Payout {shortId(entry.settlementId)}
                                     </Link>
@@ -803,7 +803,7 @@ export default function LedgerPage() {
                                 e.stopPropagation();
                                 setSelectedEntry(entry);
                               }}
-                              className="inline-flex items-center gap-1 rounded-md border border-fin-border bg-fin-card px-2.5 py-1 text-[11px] font-medium text-fin-secondary transition-colors group-hover:border-[#A855F7]/40 group-hover:text-[#A855F7]"
+                              className="inline-flex items-center gap-1 rounded-md border border-fin-border bg-fin-card px-2.5 py-1 text-[11px] font-medium text-fin-secondary transition-colors group-hover:border-[#6366F1]/40 group-hover:text-[#6366F1]"
                             >
                               Details
                               <ChevronRight className="h-3 w-3" />

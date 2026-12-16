@@ -188,7 +188,7 @@ export default function CheckoutPage() {
         paymentId: payment.paymentId || payment._id || id,
       },
       theme: {
-        color: "#8B3DFA",
+        color: "#4338CA",
       },
       handler: async function (response) {
         setVerifying(true);
@@ -364,7 +364,7 @@ export default function CheckoutPage() {
                       ? "border-rose-500/30 bg-rose-500/10 text-rose-300"
                       : isExpiringSoon
                         ? "border-amber-500/30 bg-amber-500/10 text-amber-300"
-                        : "border-[#2B2638] bg-[#1D1928] text-[#D4D4D8]"
+                        : "border-[#232938] bg-[#181D29] text-[#D4D4D8]"
                   }`}
                 >
                   <Clock className="h-3.5 w-3.5 shrink-0" />
@@ -557,7 +557,7 @@ export default function CheckoutPage() {
                         key={method.title}
                         className="flex flex-col items-center gap-1 rounded-xl border border-[#222429] bg-[#101114] p-3 text-center"
                       >
-                        <Icon className="h-4 w-4 text-[#C084FC]" />
+                        <Icon className="h-4 w-4 text-[#818CF8]" />
                         <span className="text-xs font-medium text-[#E4E4E7]">{method.title}</span>
                         <span className="text-[10px] text-[#71717A]">{method.subtitle}</span>
                       </div>

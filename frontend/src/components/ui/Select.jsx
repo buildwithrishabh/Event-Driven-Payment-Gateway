@@ -213,7 +213,7 @@ const Select = forwardRef(function Select(
           compact
             ? "min-h-[38px] sm:min-h-0 sm:h-9 py-1.5 text-xs font-medium"
             : ""
-        } ${open ? "border-[#8B3DFA] ring-2 ring-[#8B3DFA]/15 dark:border-[#A855F7] dark:ring-[#A855F7]/20" : ""} ${className}`}
+        } ${open ? "border-[#4338CA] ring-2 ring-[#4338CA]/15 dark:border-[#6366F1] dark:ring-[#6366F1]/20" : ""} ${className}`}
         {...props}
       >
         <span className="flex min-w-0 items-center gap-2">
@@ -230,7 +230,7 @@ const Select = forwardRef(function Select(
         <ChevronDown
           className={`shrink-0 text-fin-muted transition-transform duration-150 ${
             compact ? "h-3.5 w-3.5" : "h-4 w-4"
-          } ${open ? "rotate-180 text-[#8B3DFA] dark:text-[#C084FC]" : ""}`}
+          } ${open ? "rotate-180 text-[#4338CA] dark:text-[#818CF8]" : ""}`}
           aria-hidden="true"
         />
       </button>
@@ -261,7 +261,7 @@ const Select = forwardRef(function Select(
                     opt.disabled
                       ? "cursor-not-allowed opacity-45 text-fin-muted"
                       : isSelected
-                        ? "bg-[#F0E7FF] text-[#8B3DFA] dark:bg-[#302044] dark:text-[#C084FC]"
+                        ? "bg-[#EEF2FF] text-[#4338CA] dark:bg-[#1E253B] dark:text-[#818CF8]"
                         : isHighlighted
                           ? "bg-fin-navActive/45 text-fin-primary"
                           : "text-fin-secondary hover:bg-fin-navActive/40 hover:text-fin-primary"
@@ -270,7 +270,7 @@ const Select = forwardRef(function Select(
                   <span className="truncate">{opt.label}</span>
                   {isSelected && (
                     <Check
-                      className="h-3.5 w-3.5 shrink-0 text-[#8B3DFA] dark:text-[#C084FC]"
+                      className="h-3.5 w-3.5 shrink-0 text-[#4338CA] dark:text-[#818CF8]"
                       aria-hidden="true"
                     />
                   )}

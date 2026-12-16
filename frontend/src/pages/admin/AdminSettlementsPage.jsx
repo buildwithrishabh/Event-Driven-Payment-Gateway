@@ -129,7 +129,7 @@ export default function AdminSettlementsPage() {
                 }}
                 className={`rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors ${
                   active
-                    ? "border-[#A855F7]/50 bg-[#F0E7FF] text-[#8B3DFA] dark:border-[#A855F7]/50 dark:bg-[#302044] dark:text-[#A855F7]"
+                    ? "border-[#6366F1]/50 bg-[#EEF2FF] text-[#4338CA] dark:border-[#6366F1]/50 dark:bg-[#1E253B] dark:text-[#6366F1]"
                     : "border-fin-border bg-fin-card text-fin-secondary hover:border-fin-borderBtn hover:text-fin-primary"
                 }`}
               >

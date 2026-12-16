@@ -482,7 +482,7 @@ export default function LandingPage() {
               {/* Left Column: Positioning, Headline, CTAs, Real Capabilities */}
               <div className="space-y-6">
                 <div className="inline-flex items-center gap-2 rounded-md border border-fin-border bg-fin-chrome/90 px-2.5 py-1 font-mono text-[11px] font-medium tracking-wide text-fin-secondary">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#A855F7]" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#6366F1]" />
                   B2B Payment Gateway &amp; Ledger
                 </div>
 
@@ -514,19 +514,19 @@ export default function LandingPage() {
 
                 <div className="grid grid-cols-2 gap-x-4 gap-y-2 border-t border-fin-border pt-4 font-mono text-[11px] text-fin-muted sm:flex sm:flex-wrap sm:items-center sm:gap-x-5">
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="h-1 w-1 rounded-full bg-[#A855F7]" />
+                    <span className="h-1 w-1 rounded-full bg-[#6366F1]" />
                     Idempotent API
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="h-1 w-1 rounded-full bg-[#A855F7]" />
+                    <span className="h-1 w-1 rounded-full bg-[#6366F1]" />
                     HMAC-SHA256 Webhooks
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="h-1 w-1 rounded-full bg-[#A855F7]" />
+                    <span className="h-1 w-1 rounded-full bg-[#6366F1]" />
                     Append-Only Ledger
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="h-1 w-1 rounded-full bg-[#A855F7]" />
+                    <span className="h-1 w-1 rounded-full bg-[#6366F1]" />
                     Refund Protection
                   </span>
                 </div>
@@ -544,7 +544,7 @@ export default function LandingPage() {
                   {/* Dashboard Header: Merchant identity, settlement status & tab switcher */}
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] px-5 py-4">
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#1D1928] font-mono text-xs font-semibold text-[#C084FC]">
+                      <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#181D29] font-mono text-xs font-semibold text-[#818CF8]">
                         K
                       </div>
                       <div className="min-w-0">
@@ -636,7 +636,7 @@ export default function LandingPage() {
                               onClick={() => setSelectedSampleId(row.id)}
                               className={`flex w-full items-center justify-between gap-4 px-5 py-3.5 text-left transition-colors duration-150 ${
                                 isSelected
-                                  ? "bg-white/[0.04] border-l-2 border-l-[#A855F7]"
+                                  ? "bg-white/[0.04] border-l-2 border-l-[#6366F1]"
                                   : "border-l-2 border-l-transparent hover:bg-white/[0.025]"
                               }`}
                             >
@@ -760,7 +760,7 @@ export default function LandingPage() {
                 />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none hidden md:block absolute top-5 left-[12.5%] h-px bg-[#A855F7]/50 transition-all duration-300"
+                  className="pointer-events-none hidden md:block absolute top-5 left-[12.5%] h-px bg-[#6366F1]/50 transition-all duration-300"
                   style={{ width: `${(activeWorkflowIdx / 3) * 75}%` }}
                 />
                 {WORKFLOW_STEPS.map((item, idx) => {
@@ -779,9 +779,9 @@ export default function LandingPage() {
                       <span
                         className={`relative z-10 grid h-10 w-10 place-items-center rounded-full border font-mono text-xs font-semibold transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                           isActive
-                            ? "border-[#C084FC]/80 bg-[#8B3DFA] text-white shadow-[0_0_0_4px_rgba(168,85,247,0.18)]"
+                            ? "border-[#818CF8]/80 bg-[#4338CA] text-white shadow-[0_0_0_4px_rgba(99,102,241,0.18)]"
                             : isPast
-                            ? "border-[#A855F7]/40 bg-fin-navActive text-[#C084FC]"
+                            ? "border-[#6366F1]/40 bg-fin-navActive text-[#818CF8]"
                             : "border-fin-border bg-fin-card text-fin-secondary group-hover:border-fin-borderBtn group-hover:text-fin-primary"
                         }`}
                       >
@@ -805,11 +805,11 @@ export default function LandingPage() {
               {/* Active Step Detail Strip */}
               <div
                 key={activeStep.step}
-                className="animate-fade-in mt-8 rounded-xl border border-fin-border border-l-2 border-l-[#A855F7] bg-fin-card p-6 shadow-fin-card"
+                className="animate-fade-in mt-8 rounded-xl border border-fin-border border-l-2 border-l-[#6366F1] bg-fin-card p-6 shadow-fin-card"
               >
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                   <div className="space-y-1.5 max-w-2xl">
-                    <p className="font-mono text-[11px] font-medium text-[#C084FC]">
+                    <p className="font-mono text-[11px] font-medium text-[#818CF8]">
                       STEP {activeStep.step} · {activeStep.title.toUpperCase()}
                     </p>
                     <p className="text-sm leading-relaxed text-fin-secondary">{activeStep.detail}</p>
@@ -874,13 +874,13 @@ export default function LandingPage() {
                               onClick={() => setCheckoutMethod(m.id)}
                               className={`flex flex-col items-start rounded-lg border p-3 text-left transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                                 selected
-                                  ? "border-[#A855F7] bg-fin-navActive text-fin-primary"
+                                  ? "border-[#6366F1] bg-fin-navActive text-fin-primary"
                                   : "border-fin-border bg-fin-inset text-fin-secondary hover:border-fin-borderBtn hover:text-fin-primary"
                               }`}
                             >
                               <Icon
                                 className={`h-4 w-4 mb-2 ${
-                                  selected ? "text-[#C084FC]" : "text-fin-muted"
+                                  selected ? "text-[#818CF8]" : "text-fin-muted"
                                 }`}
                               />
                               <span className="text-xs font-medium">{m.label}</span>
@@ -893,7 +893,7 @@ export default function LandingPage() {
                       {checkoutMethod === "upi" ? (
                         <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-fin-border bg-fin-inset px-4 py-3">
                           <div className="flex items-center gap-3">
-                            <span className="grid h-9 w-9 place-items-center rounded-md border border-fin-border bg-fin-navActive text-[#C084FC]">
+                            <span className="grid h-9 w-9 place-items-center rounded-md border border-fin-border bg-fin-navActive text-[#818CF8]">
                               <QrCode className="h-4 w-4" />
                             </span>
                             <div>
@@ -949,7 +949,7 @@ export default function LandingPage() {
 
                       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-fin-border pt-3">
                         <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-fin-muted">
-                          <Lock className="h-3 w-3 text-[#C084FC]" />
+                          <Lock className="h-3 w-3 text-[#818CF8]" />
                           256-bit TLS · Razorpay Verified
                         </span>
                         <span className={buttonClassName({ variant: "primary", size: "md" })}>
@@ -1114,7 +1114,7 @@ export default function LandingPage() {
                   className="rounded-xl border border-fin-border bg-fin-card p-6 shadow-fin-card transition-colors duration-150 hover:border-fin-borderBtn"
                 >
                   <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className="inline-flex items-center gap-1.5 rounded border border-fin-border bg-fin-inset px-2 py-0.5 font-mono text-[10px] font-medium text-[#C084FC]">
+                    <span className="inline-flex items-center gap-1.5 rounded border border-fin-border bg-fin-inset px-2 py-0.5 font-mono text-[10px] font-medium text-[#818CF8]">
                       {item.tag}
                     </span>
                     <ShieldCheck className="h-4 w-4 text-fin-muted" />
@@ -1134,7 +1134,7 @@ export default function LandingPage() {
           <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6 lg:px-8">
             <div className="grid gap-10 rounded-2xl border border-fin-border bg-fin-card p-6 sm:p-10 lg:grid-cols-12 lg:items-center shadow-fin-card">
               <div className="lg:col-span-5 space-y-5">
-                <p className="font-mono text-xs font-medium uppercase tracking-wider text-[#C084FC]">
+                <p className="font-mono text-xs font-medium uppercase tracking-wider text-[#818CF8]">
                   Start Building
                 </p>
                 <h2 className="text-2xl font-semibold tracking-tight leading-[1.08] text-fin-primary sm:text-3xl">
@@ -1172,7 +1172,7 @@ export default function LandingPage() {
                           onClick={() => setCodeTab(lang)}
                           className={`rounded-md px-2.5 py-1 font-mono text-[11px] font-medium transition-all duration-150 ${
                             codeTab === lang
-                              ? "bg-slate-800 text-[#F8FAFC] border-l-2 border-[#A855F7]"
+                              ? "bg-slate-800 text-[#F8FAFC] border-l-2 border-[#6366F1]"
                               : "text-slate-400 hover:text-slate-200"
                           }`}
                         >

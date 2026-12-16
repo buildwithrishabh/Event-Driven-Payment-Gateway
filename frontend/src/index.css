@@ -6,89 +6,89 @@
   :root {
     color-scheme: light;
 
-    /* ClearLedger Finora-Inspired Purple Fintech Design System (Default Light) */
-    --bg-canvas: #f7f5fc;
-    --bg-chrome: #fbfaff;
+    /* ClearLedger Swiss Institutional Treasury Design System (Default Light) */
+    --bg-canvas: #f6f7f9;
+    --bg-chrome: #ffffff;
     --bg-card: #ffffff;
-    --bg-inset: #f3effa;
-    --bg-nav-active: #f0e7ff;
+    --bg-inset: #f1f4f8;
+    --bg-nav-active: #eef2ff;
     --bg-secondary-btn: #ffffff;
-    --border-subtle: #e9e4f0;
-    --border-secondary-btn: #d8d0e4;
-    --accent-primary: #8b3dfa;
-    --accent-primary-hover: #7c2ae8;
-    --accent-primary-highlight: #a855f7;
+    --border-subtle: #e2e8f0;
+    --border-secondary-btn: #cbd5e1;
+    --accent-primary: #4338ca;
+    --accent-primary-hover: #3730a3;
+    --accent-primary-highlight: #6366f1;
     --accent-sage: #059669;
-    --accent-gold: #d97706;
-    --text-primary: #171323;
-    --text-secondary: #565066;
-    --text-muted: #777286;
-    --text-secondary-btn: #171323;
-    --shadow-card-highlight: 0 1px 2px 0 rgba(23, 19, 35, 0.04), 0 6px 18px -6px rgba(139, 61, 250, 0.075);
-    --glow-cobalt: radial-gradient(ellipse 65% 55% at 50% 0%, rgba(139, 61, 250, 0.08), transparent 72%);
+    --accent-gold: #b45309;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+    --text-secondary-btn: #0f172a;
+    --shadow-card-highlight: 0 1px 2px 0 rgba(15, 23, 42, 0.04), 0 4px 14px -4px rgba(15, 23, 42, 0.05);
+    --glow-cobalt: radial-gradient(ellipse 65% 55% at 50% 0%, rgba(67, 56, 202, 0.06), transparent 72%);
     --bg-canvas-ambient:
-      radial-gradient(ellipse 70% 50% at 15% -5%, rgba(139, 61, 250, 0.075), transparent 65%),
-      radial-gradient(ellipse 55% 45% at 88% 8%, rgba(168, 85, 247, 0.06), transparent 60%),
-      radial-gradient(ellipse 80% 50% at 50% 100%, rgba(240, 231, 255, 0.65), transparent 70%);
-    --scrollbar-thumb: #d8d0e4;
-    --scrollbar-thumb-hover: #b6abca;
-    --row-hover: rgba(240, 231, 255, 0.45);
-    --skeleton-base: #e9e4f0;
+      radial-gradient(ellipse 70% 50% at 15% -5%, rgba(67, 56, 202, 0.05), transparent 65%),
+      radial-gradient(ellipse 55% 45% at 88% 8%, rgba(15, 23, 42, 0.03), transparent 60%),
+      radial-gradient(ellipse 80% 50% at 50% 100%, rgba(224, 231, 255, 0.45), transparent 70%);
+    --scrollbar-thumb: #cbd5e1;
+    --scrollbar-thumb-hover: #94a3b8;
+    --row-hover: rgba(238, 242, 255, 0.55);
+    --skeleton-base: #e2e8f0;
     --skeleton-shine: rgba(255, 255, 255, 0.78);
-    --card-hover-bg: #fdfcff;
-    --focus-ring-offset: #f7f5fc;
-    --focus-ring-color: rgba(139, 61, 250, 0.28);
-    --selection-bg: rgba(139, 61, 250, 0.16);
-    --selection-color: #171323;
-    --dot-color: rgba(182, 171, 202, 0.45);
-    --chart-grid: #e9e4f0;
-    --chart-axis: #d8d0e4;
-    --chart-label: #777286;
-    --chart-hover-band: rgba(139, 61, 250, 0.07);
+    --card-hover-bg: #fafbfd;
+    --focus-ring-offset: #f6f7f9;
+    --focus-ring-color: rgba(67, 56, 202, 0.28);
+    --selection-bg: rgba(67, 56, 202, 0.14);
+    --selection-color: #0f172a;
+    --dot-color: rgba(148, 163, 184, 0.42);
+    --chart-grid: #e2e8f0;
+    --chart-axis: #cbd5e1;
+    --chart-label: #64748b;
+    --chart-hover-band: rgba(67, 56, 202, 0.06);
   }
 
   .dark {
     color-scheme: dark;
 
-    /* ClearLedger Rich Black & Violet Dark Design System */
-    --bg-canvas: #0a090e;
-    --bg-chrome: #100e16;
-    --bg-card: #15121d;
-    --bg-inset: #1d1928;
-    --bg-nav-active: #302044;
-    --bg-secondary-btn: #1d1928;
-    --border-subtle: #302a3b;
-    --border-secondary-btn: #423a52;
-    --accent-primary: #a855f7;
-    --accent-primary-hover: #8b5cf6;
-    --accent-primary-highlight: #c084fc;
+    /* ClearLedger Obsidian Graphite & Precision Indigo Dark Design System */
+    --bg-canvas: #090b10;
+    --bg-chrome: #0d1017;
+    --bg-card: #121620;
+    --bg-inset: #181d29;
+    --bg-nav-active: #1e253b;
+    --bg-secondary-btn: #181d29;
+    --border-subtle: #232938;
+    --border-secondary-btn: #333c52;
+    --accent-primary: #6366f1;
+    --accent-primary-hover: #4f46e5;
+    --accent-primary-highlight: #818cf8;
     --accent-sage: #10b981;
     --accent-gold: #f59e0b;
-    --text-primary: #f8f6fc;
-    --text-secondary: #c4bfd1;
-    --text-muted: #a6a0b3;
-    --text-secondary-btn: #f8f6fc;
-    --shadow-card-highlight: inset 0 1px 0 0 rgba(248, 246, 252, 0.06), 0 12px 30px -12px rgba(0, 0, 0, 0.72);
-    --glow-cobalt: radial-gradient(ellipse 65% 55% at 50% 0%, rgba(168, 85, 247, 0.14), transparent 72%);
+    --text-primary: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+    --text-secondary-btn: #f8fafc;
+    --shadow-card-highlight: inset 0 1px 0 0 rgba(248, 250, 252, 0.045), 0 12px 28px -12px rgba(0, 0, 0, 0.72);
+    --glow-cobalt: radial-gradient(ellipse 65% 55% at 50% 0%, rgba(99, 102, 241, 0.12), transparent 72%);
     --bg-canvas-ambient:
-      radial-gradient(ellipse 68% 50% at 14% -6%, rgba(139, 92, 246, 0.14), transparent 65%),
-      radial-gradient(ellipse 52% 45% at 88% 6%, rgba(168, 85, 247, 0.095), transparent 62%),
-      radial-gradient(ellipse 75% 45% at 50% 100%, rgba(48, 32, 68, 0.24), transparent 70%);
-    --scrollbar-thumb: #302a3b;
-    --scrollbar-thumb-hover: #423a52;
-    --row-hover: rgba(168, 85, 247, 0.07);
-    --skeleton-base: rgba(248, 246, 252, 0.06);
-    --skeleton-shine: rgba(248, 246, 252, 0.10);
-    --card-hover-bg: #1d1928;
-    --focus-ring-offset: #0a090e;
-    --focus-ring-color: rgba(168, 85, 247, 0.4);
-    --selection-bg: rgba(168, 85, 247, 0.28);
-    --selection-color: #f8f6fc;
-    --dot-color: #302a3b;
-    --chart-grid: #252031;
-    --chart-axis: #3a3248;
-    --chart-label: #a6a0b3;
-    --chart-hover-band: rgba(168, 85, 247, 0.11);
+      radial-gradient(ellipse 68% 50% at 14% -6%, rgba(67, 56, 202, 0.13), transparent 65%),
+      radial-gradient(ellipse 52% 45% at 88% 6%, rgba(99, 102, 241, 0.08), transparent 62%),
+      radial-gradient(ellipse 75% 45% at 50% 100%, rgba(30, 37, 59, 0.25), transparent 70%);
+    --scrollbar-thumb: #232938;
+    --scrollbar-thumb-hover: #333c52;
+    --row-hover: rgba(99, 102, 241, 0.07);
+    --skeleton-base: rgba(248, 250, 252, 0.06);
+    --skeleton-shine: rgba(248, 250, 252, 0.10);
+    --card-hover-bg: #181d29;
+    --focus-ring-offset: #090b10;
+    --focus-ring-color: rgba(99, 102, 241, 0.4);
+    --selection-bg: rgba(99, 102, 241, 0.28);
+    --selection-color: #f8fafc;
+    --dot-color: #232938;
+    --chart-grid: #1e2433;
+    --chart-axis: #333c52;
+    --chart-label: #94a3b8;
+    --chart-hover-band: rgba(99, 102, 241, 0.10);
   }
 
   html {
@@ -251,14 +251,14 @@
   }
 
   .input:focus {
-    border-color: #8b3dfa;
+    border-color: #4338ca;
     outline: none;
-    box-shadow: 0 0 0 3px rgba(139, 61, 250, 0.15);
+    box-shadow: 0 0 0 3px rgba(67, 56, 202, 0.14);
   }
 
   .dark .input:focus {
     border-color: var(--accent-primary);
-    box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.24);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.24);
   }
 
   .input[aria-invalid="true"],
@@ -422,8 +422,8 @@
   .hero-radial-glow {
     background: radial-gradient(
       ellipse 70% 60% at 50% 45%,
-      rgba(139, 61, 250, 0.14) 0%,
-      rgba(168, 85, 247, 0.05) 45%,
+      rgba(67, 56, 202, 0.14) 0%,
+      rgba(99, 102, 241, 0.05) 45%,
       transparent 75%
     );
   }
