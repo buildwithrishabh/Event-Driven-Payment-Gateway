@@ -449,7 +449,7 @@ export default function LedgerPage() {
                 }}
                 placeholder="Search by ID, email, or description…"
                 aria-label="Search ledger transactions"
-                className="h-9 w-full rounded-lg border border-fin-border bg-fin-card pl-9 pr-8 text-xs text-fin-primary placeholder:text-fin-muted focus:border-[#6366F1] focus:outline-none focus:ring-2 focus:ring-[#6366F1]/20"
+                className="input h-9 min-h-0 pl-9 pr-8 text-xs"
               />
               {search && (
                 <button

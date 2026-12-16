@@ -367,7 +367,7 @@ export default function RefundModal({
 
             {/* Payment Selection / Selected Payment Card */}
             {activePayment ? (
-              <div className="rounded-xl border border-[#6366F1]/35 bg-[#EEF2FF]/40 p-4 space-y-3 dark:border-[#6366F1]/35 dark:bg-purple-500/[0.06]">
+              <div className="rounded-xl border border-[#6366F1]/35 bg-[#EEF2FF]/40 p-4 space-y-3 dark:border-[#6366F1]/35 dark:bg-indigo-500/[0.06]">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
@@ -522,7 +522,7 @@ export default function RefundModal({
                               title={elig.reason || "Select this payment for refund"}
                               className={`flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-colors ${
                                 elig.eligible
-                                  ? "bg-fin-card hover:bg-[#EEF2FF]/60 dark:hover:bg-purple-500/10 cursor-pointer"
+                                  ? "bg-fin-card hover:bg-[#EEF2FF]/60 dark:hover:bg-indigo-500/10 cursor-pointer"
                                   : "bg-fin-inset/50 opacity-60 cursor-not-allowed"
                               }`}
                             >

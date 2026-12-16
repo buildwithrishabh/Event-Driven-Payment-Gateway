@@ -202,7 +202,7 @@ function renderHighlightedLine(line, lang) {
     if (line.trim().startsWith("curl")) {
       return (
         <span>
-          <span className="text-[#5EEAD4]">curl</span>
+          <span className="text-[#818CF8]">curl</span>
           <span className="text-slate-200">{line.slice(line.indexOf("curl") + 4)}</span>
         </span>
       );
@@ -254,7 +254,7 @@ function renderHighlightedLine(line, lang) {
         }
         if (/^(const|await|fetch|JSON|stringify|process|env)$/.test(part)) {
           return (
-            <span key={idx} className="text-[#5EEAD4]">
+            <span key={idx} className="text-[#818CF8]">
               {part}
             </span>
           );
@@ -540,7 +540,7 @@ export default function LandingPage() {
                   className="pointer-events-none absolute -inset-8 -z-10 hero-radial-glow opacity-75"
                 />
 
-                <div className="relative overflow-hidden rounded-xl bg-[#0B1014]">
+                <div className="relative overflow-hidden rounded-xl bg-[#0D1017]">
                   {/* Dashboard Header: Merchant identity, settlement status & tab switcher */}
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] px-5 py-4">
                     <div className="flex items-center gap-3 min-w-0">
@@ -564,7 +564,7 @@ export default function LandingPage() {
                     </div>
 
                     <div
-                      className="flex items-center gap-1 rounded-lg bg-[#070A0D] p-1"
+                      className="flex items-center gap-1 rounded-lg bg-[#090B10] p-1"
                       role="tablist"
                       aria-label="Merchant dashboard preview"
                     >
