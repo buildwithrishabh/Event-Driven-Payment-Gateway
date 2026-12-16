@@ -62,14 +62,14 @@ export default function Topbar({ onOpenSidebar, onOpenSearch }) {
           <button
             type="button"
             onClick={onOpenSearch}
-            className="inline-flex h-10 w-10 sm:h-8 sm:w-auto items-center justify-center gap-2 rounded-lg border border-fin-border bg-fin-canvas px-2.5 sm:px-3 text-xs text-fin-secondary transition-colors hover:border-fin-borderBtn hover:text-fin-primary"
+            className="inline-flex h-10 w-10 sm:h-8 sm:w-auto items-center justify-center gap-2 rounded-lg border border-fin-border bg-fin-canvas px-2.5 sm:px-3 text-xs text-fin-secondary transition-colors hover:border-fin-borderBtn hover:bg-fin-inset/60 hover:text-fin-primary"
             aria-label={isAdmin ? "Search admin pages" : "Search payments or pages"}
           >
             <Search className="h-4 w-4 sm:h-3.5 sm:w-3.5 text-fin-muted" />
             <span className="hidden sm:inline">
               {isAdmin ? "Search admin pages" : "Search payments or pages"}
             </span>
-            <kbd className="hidden rounded border border-fin-border bg-fin-card px-1.5 py-0.5 font-mono text-[9px] font-medium text-fin-muted sm:inline">
+            <kbd className="hidden rounded border border-fin-border bg-fin-inset/70 px-1.5 py-0.5 font-mono text-[9px] font-medium text-fin-muted sm:inline">
               Ctrl K
             </kbd>
           </button>
@@ -79,7 +79,7 @@ export default function Topbar({ onOpenSidebar, onOpenSearch }) {
             onClick={toggleTheme}
             title={isDark ? "Switch to light theme" : "Switch to dark theme"}
             aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
-            className="inline-flex h-10 w-10 sm:h-8 sm:w-8 items-center justify-center rounded-lg border border-fin-border bg-fin-canvas text-fin-secondary transition-colors hover:border-fin-borderBtn hover:text-fin-primary"
+            className="inline-flex h-10 w-10 sm:h-8 sm:w-8 items-center justify-center rounded-lg border border-fin-border bg-fin-canvas text-fin-secondary transition-all active:scale-95 hover:border-fin-borderBtn hover:bg-fin-inset/60 hover:text-fin-primary"
           >
             {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>

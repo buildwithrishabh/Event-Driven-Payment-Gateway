@@ -5,9 +5,9 @@
 export function InfoRow({ label, value, mono = false, className = "", children }) {
   return (
     <div
-      className={`flex flex-col gap-1 border-b border-fin-border py-3.5 last:border-0 sm:flex-row sm:items-center sm:justify-between sm:gap-4 ${className}`}
+      className={`flex flex-col gap-1 border-b border-fin-border py-3 last:border-0 sm:flex-row sm:items-center sm:justify-between sm:gap-4 ${className}`}
     >
-      <dt className="text-xs font-medium uppercase tracking-wider text-fin-muted">
+      <dt className="text-[11px] font-semibold uppercase tracking-[0.05em] text-fin-muted">
         {label}
       </dt>
       <dd

@@ -46,8 +46,10 @@ function NavItem({ item, onNavigate, collapsed = false }) {
           collapsed ? "justify-center px-2 py-2" : "gap-2.5 px-2.5 py-2"
         } rounded-lg text-[13px] font-medium transition-colors duration-150 ${
           isActive
-            ? "bg-[#EEF2FF] text-[#3730A3] border border-[#4338CA]/25 dark:bg-[#1E253B] dark:text-[#F8F6FC] dark:border-[#6366F1]/35"
-            : "border border-transparent text-fin-secondary hover:bg-fin-inset hover:text-fin-primary"
+            ? `bg-[#EEF2FF] text-[#3730A3] border border-[#4338CA]/20 dark:bg-[#1E253B] dark:text-[#F8FAFC] dark:border-[#6366F1]/35 ${
+                collapsed ? "" : "shadow-[inset_3px_0_0_0_#4338CA] dark:shadow-[inset_3px_0_0_0_#6366F1]"
+              }`
+            : "border border-transparent text-fin-secondary hover:bg-fin-inset/80 hover:text-fin-primary"
         }`
       }
     >
@@ -112,7 +114,7 @@ function SidebarInner({ onNavigate, collapsed = false, onToggleCollapse, showVer
         {groups.map((group) => (
           <div key={group.label} className="space-y-1">
             {!collapsed ? (
-              <div className="mb-1.5 px-2.5 text-[10px] font-semibold uppercase tracking-wider text-fin-muted">
+              <div className="mb-1.5 px-2.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-fin-muted/90">
                 {group.label}
               </div>
             ) : (

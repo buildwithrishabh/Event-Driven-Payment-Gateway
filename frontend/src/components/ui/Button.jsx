@@ -28,7 +28,7 @@ const SIZES = {
 };
 
 const BASE =
-  "inline-flex cursor-pointer items-center justify-center font-medium transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4338CA]/30 dark:focus-visible:ring-[#6366F1]/35 disabled:bg-[#F1F5F9] disabled:text-[#94A3B8] disabled:border-[#E2E8F0] disabled:shadow-none disabled:pointer-events-none disabled:cursor-not-allowed dark:disabled:bg-fin-inset dark:disabled:text-fin-muted dark:disabled:border-fin-border dark:disabled:opacity-50 whitespace-nowrap select-none";
+  "inline-flex cursor-pointer items-center justify-center font-medium transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4338CA]/30 dark:focus-visible:ring-[#6366F1]/35 disabled:bg-[#F1F5F9] disabled:text-[#94A3B8] disabled:border-[#E2E8F0] disabled:shadow-none disabled:pointer-events-none disabled:cursor-not-allowed disabled:active:scale-100 dark:disabled:bg-fin-inset dark:disabled:text-fin-muted dark:disabled:border-fin-border dark:disabled:opacity-50 whitespace-nowrap select-none";
 
 /**
  * Shared class builder so `<Link>` elements can match `<Button>` styling.
