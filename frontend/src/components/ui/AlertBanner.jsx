@@ -21,7 +21,7 @@ const TONES = {
     container:
       "border-emerald-200 bg-emerald-50 dark:border-emerald-500/25 dark:bg-emerald-500/[0.08]",
     icon: CheckCircle2,
-    iconColor: "text-emerald-600 dark:text-[#34D399]",
+    iconColor: "text-emerald-600 dark:text-[#10B981]",
     titleColor: "text-emerald-900 dark:text-fin-primary",
     descColor: "text-emerald-800 dark:text-emerald-200/85",
   },
@@ -31,7 +31,7 @@ const TONES = {
     icon: Info,
     iconColor: "text-[#8B3DFA] dark:text-[#A855F7]",
     titleColor: "text-[#8B3DFA] dark:text-fin-primary",
-    descColor: "text-[#059669] dark:text-fin-secondary",
+    descColor: "text-fin-secondary",
   },
 };
 

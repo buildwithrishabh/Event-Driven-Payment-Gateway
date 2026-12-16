@@ -11,7 +11,7 @@ const VARIANTS = {
   danger:
     "bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 hover:border-rose-300 dark:bg-rose-500/10 dark:text-[#FB7185] dark:border-rose-500/25 dark:hover:bg-rose-500/15 dark:hover:border-rose-500/40",
   success:
-    "bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 dark:bg-emerald-500/15 dark:text-[#34D399] dark:border-emerald-500/25 dark:hover:bg-emerald-500/20",
+    "bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 dark:bg-emerald-500/15 dark:text-[#10B981] dark:border-emerald-500/25 dark:hover:bg-emerald-500/20",
   ghost:
     "bg-transparent text-fin-secondary hover:bg-fin-inset hover:text-fin-primary border border-transparent",
   link:
@@ -28,7 +28,7 @@ const SIZES = {
 };
 
 const BASE =
-  "inline-flex items-center justify-center font-medium transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B3DFA]/30 dark:focus-visible:ring-[#A855F7]/35 disabled:bg-[#F3EFFA] disabled:text-[#9E98AE] disabled:border-[#E9E4F0] disabled:shadow-none disabled:pointer-events-none disabled:cursor-not-allowed dark:disabled:bg-fin-inset dark:disabled:text-fin-muted dark:disabled:border-fin-border dark:disabled:opacity-50 whitespace-nowrap select-none";
+  "inline-flex cursor-pointer items-center justify-center font-medium transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B3DFA]/30 dark:focus-visible:ring-[#A855F7]/35 disabled:bg-[#F3EFFA] disabled:text-[#9E98AE] disabled:border-[#E9E4F0] disabled:shadow-none disabled:pointer-events-none disabled:cursor-not-allowed dark:disabled:bg-fin-inset dark:disabled:text-fin-muted dark:disabled:border-fin-border dark:disabled:opacity-50 whitespace-nowrap select-none";
 
 /**
  * Shared class builder so `<Link>` elements can match `<Button>` styling.

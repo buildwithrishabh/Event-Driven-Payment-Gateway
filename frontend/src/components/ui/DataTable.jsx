@@ -45,7 +45,7 @@ export default function DataTable({
       >
         <table className="w-full border-collapse text-left">
           <thead>
-            <tr>
+            <tr className="border-b border-fin-border bg-fin-inset/40">
               {columns.map((col) => (
                 <th
                   key={col.key}
@@ -62,15 +62,26 @@ export default function DataTable({
               ))}
             </tr>
           </thead>
-          <tbody>
+          <tbody className="divide-y divide-fin-border">
             {rows.map((row, index) => (
               <tr
                 key={keyExtractor(row, index)}
+                tabIndex={onRowClick ? 0 : undefined}
                 onClick={onRowClick ? () => onRowClick(row) : undefined}
+                onKeyDown={
+                  onRowClick
+                    ? (e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          onRowClick(row);
+                        }
+                      }
+                    : undefined
+                }
                 className={
                   onRowClick
-                    ? "cursor-pointer transition-colors hover:bg-fin-inset/60"
-                    : ""
+                    ? "cursor-pointer transition-colors hover:bg-fin-navActive/40 focus-visible:bg-fin-navActive/50 focus-visible:outline-none"
+                    : "transition-colors hover:bg-fin-inset/40"
                 }
               >
                 {columns.map((col) => (

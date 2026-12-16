@@ -25,7 +25,7 @@ export const PAYMENT_STATUS_STYLES = {
   },
   SUCCEEDED: {
     label: "Succeeded",
-    className: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#34D399]",
+    className: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#10B981]",
   },
   FAILED: {
     label: "Failed",
@@ -58,7 +58,7 @@ export const REFUND_STATUS_STYLES = {
   },
   SUCCEEDED: {
     label: "Succeeded",
-    className: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#34D399]",
+    className: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#10B981]",
   },
   FAILED: {
     label: "Failed",
@@ -84,7 +84,7 @@ export const PAYMENT_REFUND_STATUS_STYLES = {
 export const MERCHANT_STATUS_STYLES = {
   ACTIVE: {
     label: "Active",
-    className: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#34D399]",
+    className: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#10B981]",
   },
   SUSPENDED: {
     label: "Suspended",
@@ -95,7 +95,7 @@ export const MERCHANT_STATUS_STYLES = {
 export const LEDGER_TYPE_STYLES = {
   CREDIT: {
     label: "Credit",
-    className: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#34D399]",
+    className: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#10B981]",
   },
   DEBIT: {
     label: "Debit",
@@ -106,7 +106,7 @@ export const LEDGER_TYPE_STYLES = {
 export const LEDGER_CATEGORY_STYLES = {
   PAYMENT_CREDIT: {
     label: "Payment",
-    className: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#34D399]",
+    className: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#10B981]",
   },
   PLATFORM_FEE: {
     label: "Platform Fee",
@@ -133,7 +133,7 @@ export const KYC_STATUS_STYLES = {
   },
   VERIFIED: {
     label: "Verified",
-    className: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#34D399]",
+    className: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#10B981]",
   },
   REJECTED: {
     label: "Rejected",
@@ -152,7 +152,7 @@ export const SETTLEMENT_STATUS_STYLES = {
   },
   SUCCEEDED: {
     label: "Succeeded",
-    className: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#34D399]",
+    className: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#10B981]",
   },
   FAILED: {
     label: "Failed",
@@ -171,7 +171,7 @@ export const WEBHOOK_STATUS_STYLES = {
   },
   SUCCESS: {
     label: "Success",
-    className: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#34D399]",
+    className: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#10B981]",
   },
   FAILED: {
     label: "Failed",
