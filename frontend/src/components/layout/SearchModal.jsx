@@ -47,9 +47,9 @@ export default function SearchModal({ isOpen, onClose }) {
   const navigate = useNavigate();
   const sessionPayments = useSessionPayments(merchant?._id);
 
-  // Live backend search for payments (debounced, >= 2 chars)
+  // Live backend search for payments (debounced, >= 2 chars, merchant-only)
   useEffect(() => {
-    if (!isOpen || !accessToken) {
+    if (!isOpen || !accessToken || isAdmin) {
       setRemotePayments([]);
       setSearching(false);
       return;
@@ -83,7 +83,7 @@ export default function SearchModal({ isOpen, onClose }) {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [isOpen, query, accessToken]);
+  }, [isOpen, query, accessToken, isAdmin]);
 
   // Prevent background scrolling while open
   useEffect(() => {
@@ -122,28 +122,32 @@ export default function SearchModal({ isOpen, onClose }) {
   if (!isOpen) return null;
 
   const q = query.trim().toLowerCase();
-  const looksLikePaymentId = /^[a-f0-9]{24}$/i.test(q);
+  const looksLikePaymentId = !isAdmin && /^[a-f0-9]{24}$/i.test(q);
 
-  // Filter navigation links
-  const allQuickPages = isAdmin ? [...QUICK_PAGES, ...ADMIN_QUICK_PAGES] : QUICK_PAGES;
+  // Filter navigation links strictly by role
+  const allQuickPages = isAdmin ? ADMIN_QUICK_PAGES : QUICK_PAGES;
   const matchedPages = allQuickPages.filter(
     (page) => !q || page.title.toLowerCase().includes(q) || page.path.includes(q),
   );
 
-  // Merge session payments and live backend search results (deduplicated)
-  const localMatches = sessionPayments.filter(
-    (p) =>
-      !q ||
-      p.paymentId?.toLowerCase().includes(q) ||
-      p.customerEmail?.toLowerCase().includes(q) ||
-      String(p.amount).includes(q),
-  );
+  // Merge session payments and live backend search results (merchant-only)
+  const localMatches = isAdmin
+    ? []
+    : sessionPayments.filter(
+        (p) =>
+          !q ||
+          p.paymentId?.toLowerCase().includes(q) ||
+          p.customerEmail?.toLowerCase().includes(q) ||
+          String(p.amount).includes(q),
+      );
   const seenIds = new Set();
   const matchedPayments = [];
-  for (const p of [...remotePayments, ...localMatches]) {
-    if (!p?.paymentId || seenIds.has(p.paymentId)) continue;
-    seenIds.add(p.paymentId);
-    matchedPayments.push(p);
+  if (!isAdmin) {
+    for (const p of [...remotePayments, ...localMatches]) {
+      if (!p?.paymentId || seenIds.has(p.paymentId)) continue;
+      seenIds.add(p.paymentId);
+      matchedPayments.push(p);
+    }
   }
 
   function handleSelectPage(path) {

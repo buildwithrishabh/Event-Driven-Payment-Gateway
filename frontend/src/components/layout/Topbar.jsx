@@ -2,10 +2,12 @@ import { Menu, Moon, Search, Sun } from "lucide-react";
 import Button from "../ui/Button.jsx";
 import { useHealth } from "../../hooks/useHealth.js";
 import { useTheme } from "../../context/ThemeContext.jsx";
+import { useAuth } from "../../context/AuthContext.jsx";
 
 export default function Topbar({ onOpenSidebar, onOpenSearch }) {
   const { loading, apiUp, redisUp, mongoUp } = useHealth();
   const { isDark, toggleTheme } = useTheme();
+  const { isAdmin } = useAuth();
   const allHealthy = apiUp && redisUp && mongoUp !== false;
 
   const statusConfig = loading
@@ -61,10 +63,12 @@ export default function Topbar({ onOpenSidebar, onOpenSearch }) {
             type="button"
             onClick={onOpenSearch}
             className="inline-flex h-10 w-10 sm:h-8 sm:w-auto items-center justify-center gap-2 rounded-lg border border-fin-border bg-fin-canvas px-2.5 sm:px-3 text-xs text-fin-secondary transition-colors hover:border-fin-borderBtn hover:text-fin-primary"
-            aria-label="Search payments or pages"
+            aria-label={isAdmin ? "Search admin pages" : "Search payments or pages"}
           >
             <Search className="h-4 w-4 sm:h-3.5 sm:w-3.5 text-fin-muted" />
-            <span className="hidden sm:inline">Search payments or pages</span>
+            <span className="hidden sm:inline">
+              {isAdmin ? "Search admin pages" : "Search payments or pages"}
+            </span>
             <kbd className="hidden rounded border border-fin-border bg-fin-card px-1.5 py-0.5 font-mono text-[9px] font-medium text-fin-muted sm:inline">
               Ctrl K
             </kbd>

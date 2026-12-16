@@ -48,7 +48,7 @@ function PageSuspenseFallback() {
 
 /** The connect screen bounces to the dashboard when a key is already valid. */
 function ConnectRoute() {
-  const { isConnected, status } = useAuth();
+  const { isConnected, isAdmin, status } = useAuth();
   if (status === "checking") {
     return (
       <div className="grid min-h-screen place-items-center bg-fin-canvas">
@@ -57,7 +57,7 @@ function ConnectRoute() {
     );
   }
   if (status === "connected" && isConnected) {
-    return <Navigate to="/" replace />;
+    return <Navigate to={isAdmin ? "/admin" : "/"} replace />;
   }
   return <ConnectPage />;
 }
@@ -98,7 +98,7 @@ function PublicDocsLayout() {
 
 /** Shows the public landing page when disconnected, or the authenticated dashboard when connected. */
 function HomeRoute() {
-  const { isConnected, status } = useAuth();
+  const { isConnected, isAdmin, status } = useAuth();
   if (status === "checking") {
     return (
       <div className="grid min-h-screen place-items-center bg-fin-canvas">
@@ -107,6 +107,9 @@ function HomeRoute() {
     );
   }
   if (status === "connected" && isConnected) {
+    if (isAdmin) {
+      return <Navigate to="/admin" replace />;
+    }
     return (
       <ProtectedRoute>
         <AppShell />

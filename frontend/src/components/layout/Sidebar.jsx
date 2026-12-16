@@ -7,6 +7,7 @@ import {
   CreditCard,
   Landmark,
   LayoutDashboard,
+  LogOut,
   PanelLeftClose,
   PanelLeftOpen,
   RotateCcw,
@@ -67,9 +68,9 @@ function NavItem({ item, onNavigate, collapsed = false }) {
 }
 
 function SidebarInner({ onNavigate, collapsed = false, onToggleCollapse, showVersion = true }) {
-  const { merchant, isConnected, isAdmin } = useAuth();
-  const initial = merchant?.name ? merchant.name.charAt(0).toUpperCase() : "M";
-  const groups = isAdmin ? [...NAV_GROUPS, ADMIN_NAV_GROUP] : NAV_GROUPS;
+  const { merchant, isConnected, isAdmin, logout } = useAuth();
+  const initial = merchant?.name ? merchant.name.charAt(0).toUpperCase() : isAdmin ? "A" : "M";
+  const groups = isAdmin ? [ADMIN_NAV_GROUP] : NAV_GROUPS;
 
   return (
     <div className="flex h-full flex-col overflow-hidden border-r border-fin-border bg-fin-chrome">
@@ -129,17 +130,30 @@ function SidebarInner({ onNavigate, collapsed = false, onToggleCollapse, showVer
         ))}
       </nav>
 
-      {collapsed && onToggleCollapse && (
-        <div className="hidden justify-center border-t border-fin-border py-2.5 lg:flex">
-          <button
-            type="button"
-            onClick={onToggleCollapse}
-            title="Expand sidebar"
-            aria-label="Expand sidebar"
-            className="grid h-8 w-8 place-items-center rounded-lg text-fin-muted transition-colors hover:bg-fin-inset hover:text-fin-primary"
-          >
-            <PanelLeftOpen className="h-4 w-4" />
-          </button>
+      {collapsed && (onToggleCollapse || isAdmin) && (
+        <div className="hidden flex-col items-center gap-1.5 border-t border-fin-border py-2.5 lg:flex">
+          {onToggleCollapse && (
+            <button
+              type="button"
+              onClick={onToggleCollapse}
+              title="Expand sidebar"
+              aria-label="Expand sidebar"
+              className="grid h-8 w-8 place-items-center rounded-lg text-fin-muted transition-colors hover:bg-fin-inset hover:text-fin-primary"
+            >
+              <PanelLeftOpen className="h-4 w-4" />
+            </button>
+          )}
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => logout()}
+              title="Sign out"
+              aria-label="Sign out"
+              className="grid h-8 w-8 place-items-center rounded-lg text-fin-muted transition-colors hover:bg-fin-inset hover:text-rose-600 dark:hover:text-[#FB7185]"
+            >
+              <LogOut className="h-4 w-4" />
+            </button>
+          )}
         </div>
       )}
 
@@ -156,12 +170,27 @@ function SidebarInner({ onNavigate, collapsed = false, onToggleCollapse, showVer
             </div>
             {!collapsed && (
               <div className="min-w-0 flex-1">
-                <p className="truncate text-xs font-semibold text-fin-primary">{merchant?.name}</p>
+                <p className="truncate text-xs font-semibold text-fin-primary">
+                  {merchant?.name || (isAdmin ? "Platform Admin" : "Merchant")}
+                </p>
                 <div className="flex items-center gap-1.5">
                   <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />
-                  <p className="truncate text-[11px] text-fin-muted">{merchant?.email}</p>
+                  <p className="truncate text-[11px] text-fin-muted">
+                    {isAdmin ? "Admin Console" : merchant?.email}
+                  </p>
                 </div>
               </div>
+            )}
+            {!collapsed && isAdmin && (
+              <button
+                type="button"
+                onClick={() => logout()}
+                title="Sign out"
+                aria-label="Sign out"
+                className="grid h-7 w-7 shrink-0 place-items-center rounded-md text-fin-muted transition-colors hover:bg-fin-inset hover:text-rose-600 dark:hover:text-[#FB7185]"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+              </button>
             )}
           </div>
         </div>

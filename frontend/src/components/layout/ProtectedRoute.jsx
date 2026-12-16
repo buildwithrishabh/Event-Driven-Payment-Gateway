@@ -9,8 +9,8 @@ import Button, { buttonClassName } from "../ui/Button.jsx";
  * Guards authenticated merchant & admin routes.
  * Auth uses an in-memory JWT accessToken restored via HttpOnly refresh cookie.
  */
-export default function ProtectedRoute({ children }) {
-  const { isConnected, status, error, refresh, logout } = useAuth();
+export default function ProtectedRoute({ allowAdmin = false, children }) {
+  const { isConnected, isAdmin, status, error, refresh, logout } = useAuth();
   const location = useLocation();
 
   if (status === "checking") {
@@ -54,6 +54,10 @@ export default function ProtectedRoute({ children }) {
 
   if (!isConnected) {
     return <Navigate to="/connect" replace state={{ from: location.pathname }} />;
+  }
+
+  if (!allowAdmin && isAdmin) {
+    return <Navigate to="/admin" replace />;
   }
 
   return children;
