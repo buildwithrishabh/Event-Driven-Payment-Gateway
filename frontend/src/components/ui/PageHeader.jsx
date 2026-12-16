@@ -11,7 +11,7 @@ export default function PageHeader({
     <header className="flex flex-col gap-3.5 border-b border-fin-border pb-4 sm:flex-row sm:items-center sm:justify-between sm:pb-5">
       <div className="flex min-w-0 items-center gap-3">
         {Icon && (
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-fin-borderBtn/60 bg-gradient-to-b from-fin-card to-fin-inset text-fin-primary shadow-2xs">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-fin-border bg-gradient-to-b from-fin-card to-fin-inset text-fin-primary shadow-2xs">
             <Icon className="h-4 w-4" />
           </span>
         )}

@@ -295,12 +295,12 @@ export default function DashboardPage() {
                 </Button>
               }
             />
-            <CardBody className="space-y-2.5 p-4 sm:p-5">
-              <div className="flex items-center justify-between rounded-lg border border-fin-border/80 bg-fin-inset/50 px-3.5 py-2.5 text-xs">
+            <CardBody className="divide-y divide-fin-border p-0">
+              <div className="flex items-center justify-between px-4 py-3 text-xs sm:px-5">
                 <span className="font-medium text-fin-secondary">Checkout &amp; payments</span>
                 <StatusBadge loading={health.loading} ok={health.apiUp} />
               </div>
-              <div className="flex items-center justify-between rounded-lg border border-fin-border/80 bg-fin-inset/50 px-3.5 py-2.5 text-xs">
+              <div className="flex items-center justify-between px-4 py-3 text-xs sm:px-5">
                 <span className="font-medium text-fin-secondary">Payment updates &amp; alerts</span>
                 <StatusBadge loading={health.loading} ok={health.redisUp} />
               </div>
