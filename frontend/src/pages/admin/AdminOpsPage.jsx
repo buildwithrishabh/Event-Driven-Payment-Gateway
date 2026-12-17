@@ -114,7 +114,7 @@ export default function AdminOpsPage() {
             description={queuesFetch.error.message}
           />
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 xl:grid-cols-5">
             {queueEntries.length > 0 ? (
               queueEntries.map(([name, counts]) => (
                 <div key={name} className="stat-tile p-4">
@@ -194,7 +194,53 @@ export default function AdminOpsPage() {
             </div>
           ) : outboxRows.length ? (
             <>
-              <div className="overflow-x-auto">
+              {/* Mobile Card List (320px - 767px) */}
+              <div className="divide-y divide-fin-border md:hidden">
+                {outboxRows.map((evt) => (
+                  <div key={evt._id} className="space-y-2.5 p-4 text-xs">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="truncate font-mono font-semibold text-fin-primary">
+                          {evt.eventType || evt.type || "—"}
+                        </p>
+                        <p className="mt-0.5 font-mono text-[11px] text-fin-muted">
+                          {shortId(evt._id)} · {evt.attempts ?? 0} attempt{evt.attempts === 1 ? "" : "s"}
+                        </p>
+                      </div>
+                      <span
+                        className={`chip shrink-0 ${
+                          evt.status === "PROCESSED"
+                            ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#10B981]"
+                            : evt.status === "FAILED"
+                              ? "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/25 dark:bg-rose-500/10 dark:text-[#FB7185]"
+                              : "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-[#FBBF24]"
+                        }`}
+                      >
+                        {evt.status}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[11px] text-fin-muted">
+                        {formatDateTime(evt.createdAt)}
+                      </span>
+                      {evt.status === "FAILED" && (
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          loading={retryingId === evt._id}
+                          onClick={() => handleRetry(evt)}
+                        >
+                          <RotateCcw className="h-3 w-3" />
+                          Retry
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop Table (768px+) */}
+              <div className="hidden overflow-x-auto md:block">
                 <table className="w-full text-left text-xs">
                   <thead>
                     <tr className="border-b border-fin-border bg-fin-inset/40 text-[11px] font-semibold uppercase tracking-wider text-fin-muted">

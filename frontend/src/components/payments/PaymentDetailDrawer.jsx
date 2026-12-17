@@ -95,7 +95,7 @@ export default function PaymentDetailDrawer({ payment, onClose, onRefund }) {
       />
 
       {/* Drawer Panel */}
-      <aside className="relative z-10 flex h-full w-full flex-col border-l border-fin-border bg-fin-card shadow-2xl sm:max-w-[460px]">
+      <aside className="relative z-10 flex h-[100dvh] max-h-[100dvh] w-full flex-col border-l border-fin-border bg-fin-card shadow-2xl sm:max-w-[460px]">
         {/* Header */}
         <div className="flex items-start justify-between gap-3 border-b border-fin-border px-5 py-4">
           <div className="flex min-w-0 items-center gap-2.5">
@@ -116,7 +116,7 @@ export default function PaymentDetailDrawer({ payment, onClose, onRefund }) {
             type="button"
             onClick={onClose}
             aria-label="Close drawer"
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-md border border-transparent text-fin-muted transition-colors hover:border-fin-border hover:bg-fin-card hover:text-fin-primary"
+            className="grid h-10 w-10 sm:h-8 sm:w-8 shrink-0 place-items-center rounded-md border border-transparent text-fin-muted transition-colors hover:border-fin-border hover:bg-fin-card hover:text-fin-primary"
           >
             <X className="h-4 w-4" />
           </button>
@@ -379,7 +379,7 @@ export default function PaymentDetailDrawer({ payment, onClose, onRefund }) {
         </div>
 
         {/* Footer */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-fin-border bg-fin-card/50 px-5 py-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-fin-border bg-fin-card/50 px-5 py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))]">
           {canRefund ? (
             <Button
               variant="danger"

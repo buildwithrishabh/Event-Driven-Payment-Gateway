@@ -169,7 +169,7 @@ export default function SearchModal({ isOpen, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-4 sm:pt-24 px-3 sm:px-4 pb-4 bg-slate-900/50 dark:bg-black/75 backdrop-blur-md animate-fade-in"
+      className="fixed inset-0 z-50 flex items-start justify-center pt-4 sm:pt-24 px-3 sm:px-4 pb-[max(1rem,env(safe-area-inset-bottom))] bg-slate-900/50 dark:bg-black/75 backdrop-blur-md animate-fade-in"
       onClick={onClose}
       role="presentation"
     >
@@ -197,7 +197,7 @@ export default function SearchModal({ isOpen, onClose }) {
             <button
               type="button"
               onClick={() => setQuery("")}
-              className="rounded-lg p-1 text-fin-muted hover:bg-fin-inset hover:text-fin-primary"
+              className="grid h-9 w-9 sm:h-7 sm:w-7 shrink-0 place-items-center rounded-lg text-fin-muted hover:bg-fin-inset hover:text-fin-primary"
               aria-label="Clear search"
             >
               <X className="h-4 w-4" />

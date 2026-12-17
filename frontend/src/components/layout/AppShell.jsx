@@ -51,7 +51,7 @@ export default function AppShell() {
       <MobileSidebar open={mobileOpen} onClose={() => setMobileOpen(false)} />
       <div className="relative z-10 flex min-w-0 flex-1 flex-col">
         <Topbar onOpenSidebar={() => setMobileOpen(true)} onOpenSearch={() => setSearchOpen(true)} />
-        <main className="relative mx-auto w-full max-w-[1440px] flex-1 px-4 py-5 sm:px-7 sm:py-6 xl:px-9">
+        <main className="relative mx-auto w-full max-w-[1440px] flex-1 px-4 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-7 sm:py-6 xl:px-9">
           <Suspense
             fallback={
               <div className="grid min-h-[50vh] place-items-center">

@@ -59,7 +59,7 @@ export default function ConfirmationModal({
             onClick={onClose}
             disabled={loading}
             aria-label="Close dialog"
-            className="rounded-lg p-1 text-fin-muted transition-colors hover:bg-fin-inset hover:text-fin-primary disabled:opacity-50"
+            className="grid h-10 w-10 sm:h-8 sm:w-8 shrink-0 place-items-center rounded-lg text-fin-muted transition-colors hover:bg-fin-inset hover:text-fin-primary disabled:opacity-50"
           >
             <X className="h-4 w-4" />
           </button>
@@ -70,11 +70,11 @@ export default function ConfirmationModal({
           )}
           {children && <div className={description ? "mt-4" : ""}>{children}</div>}
         </div>
-        <div className="flex shrink-0 items-center justify-end gap-2 px-5 pt-3 pb-5 border-t border-fin-border/60 bg-fin-card">
-          <Button variant="secondary" size="sm" onClick={onClose} disabled={loading}>
+        <div className="flex shrink-0 flex-col-reverse gap-2 px-5 pt-3 pb-5 border-t border-fin-border/60 bg-fin-card sm:flex-row sm:items-center sm:justify-end">
+          <Button variant="secondary" size="sm" onClick={onClose} disabled={loading} className="w-full sm:w-auto">
             {cancelLabel}
           </Button>
-          <Button variant={variant} size="sm" onClick={onConfirm} loading={loading}>
+          <Button variant={variant} size="sm" onClick={onConfirm} loading={loading} className="w-full sm:w-auto">
             {confirmLabel}
           </Button>
         </div>

@@ -38,8 +38,8 @@ export default function Topbar({ onOpenSidebar, onOpenSearch }) {
           };
 
   return (
-    <header className="sticky top-0 z-30 border-b border-fin-border bg-fin-chrome/90 backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-7 xl:px-9">
+    <header className="sticky top-0 z-30 border-b border-fin-border bg-fin-chrome/90 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+      <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-3 px-4 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-7 xl:px-9">
         <div className="flex min-w-0 items-center gap-2">
           <Button
             variant="ghost"

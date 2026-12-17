@@ -194,7 +194,7 @@ export default function CreatePaymentDrawer({ isOpen, onClose, onCreated }) {
       />
 
       {/* Drawer Panel: full-screen on mobile, right-side drawer on desktop */}
-      <aside className="relative z-10 flex h-full w-full flex-col border-l border-fin-border bg-fin-card shadow-2xl sm:max-w-[500px]">
+      <aside className="relative z-10 flex h-[100dvh] max-h-[100dvh] w-full flex-col border-l border-fin-border bg-fin-card shadow-2xl sm:max-w-[500px]">
         {/* Fixed Header */}
         <div className="flex shrink-0 items-start justify-between gap-3 border-b border-fin-border bg-fin-chrome px-5 py-4">
           <div className="flex min-w-0 items-center gap-2.5">
@@ -221,7 +221,7 @@ export default function CreatePaymentDrawer({ isOpen, onClose, onCreated }) {
             }}
             disabled={submitting}
             aria-label="Close drawer"
-            className="grid h-9 w-9 sm:h-8 sm:w-8 shrink-0 place-items-center rounded-md border border-transparent text-fin-muted transition-colors hover:border-fin-border hover:bg-fin-inset hover:text-fin-primary disabled:opacity-50"
+            className="grid h-10 w-10 sm:h-8 sm:w-8 shrink-0 place-items-center rounded-md border border-transparent text-fin-muted transition-colors hover:border-fin-border hover:bg-fin-inset hover:text-fin-primary disabled:opacity-50"
           >
             <X className="h-4 w-4" />
           </button>
@@ -384,13 +384,14 @@ export default function CreatePaymentDrawer({ isOpen, onClose, onCreated }) {
           </div>
 
           {/* Sticky Footer */}
-          <div className="flex shrink-0 items-center justify-end gap-2.5 border-t border-fin-border bg-fin-chrome px-5 py-3.5 pb-[calc(0.875rem+env(safe-area-inset-bottom))]">
+          <div className="flex shrink-0 flex-col-reverse gap-2.5 border-t border-fin-border bg-fin-chrome px-5 py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] sm:flex-row sm:items-center sm:justify-end">
             <Button
               type="button"
               variant="secondary"
               size="md"
               onClick={onClose}
               disabled={submitting}
+              className="w-full sm:w-auto"
             >
               Cancel
             </Button>
@@ -399,6 +400,7 @@ export default function CreatePaymentDrawer({ isOpen, onClose, onCreated }) {
               variant="primary"
               size="md"
               loading={submitting}
+              className="w-full sm:w-auto"
             >
               <Send className="h-3.5 w-3.5" />
               {submitting ? "Creating payment…" : "Create Payment"}

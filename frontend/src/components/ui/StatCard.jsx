@@ -57,7 +57,7 @@ export default function StatCard({
           <>
             <div className="flex items-baseline gap-2.5">
               <p
-                className={`text-2xl font-semibold tracking-tight tabular-nums ${
+                className={`text-xl sm:text-2xl font-semibold tracking-tight tabular-nums ${
                   featured ? "text-white" : "text-fin-primary"
                 }`}
               >

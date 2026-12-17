@@ -95,7 +95,7 @@ export default function PasswordConfirmModal({
             onClick={onClose}
             disabled={loading}
             aria-label="Close dialog"
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-fin-muted transition-colors hover:bg-fin-navActive hover:text-fin-primary disabled:opacity-40"
+            className="grid h-10 w-10 sm:h-8 sm:w-8 shrink-0 place-items-center rounded-lg text-fin-muted transition-colors hover:bg-fin-navActive hover:text-fin-primary disabled:opacity-40"
           >
             <X className="h-4 w-4" />
           </button>
@@ -115,42 +115,42 @@ export default function PasswordConfirmModal({
               : "Your current API key will stop working as soon as the new key is created."}
           </div>
 
-          <div className="relative">
-            <Input
-              type={showPassword ? "text" : "password"}
-              label="Account password"
-              placeholder="Enter your password"
-              autoComplete="current-password"
-              autoFocus
-              required
-              value={password}
-              error={error}
-              disabled={loading}
-              className="pr-10"
-              onChange={(e) => onPasswordChange(e.target.value)}
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword((v) => !v)}
-              aria-label={showPassword ? "Hide password" : "Show password"}
-              className="absolute right-2.5 top-[31px] grid h-7 w-7 place-items-center rounded-md text-fin-muted transition-colors hover:text-fin-primary"
-            >
-              {showPassword ? (
-                <EyeOff className="h-3.5 w-3.5" />
-              ) : (
-                <Eye className="h-3.5 w-3.5" />
-              )}
-            </button>
-          </div>
+          <Input
+            type={showPassword ? "text" : "password"}
+            label="Account password"
+            placeholder="Enter your password"
+            autoComplete="current-password"
+            autoFocus
+            required
+            value={password}
+            error={error}
+            disabled={loading}
+            onChange={(e) => onPasswordChange(e.target.value)}
+            suffix={
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="grid h-9 w-9 sm:h-7 sm:w-7 place-items-center rounded-md text-fin-muted transition-colors hover:bg-fin-inset hover:text-fin-primary"
+              >
+                {showPassword ? (
+                  <EyeOff className="h-3.5 w-3.5" />
+                ) : (
+                  <Eye className="h-3.5 w-3.5" />
+                )}
+              </button>
+            }
+          />
 
           {/* Footer */}
-          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-fin-border pt-4">
+          <div className="flex flex-col-reverse gap-2 border-t border-fin-border pt-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
             <Button
               type="button"
               variant="secondary"
               size="sm"
               disabled={loading}
               onClick={onClose}
+              className="w-full sm:w-auto"
             >
               Cancel
             </Button>
@@ -160,6 +160,7 @@ export default function PasswordConfirmModal({
               size="sm"
               loading={loading}
               disabled={!password.trim() || loading}
+              className="w-full sm:w-auto"
             >
               {isRevoke ? "Confirm revocation" : "Confirm rotation"}
             </Button>

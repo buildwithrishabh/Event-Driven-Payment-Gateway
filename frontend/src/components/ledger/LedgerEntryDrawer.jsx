@@ -94,7 +94,7 @@ export default function LedgerEntryDrawer({
       />
 
       {/* Drawer Panel — full-screen on mobile, elevated right sheet on desktop */}
-      <aside className="relative z-10 flex h-full w-full flex-col border-l border-fin-border bg-fin-card shadow-2xl sm:max-w-[460px]">
+      <aside className="relative z-10 flex h-[100dvh] max-h-[100dvh] w-full flex-col border-l border-fin-border bg-fin-card shadow-2xl sm:max-w-[460px]">
         {/* Fixed Header */}
         <header className="flex shrink-0 items-start justify-between gap-3 border-b border-fin-border bg-fin-chrome px-5 py-4">
           <div className="flex min-w-0 items-center gap-3">
@@ -131,7 +131,7 @@ export default function LedgerEntryDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close drawer"
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-transparent text-fin-muted transition-colors hover:border-fin-border hover:bg-fin-inset hover:text-fin-primary"
+            className="grid h-10 w-10 sm:h-9 sm:w-9 shrink-0 place-items-center rounded-lg border border-transparent text-fin-muted transition-colors hover:border-fin-border hover:bg-fin-inset hover:text-fin-primary"
           >
             <X className="h-4 w-4" />
           </button>
@@ -331,7 +331,7 @@ export default function LedgerEntryDrawer({
         </div>
 
         {/* Fixed Footer */}
-        <footer className="flex shrink-0 items-center justify-between gap-2.5 border-t border-fin-border bg-fin-chrome px-5 py-3.5">
+        <footer className="flex shrink-0 items-center justify-between gap-2.5 border-t border-fin-border bg-fin-chrome px-5 py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))]">
           <button
             type="button"
             onClick={onClose}

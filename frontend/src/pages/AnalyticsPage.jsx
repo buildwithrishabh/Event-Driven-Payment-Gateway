@@ -281,7 +281,7 @@ export default function AnalyticsPage() {
 
       {/* KPI Metrics Row */}
       {analyticsFetch.loading && !payload ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (
             <SkeletonCard key={i} />
           ))}
@@ -299,7 +299,7 @@ export default function AnalyticsPage() {
         />
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard
               label={`Total Sales (${range.toUpperCase()})`}
               icon={IndianRupee}
@@ -348,7 +348,7 @@ export default function AnalyticsPage() {
                         key={opt.id}
                         type="button"
                         onClick={() => setSeriesFilter(opt.id)}
-                        className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
+                        className={`min-h-[36px] sm:min-h-0 rounded-md px-2.5 py-1 font-medium transition-colors ${
                           seriesFilter === opt.id
                             ? "bg-fin-card text-fin-primary shadow-xs"
                             : "text-fin-secondary hover:text-fin-primary"
