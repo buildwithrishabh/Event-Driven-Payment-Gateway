@@ -93,7 +93,7 @@ export default function WebhooksPage() {
                       label="Copy payload"
                     />
                   </div>
-                  <pre className="overflow-x-auto text-[11px] leading-relaxed text-[#E2E8F0] font-mono">
+                  <pre className="overflow-x-auto text-[11px] leading-relaxed text-fin-primary font-mono">
                     <code>{EVENT_SAMPLE}</code>
                   </pre>
                 </div>

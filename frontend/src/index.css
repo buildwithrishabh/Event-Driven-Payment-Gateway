@@ -512,14 +512,50 @@
   .nav-link-underline:focus-visible::after {
     transform: scaleX(1);
   }
+
+  .section-divider-glow {
+    position: relative;
+  }
+  .section-divider-glow::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 10%;
+    right: 10%;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(99, 102, 241, 0.35) 50%,
+      transparent 100%
+    );
+    pointer-events: none;
+  }
+
+  @media (min-width: 768px) {
+    .scroll-3d-frame {
+      transform: perspective(1200px) rotateX(var(--tilt-x, 0deg)) translate3d(0, var(--parallax-y, 0px), 0);
+      transform-origin: center top;
+      will-change: transform;
+    }
+    .scroll-parallax-layer {
+      transform: translate3d(0, var(--layer-y, 0px), 0);
+      will-change: transform;
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   .reveal,
   .hero-enter,
   .hover-lift,
   .hero-ambient-mesh,
   .float-subtle,
+  .scroll-3d-frame,
+  .scroll-parallax-layer,
   .animate-fade-in,
   .animate-fade-up,
   .animate-scale-in,

@@ -414,9 +414,12 @@ const SAMPLE_VOLUME_BARS = [42, 58, 51, 76, 68, 92, 84];
 
 function StatusPill({ status }) {
   const styles = {
-    SUCCEEDED: "bg-emerald-500/15 text-[#10B981] border-emerald-500/25",
-    PROCESSING: "bg-amber-500/15 text-[#FBBF24] border-amber-500/25",
-    FAILED: "bg-rose-500/15 text-[#FB7185] border-rose-500/25",
+    SUCCEEDED:
+      "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/15 dark:text-[#10B981]",
+    PROCESSING:
+      "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/25 dark:bg-amber-500/15 dark:text-[#FBBF24]",
+    FAILED:
+      "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/25 dark:bg-rose-500/15 dark:text-[#FB7185]",
   };
   const labels = {
     SUCCEEDED: "Settled",
@@ -477,6 +480,102 @@ export default function LandingPage() {
   const [checkoutRef, checkoutVisible] = useScrollReveal();
   const [correctnessRef, correctnessVisible] = useScrollReveal();
   const [devRef, devVisible] = useScrollReveal();
+
+  const progressBarRef = useRef(null);
+  const ambientMeshRef = useRef(null);
+  const heroFrameRef = useRef(null);
+  const floatingPillRef = useRef(null);
+  const checkoutFrameRef = useRef(null);
+  const pillarRefs = useRef([]);
+
+  // Lightweight, zero-rerender scroll progress, parallax & 3D perspective
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
+
+    let rafId = 0;
+    const updateScrollEffects = () => {
+      rafId = 0;
+      const scrollY = window.scrollY || 0;
+      const docHeight = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight,
+      );
+      const progress = Math.min(1, Math.max(0, scrollY / docHeight));
+
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = `scaleX(${progress})`;
+      }
+
+      if (window.innerWidth < 768) return;
+
+      // Hero Control Room subtle 3D settle (2.2deg -> 0deg over first 420px)
+      const heroT = Math.min(1, Math.max(0, scrollY / 420));
+      if (heroFrameRef.current) {
+        const tilt = (1 - heroT) * 2.2;
+        const shift = Math.min(18, scrollY * 0.035);
+        heroFrameRef.current.style.setProperty("--tilt-x", `${tilt.toFixed(2)}deg`);
+        heroFrameRef.current.style.setProperty("--parallax-y", `${-shift.toFixed(1)}px`);
+      }
+
+      if (ambientMeshRef.current) {
+        const meshShift = Math.min(48, scrollY * 0.12);
+        ambientMeshRef.current.style.setProperty("--layer-y", `${meshShift.toFixed(1)}px`);
+      }
+
+      if (floatingPillRef.current) {
+        const pillShift = Math.min(26, scrollY * 0.06);
+        floatingPillRef.current.style.setProperty("--layer-y", `${-pillShift.toFixed(1)}px`);
+      }
+
+      if (checkoutFrameRef.current) {
+        const rect = checkoutFrameRef.current.getBoundingClientRect();
+        const vh = window.innerHeight || 800;
+        const ratio = Math.min(1, Math.max(0, (vh - rect.top) / (vh * 0.65)));
+        const tilt = (1 - ratio) * 1.8;
+        checkoutFrameRef.current.style.setProperty("--tilt-x", `${tilt.toFixed(2)}deg`);
+      }
+    };
+
+    const onScroll = () => {
+      if (!rafId) rafId = requestAnimationFrame(updateScrollEffects);
+    };
+
+    updateScrollEffects();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
+  // Sticky storytelling: highlight active Correctness pillar on scroll
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const id = entry.target.getAttribute("data-pillar-id");
+            if (id) setActivePillarId(id);
+          }
+        }
+      },
+      { rootMargin: "-35% 0px -45% 0px", threshold: 0.1 },
+    );
+
+    for (const el of pillarRefs.current) {
+      if (el) observer.observe(el);
+    }
+    return () => observer.disconnect();
+  }, []);
+
+  const activePillar =
+    CORRECTNESS_PILLARS.find((p) => p.id === activePillarId) || CORRECTNESS_PILLARS[0];
 
   const netSettledMinor = 344900;
   const grossCreditsMinor = 394900;
@@ -642,14 +741,26 @@ export default function LandingPage() {
             </div>
           </div>
         )}
+        {/* Minimal Scroll Progress Indicator */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-transparent overflow-hidden"
+        >
+          <div
+            ref={progressBarRef}
+            className="h-full w-full origin-left bg-gradient-to-r from-[#4338CA] via-[#6366F1] to-[#10B981]"
+            style={{ transform: "scaleX(0)" }}
+          />
+        </div>
       </header>
 
       <main className="relative z-10 flex-1">
         {/* SECTION 1 & 2: Editorial Hero + Layered Financial Control Room */}
-        <section id="control-room" className="relative border-b border-fin-border overflow-hidden">
+        <section id="control-room" className="scroll-mt-14 relative border-b border-fin-border overflow-hidden">
           <div
+            ref={ambientMeshRef}
             aria-hidden="true"
-            className="hero-ambient-mesh pointer-events-none absolute inset-x-0 top-0 h-[560px]"
+            className="hero-ambient-mesh scroll-parallax-layer pointer-events-none absolute inset-x-0 top-0 h-[560px]"
           />
 
           <div className="relative mx-auto max-w-6xl px-4 pt-12 pb-16 sm:px-6 sm:pt-16 sm:pb-20 lg:px-8 lg:pt-20 lg:pb-24">
@@ -716,31 +827,34 @@ export default function LandingPage() {
               </div>
             </div>
 
-            {/* Centerpiece: Layered Financial Control Room Visualization */}
-            <div className="hero-enter stagger-3 relative mt-12 sm:mt-14">
+            {/* Centerpiece: Layered, Theme-Adaptive Financial Control Room */}
+            <div className="hero-enter stagger-3 relative mt-10 sm:mt-12">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -inset-4 -z-10 rounded-3xl hero-radial-glow opacity-85"
+                className="pointer-events-none absolute -inset-6 -z-10 rounded-3xl hero-radial-glow opacity-90"
               />
 
-              <div className="overflow-hidden rounded-2xl border border-slate-800/90 bg-[#0B0E14] text-slate-200 shadow-[0_24px_60px_-15px_rgba(15,23,42,0.55),inset_0_1px_0_rgba(255,255,255,0.07)] transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] lg:hover:-translate-y-0.5 lg:hover:shadow-[0_30px_70px_-15px_rgba(67,56,202,0.28),inset_0_1px_0_rgba(255,255,255,0.1)]">
-                {/* Control Room Top Bar */}
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] bg-[#080A0F] px-4 py-3 sm:px-6">
-                  <div className="flex min-w-0 items-center gap-3">
-                    <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-[#6366F1]/30 bg-[#181D29] font-mono text-xs font-semibold text-[#818CF8]">
+              <div
+                ref={heroFrameRef}
+                className="scroll-3d-frame rounded-2xl border border-fin-border bg-fin-chrome p-3 shadow-[0_20px_50px_-14px_rgba(15,23,42,0.12),0_0_0_1px_rgba(67,56,202,0.06)] transition-[box-shadow] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] dark:shadow-[0_26px_60px_-15px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.06)] sm:p-4 lg:hover:shadow-[0_28px_64px_-14px_rgba(67,56,202,0.18)]"
+              >
+                {/* Workspace Header Bar */}
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-fin-border bg-fin-card px-3.5 py-2.5 sm:px-4">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-[#4338CA]/25 bg-[#EEF2FF] font-mono text-xs font-semibold text-[#4338CA] dark:border-[#6366F1]/35 dark:bg-[#1E253B] dark:text-[#818CF8]">
                       K
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="truncate text-xs font-semibold text-white sm:text-sm">
+                        <span className="truncate text-xs font-semibold text-fin-primary sm:text-sm">
                           Kaveri Specialty Coffee
                         </span>
-                        <span className="hidden sm:inline-flex items-center gap-1 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] text-[#10B981]">
-                          <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
+                        <span className="hidden sm:inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-mono text-[10px] font-medium text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#10B981]">
+                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 dark:bg-[#10B981]" />
                           Illustrative Preview
                         </span>
                       </div>
-                      <p className="truncate font-mono text-[11px] text-slate-400">
+                      <p className="truncate font-mono text-[11px] text-fin-muted">
                         INR Control Room · Balance = Σ Credits − Σ Debits
                       </p>
                     </div>
@@ -750,17 +864,17 @@ export default function LandingPage() {
                   <div
                     role="tablist"
                     aria-label="Control Room View"
-                    className="flex items-center gap-1 rounded-lg border border-white/[0.07] bg-[#0E121A] p-1"
+                    className="flex items-center gap-1 rounded-lg border border-fin-border bg-fin-inset p-1"
                   >
                     <button
                       type="button"
                       role="tab"
                       aria-selected={previewTab === "payments"}
                       onClick={() => setPreviewTab("payments")}
-                      className={`min-h-[34px] rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                      className={`min-h-[34px] rounded-md px-3 py-1 text-xs font-medium transition-all ${
                         previewTab === "payments"
-                          ? "bg-[#1E253B] text-white border border-[#6366F1]/35"
-                          : "text-slate-400 hover:text-white"
+                          ? "border border-[#4338CA]/25 bg-fin-card text-fin-primary shadow-xs dark:border-[#6366F1]/35 dark:bg-fin-navActive"
+                          : "border border-transparent text-fin-secondary hover:text-fin-primary"
                       }`}
                     >
                       Live Stream
@@ -770,10 +884,10 @@ export default function LandingPage() {
                       role="tab"
                       aria-selected={previewTab === "ledger"}
                       onClick={() => setPreviewTab("ledger")}
-                      className={`min-h-[34px] rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                      className={`min-h-[34px] rounded-md px-3 py-1 text-xs font-medium transition-all ${
                         previewTab === "ledger"
-                          ? "bg-[#1E253B] text-white border border-[#6366F1]/35"
-                          : "text-slate-400 hover:text-white"
+                          ? "border border-[#4338CA]/25 bg-fin-card text-fin-primary shadow-xs dark:border-[#6366F1]/35 dark:bg-fin-navActive"
+                          : "border border-transparent text-fin-secondary hover:text-fin-primary"
                       }`}
                     >
                       Ledger Journal
@@ -781,30 +895,42 @@ export default function LandingPage() {
                   </div>
                 </div>
 
-                {/* Live Financial KPI Strip */}
-                <div className="grid grid-cols-2 gap-px border-b border-white/[0.07] bg-white/[0.06] sm:grid-cols-4">
-                  <div className="bg-[#0D1119] px-4 py-3.5 sm:px-5">
-                    <p className="text-[11px] font-medium text-slate-400">Net Settled (Sample)</p>
-                    <p className="mt-1 font-mono text-base font-semibold text-white sm:text-lg">
-                      <AnimatedMoney minor={selectedSample.status === "SUCCEEDED" ? netSettledMinor : netSettledMinor - 89900} />
+                {/* Top Layer: 4 Separated Metric Tiles */}
+                <div className="mt-3 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
+                  {/* Featured Net Settled Card (ClearLedger Signature Indigo) */}
+                  <div className="relative overflow-hidden rounded-xl border border-[#4338CA]/75 bg-gradient-to-br from-[#1E1B4B] via-[#312E81] to-[#4338CA] px-3.5 py-3 text-white shadow-[0_8px_22px_-8px_rgba(67,56,202,0.45)] sm:px-4 sm:py-3.5">
+                    <p className="text-[11px] font-medium text-indigo-200">Net Settled (Sample)</p>
+                    <p className="mt-1 font-mono text-base font-semibold tracking-tight text-white sm:text-lg">
+                      <AnimatedMoney
+                        minor={
+                          selectedSample.status === "SUCCEEDED"
+                            ? netSettledMinor
+                            : netSettledMinor - 89900
+                        }
+                      />
                     </p>
                   </div>
-                  <div className="bg-[#0D1119] px-4 py-3.5 sm:px-5">
-                    <p className="text-[11px] font-medium text-slate-400">Gross Credits</p>
-                    <p className="mt-1 font-mono text-base font-semibold text-[#10B981] sm:text-lg">
+
+                  <div className="rounded-xl border border-fin-border bg-fin-card px-3.5 py-3 shadow-2xs sm:px-4 sm:py-3.5">
+                    <p className="text-[11px] font-medium text-fin-muted">Gross Credits</p>
+                    <p className="mt-1 font-mono text-base font-semibold tracking-tight text-emerald-700 dark:text-[#10B981] sm:text-lg">
                       <AnimatedMoney minor={grossCreditsMinor} sign="+" />
                     </p>
                   </div>
-                  <div className="bg-[#0D1119] px-4 py-3.5 sm:px-5">
-                    <p className="text-[11px] font-medium text-slate-400">Selected Amount</p>
-                    <p className="mt-1 font-mono text-base font-semibold text-[#818CF8] sm:text-lg">
+
+                  <div className="rounded-xl border border-fin-border bg-fin-card px-3.5 py-3 shadow-2xs sm:px-4 sm:py-3.5">
+                    <p className="text-[11px] font-medium text-fin-muted">Selected Amount</p>
+                    <p className="mt-1 font-mono text-base font-semibold tracking-tight text-[#4338CA] dark:text-[#818CF8] sm:text-lg">
                       <AnimatedMoney minor={selectedSample.amount} />
                     </p>
                   </div>
-                  <div className="bg-[#0D1119] px-4 py-3.5 sm:px-5">
+
+                  <div className="rounded-xl border border-fin-border bg-fin-card px-3.5 py-3 shadow-2xs sm:px-4 sm:py-3.5">
                     <div className="flex items-center justify-between gap-2">
-                      <p className="text-[11px] font-medium text-slate-400">7D Activity</p>
-                      <span className="font-mono text-[10px] text-[#10B981]">Balanced</span>
+                      <p className="text-[11px] font-medium text-fin-muted">7D Activity</p>
+                      <span className="font-mono text-[10px] font-medium text-emerald-700 dark:text-[#10B981]">
+                        Balanced
+                      </span>
                     </div>
                     <div className="mt-2 flex h-5 items-end gap-1" aria-hidden="true">
                       {SAMPLE_VOLUME_BARS.map((h, i) => (
@@ -812,8 +938,8 @@ export default function LandingPage() {
                           key={i}
                           className={`flex-1 rounded-t-sm transition-all duration-300 ${
                             i === SAMPLE_VOLUME_BARS.length - 1
-                              ? "bg-[#6366F1]"
-                              : "bg-[#6366F1]/40"
+                              ? "bg-[#4338CA] dark:bg-[#6366F1]"
+                              : "bg-[#4338CA]/30 dark:bg-[#6366F1]/40"
                           }`}
                           style={{ height: `${h}%` }}
                         />
@@ -822,17 +948,17 @@ export default function LandingPage() {
                   </div>
                 </div>
 
-                {/* Split Control Room Body: Stream + Live Transaction Inspector */}
-                <div className="grid lg:grid-cols-12">
-                  {/* Left / Center Stream (7 cols) */}
-                  <div className="min-w-0 border-b border-white/[0.07] lg:col-span-7 lg:border-b-0 lg:border-r">
+                {/* Lower Layer: Two Distinct Elevated Panels (Stream + Live Inspector) */}
+                <div className="mt-3 grid gap-3 lg:grid-cols-12">
+                  {/* Left / Center Stream Card (7 cols) */}
+                  <div className="min-w-0 overflow-hidden rounded-xl border border-fin-border bg-fin-card shadow-2xs lg:col-span-7">
                     {previewTab === "payments" ? (
                       <div>
-                        <div className="flex items-center justify-between border-b border-white/[0.05] px-4 py-2 font-mono text-[10.5px] uppercase tracking-wider text-slate-400 sm:px-5">
+                        <div className="flex items-center justify-between border-b border-fin-border bg-fin-inset/60 px-4 py-2 font-mono text-[10.5px] uppercase tracking-wider text-fin-muted">
                           <span>Select transaction to inspect</span>
                           <span>Amount</span>
                         </div>
-                        <div className="divide-y divide-white/[0.05]">
+                        <div className="divide-y divide-fin-border">
                           {SAMPLE_PAYMENTS.map((row) => {
                             const isSelected = row.id === selectedSample.id;
                             return (
@@ -840,28 +966,28 @@ export default function LandingPage() {
                                 key={row.id}
                                 type="button"
                                 onClick={() => setSelectedSampleId(row.id)}
-                                className={`flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors sm:px-5 ${
+                                className={`flex min-h-[56px] w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors ${
                                   isSelected
-                                    ? "bg-[#6366F1]/[0.09] border-l-2 border-l-[#6366F1]"
-                                    : "border-l-2 border-l-transparent hover:bg-white/[0.025]"
+                                    ? "border-l-2 border-l-[#4338CA] bg-[#EEF2FF]/70 dark:border-l-[#6366F1] dark:bg-[#6366F1]/[0.1]"
+                                    : "border-l-2 border-l-transparent hover:bg-fin-inset/60"
                                 }`}
                               >
                                 <div className="min-w-0">
                                   <div className="flex flex-wrap items-center gap-2">
-                                    <span className="truncate text-xs font-semibold text-white sm:text-sm">
+                                    <span className="truncate text-xs font-semibold text-fin-primary sm:text-sm">
                                       {row.customerName}
                                     </span>
                                     <StatusPill status={row.status} />
                                   </div>
-                                  <p className="mt-1 truncate font-mono text-[11px] text-slate-400">
+                                  <p className="mt-1 truncate font-mono text-[11px] text-fin-muted">
                                     {row.handle} · {row.method}
                                   </p>
                                 </div>
                                 <div className="shrink-0 text-right">
-                                  <p className="font-mono text-xs font-semibold text-white sm:text-sm">
+                                  <p className="font-mono text-xs font-semibold text-fin-primary sm:text-sm">
                                     <MoneyDisplay minor={row.amount} />
                                   </p>
-                                  <p className="mt-1 font-mono text-[10.5px] text-slate-400">
+                                  <p className="mt-1 font-mono text-[10.5px] text-fin-muted">
                                     {row.time}
                                   </p>
                                 </div>
@@ -872,25 +998,25 @@ export default function LandingPage() {
                       </div>
                     ) : (
                       <div>
-                        <div className="flex items-center justify-between border-b border-white/[0.05] px-4 py-2 font-mono text-[10.5px] uppercase tracking-wider text-slate-400 sm:px-5">
+                        <div className="flex items-center justify-between border-b border-fin-border bg-fin-inset/60 px-4 py-2 font-mono text-[10.5px] uppercase tracking-wider text-fin-muted">
                           <span>Append-Only Journal</span>
                           <span>Delta</span>
                         </div>
-                        <div className="divide-y divide-white/[0.05]">
+                        <div className="divide-y divide-fin-border">
                           {SAMPLE_LEDGER.map((entry) => {
                             const isCredit = entry.type === "CREDIT";
                             return (
                               <div
                                 key={entry.id}
-                                className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5"
+                                className="flex min-h-[56px] items-center justify-between gap-3 px-4 py-3"
                               >
                                 <div className="min-w-0">
                                   <div className="flex items-center gap-2">
                                     <span
                                       className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-mono text-[10px] font-medium ${
                                         isCredit
-                                          ? "bg-emerald-500/15 text-[#10B981]"
-                                          : "bg-rose-500/15 text-[#FB7185]"
+                                          ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-[#10B981]"
+                                          : "bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-[#FB7185]"
                                       }`}
                                     >
                                       {isCredit ? (
@@ -900,18 +1026,20 @@ export default function LandingPage() {
                                       )}
                                       {entry.type}
                                     </span>
-                                    <span className="truncate font-mono text-xs text-white">
+                                    <span className="truncate font-mono text-xs font-medium text-fin-primary">
                                       {entry.ref}
                                     </span>
                                   </div>
-                                  <p className="mt-1 truncate text-[11px] text-slate-400">
+                                  <p className="mt-1 truncate text-[11px] text-fin-muted">
                                     {entry.description}
                                   </p>
                                 </div>
                                 <div className="shrink-0 text-right">
                                   <p
                                     className={`font-mono text-xs font-semibold sm:text-sm ${
-                                      isCredit ? "text-[#10B981]" : "text-[#FB7185]"
+                                      isCredit
+                                        ? "text-emerald-700 dark:text-[#10B981]"
+                                        : "text-rose-600 dark:text-[#FB7185]"
                                     }`}
                                   >
                                     <MoneyDisplay
@@ -919,7 +1047,7 @@ export default function LandingPage() {
                                       sign={isCredit ? "+" : "-"}
                                     />
                                   </p>
-                                  <p className="mt-1 font-mono text-[10.5px] text-slate-400">
+                                  <p className="mt-1 font-mono text-[10.5px] text-fin-muted">
                                     {entry.time}
                                   </p>
                                 </div>
@@ -931,58 +1059,58 @@ export default function LandingPage() {
                     )}
                   </div>
 
-                  {/* Right Inspector Rail (5 cols) */}
-                  <div className="flex flex-col justify-between bg-[#090C12] p-4 sm:p-5 lg:col-span-5">
-                    <div className="space-y-4">
+                  {/* Right Inspector Panel (5 cols) */}
+                  <div className="flex flex-col justify-between rounded-xl border border-fin-border bg-fin-card p-4 shadow-2xs lg:col-span-5">
+                    <div className="space-y-3.5">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-[10.5px] uppercase tracking-wider text-[#818CF8]">
+                        <span className="font-mono text-[10.5px] font-semibold uppercase tracking-wider text-[#4338CA] dark:text-[#818CF8]">
                           Live Inspector
                         </span>
-                        <span className="font-mono text-[11px] text-slate-400">
+                        <span className="font-mono text-[11px] text-fin-muted">
                           {selectedSample.id}
                         </span>
                       </div>
 
-                      <div className="rounded-xl border border-white/[0.07] bg-[#0F141E] p-3.5 space-y-2.5 text-xs">
+                      <div className="space-y-2 rounded-lg border border-fin-border bg-fin-inset/70 p-3 text-xs">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-slate-400">Razorpay Order</span>
-                          <span className="truncate font-mono text-white">
+                          <span className="text-fin-muted">Razorpay Order</span>
+                          <span className="truncate font-mono font-medium text-fin-primary">
                             {selectedSample.orderId}
                           </span>
                         </div>
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-slate-400">Settlement Ref</span>
-                          <span className="truncate font-mono text-slate-200">
+                          <span className="text-fin-muted">Settlement Ref</span>
+                          <span className="truncate font-mono text-fin-secondary">
                             {selectedSample.utr}
                           </span>
                         </div>
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-slate-400">Signature</span>
-                          <span className="inline-flex items-center gap-1 font-mono text-[#10B981]">
+                          <span className="text-fin-muted">Signature</span>
+                          <span className="inline-flex items-center gap-1 font-mono font-medium text-emerald-700 dark:text-[#10B981]">
                             <ShieldCheck className="h-3.5 w-3.5" />
                             HMAC Verified
                           </span>
                         </div>
                       </div>
 
-                      <div className="space-y-2">
-                        <p className="font-mono text-[10.5px] uppercase tracking-wider text-slate-400">
+                      <div className="space-y-1.5">
+                        <p className="font-mono text-[10.5px] uppercase tracking-wider text-fin-muted">
                           Linked Ledger Postings
                         </p>
                         <div className="space-y-1.5">
                           {selectedSample.ledgerPostings.map((posting, idx) => (
                             <div
                               key={idx}
-                              className="flex items-center justify-between gap-2 rounded-lg border border-white/[0.06] bg-[#0F141E] px-3 py-2 text-xs"
+                              className="flex items-center justify-between gap-2 rounded-lg border border-fin-border bg-fin-inset/50 px-3 py-2 text-xs"
                             >
-                              <span className="truncate text-slate-300">{posting.label}</span>
+                              <span className="truncate text-fin-secondary">{posting.label}</span>
                               <span
                                 className={`shrink-0 font-mono font-semibold ${
                                   posting.type === "CREDIT"
-                                    ? "text-[#10B981]"
+                                    ? "text-emerald-700 dark:text-[#10B981]"
                                     : posting.type === "DEBIT"
-                                      ? "text-[#FB7185]"
-                                      : "text-[#FBBF24]"
+                                      ? "text-rose-600 dark:text-[#FB7185]"
+                                      : "text-amber-700 dark:text-[#FBBF24]"
                                 }`}
                               >
                                 <MoneyDisplay
@@ -1002,25 +1130,28 @@ export default function LandingPage() {
                       </div>
                     </div>
 
-                    <div className="mt-4 flex items-center justify-between border-t border-white/[0.06] pt-3 font-mono text-[11px] text-slate-400">
+                    <div className="mt-4 flex items-center justify-between border-t border-fin-border pt-3 font-mono text-[11px] text-fin-muted">
                       <span>Double-Entry Integrity</span>
-                      <span className="text-[#10B981]">100% Provable</span>
+                      <span className="font-medium text-emerald-700 dark:text-[#10B981]">
+                        100% Provable
+                      </span>
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* Subtle Floating Ledger-Proof Pill (Desktop only, anchored cleanly) */}
+              {/* Subtle Floating Ledger-Proof Pill (Desktop only, theme-adaptive) */}
               <div
+                ref={floatingPillRef}
                 aria-hidden="true"
-                className="float-subtle hidden lg:flex items-center gap-2.5 rounded-xl border border-slate-700/80 bg-[#0E131D]/95 px-3.5 py-2 text-xs text-slate-200 shadow-lg backdrop-blur-md absolute -bottom-4 right-6"
+                className="scroll-parallax-layer hidden lg:flex items-center gap-2.5 rounded-xl border border-fin-border bg-fin-card px-3.5 py-2 text-xs text-fin-secondary shadow-lg absolute -bottom-4 right-6"
               >
-                <span className="grid h-6 w-6 place-items-center rounded-md bg-emerald-500/15 text-[#10B981]">
+                <span className="grid h-6 w-6 place-items-center rounded-md bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-[#10B981]">
                   <ShieldCheck className="h-3.5 w-3.5" />
                 </span>
                 <div className="font-mono text-[11px]">
-                  <p className="font-semibold text-white">Zero Ledger Drift</p>
-                  <p className="text-[10px] text-slate-400">HMAC-SHA256 · Idempotent</p>
+                  <p className="font-semibold text-fin-primary">Zero Ledger Drift</p>
+                  <p className="text-[10px] text-fin-muted">HMAC-SHA256 · Idempotent</p>
                 </div>
               </div>
             </div>
@@ -1031,7 +1162,7 @@ export default function LandingPage() {
         <section
           id="workflow"
           ref={workflowRef}
-          className={`border-b border-fin-border bg-fin-chrome/45 reveal ${
+          className={`scroll-mt-14 section-divider-glow border-b border-fin-border bg-fin-chrome/45 reveal ${
             workflowVisible ? "reveal-visible" : ""
           }`}
         >
@@ -1104,7 +1235,7 @@ export default function LandingPage() {
         {/* SECTION 4: Payment Experience (Hosted Checkout Mockup) */}
         <section
           ref={checkoutRef}
-          className={`border-b border-fin-border reveal ${checkoutVisible ? "reveal-visible" : ""}`}
+          className={`section-divider-glow border-b border-fin-border reveal ${checkoutVisible ? "reveal-visible" : ""}`}
         >
           <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
             <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
@@ -1135,7 +1266,10 @@ export default function LandingPage() {
               </div>
 
               <div className="min-w-0 lg:col-span-7">
-                <div className="overflow-hidden rounded-2xl border border-fin-border bg-fin-card shadow-fin-card">
+                <div
+                  ref={checkoutFrameRef}
+                  className="scroll-3d-frame overflow-hidden rounded-2xl border border-fin-border bg-fin-card shadow-fin-card"
+                >
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-fin-border bg-fin-chrome px-5 py-4">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-fin-primary">
@@ -1258,11 +1392,11 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* SECTION 5: Financial Correctness (Storytelling + Interactive Guardrail) */}
+        {/* SECTION 5: Financial Correctness (Sticky Storytelling + Interactive Guardrail) */}
         <section
           id="correctness"
           ref={correctnessRef}
-          className={`border-b border-fin-border bg-fin-chrome/45 reveal ${
+          className={`scroll-mt-14 section-divider-glow border-b border-fin-border bg-fin-chrome/45 reveal ${
             correctnessVisible ? "reveal-visible" : ""
           }`}
         >
@@ -1277,22 +1411,28 @@ export default function LandingPage() {
             </div>
 
             <div className="mt-10 grid gap-8 lg:grid-cols-12 lg:items-start">
-              {/* Interactive Correctness Pillars List */}
+              {/* Interactive Correctness Pillars List (scroll-linked active highlight) */}
               <div className="divide-y divide-fin-border overflow-hidden rounded-2xl border border-fin-border bg-fin-card lg:col-span-6">
-                {CORRECTNESS_PILLARS.map((pillar) => {
+                {CORRECTNESS_PILLARS.map((pillar, idx) => {
                   const Icon = pillar.icon;
                   const active = activePillarId === pillar.id;
                   return (
                     <button
                       key={pillar.id}
+                      ref={(el) => {
+                        pillarRefs.current[idx] = el;
+                      }}
+                      data-pillar-id={pillar.id}
                       type="button"
                       onClick={() => setActivePillarId(pillar.id)}
-                      className={`flex w-full items-start gap-3.5 p-4 text-left transition-colors sm:px-5 ${
-                        active ? "bg-fin-navActive/60" : "hover:bg-fin-inset/60"
+                      className={`flex w-full items-start gap-3.5 p-5 text-left transition-all duration-200 sm:px-6 sm:py-6 ${
+                        active
+                          ? "bg-fin-navActive/70 border-l-2 border-l-[#6366F1]"
+                          : "border-l-2 border-l-transparent hover:bg-fin-inset/60"
                       }`}
                     >
                       <span
-                        className={`mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg border ${
+                        className={`mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg border transition-colors ${
                           active
                             ? "border-[#6366F1]/40 bg-[#4338CA] text-white"
                             : "border-fin-border bg-fin-inset text-fin-muted"
@@ -1318,9 +1458,17 @@ export default function LandingPage() {
                 })}
               </div>
 
-              {/* Interactive Atomic Refund Guardrail Simulator */}
-              <div className="min-w-0 lg:col-span-6">
+              {/* Sticky Storytelling Simulator (stays pinned on lg+ while pillars scroll) */}
+              <div className="min-w-0 lg:col-span-6 lg:sticky lg:top-24">
                 <div className="space-y-5 rounded-2xl border border-fin-border bg-fin-card p-5 shadow-fin-card sm:p-6">
+                  <div className="flex items-center justify-between gap-2 rounded-lg border border-[#6366F1]/25 bg-fin-navActive/50 px-3 py-2 text-xs">
+                    <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#4338CA] dark:text-[#818CF8]">
+                      Active Guarantee: {activePillar.tag}
+                    </span>
+                    <span className="font-mono text-[10.5px] text-fin-muted">
+                      Scroll or select to inspect
+                    </span>
+                  </div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <p className="font-mono text-xs font-semibold text-fin-primary">
@@ -1436,7 +1584,7 @@ export default function LandingPage() {
         <section
           id="developers"
           ref={devRef}
-          className={`border-b border-fin-border reveal ${devVisible ? "reveal-visible" : ""}`}
+          className={`scroll-mt-14 section-divider-glow border-b border-fin-border reveal ${devVisible ? "reveal-visible" : ""}`}
         >
           <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
             <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
