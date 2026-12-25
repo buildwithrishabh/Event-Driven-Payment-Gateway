@@ -412,6 +412,54 @@ function AnimatedMoney({ minor, sign = "", className = "" }) {
 
 const SAMPLE_VOLUME_BARS = [42, 58, 51, 76, 68, 92, 84];
 
+const HERO_SCENARIOS = [
+  {
+    id: "capture",
+    label: "Capture",
+    event: "payment.succeeded",
+    idempotencyKey: "ord_kaveri_0942",
+    netMinor: 244902,
+    creditsMinor: 249900,
+    debitsMinor: 4998,
+    note: "Customer payment settled & fee recorded atomically.",
+    entries: [
+      { code: "DR", account: "Razorpay Clearing", amount: 249900, type: "CREDIT" },
+      { code: "CR", account: "Merchant Receivable", amount: 249900, type: "CREDIT" },
+      { code: "DR", account: "Platform Fee (2.0%)", amount: 4998, type: "DEBIT" },
+    ],
+  },
+  {
+    id: "refund",
+    label: "Partial Refund",
+    event: "refund.processed",
+    idempotencyKey: "rfnd_kaveri_0942_a",
+    netMinor: 194902,
+    creditsMinor: 249900,
+    debitsMinor: 54998,
+    note: "Atomic guard checked remaining refundable paise.",
+    entries: [
+      { code: "DR", account: "Refund Payable", amount: 50000, type: "DEBIT" },
+      { code: "CR", account: "Razorpay Clearing", amount: 50000, type: "DEBIT" },
+      { code: "EQ", account: "Remaining Refundable", amount: 199900, type: "NEUTRAL" },
+    ],
+  },
+  {
+    id: "settle",
+    label: "Settlement",
+    event: "settlement.reconciled",
+    idempotencyKey: "stl_batch_2026_12",
+    netMinor: 0,
+    creditsMinor: 194902,
+    debitsMinor: 194902,
+    note: "Outbox worker matched bank UTR with ledger balance.",
+    entries: [
+      { code: "CR", account: "Bank Payout · HDFC", amount: 194902, type: "CREDIT" },
+      { code: "DR", account: "Merchant Receivable", amount: 194902, type: "DEBIT" },
+      { code: "EQ", account: "Closing Drift", amount: 0, type: "NEUTRAL" },
+    ],
+  },
+];
+
 function StatusPill({ status }) {
   const styles = {
     SUCCEEDED:
@@ -475,6 +523,7 @@ export default function LandingPage() {
   const [refundDraftRupees, setRefundDraftRupees] = useState("450");
   const [codeTab, setCodeTab] = useState("curl");
   const [copiedCode, setCopiedCode] = useState(false);
+  const [heroScenarioId, setHeroScenarioId] = useState(HERO_SCENARIOS[0].id);
 
   const [workflowRef, workflowVisible] = useScrollReveal();
   const [checkoutRef, checkoutVisible] = useScrollReveal();
@@ -585,6 +634,8 @@ export default function LandingPage() {
   const selectedSample =
     SAMPLE_PAYMENTS.find((p) => p.id === selectedSampleId) || SAMPLE_PAYMENTS[0];
   const activeStep = WORKFLOW_STEPS[activeWorkflowIdx];
+  const heroScenario =
+    HERO_SCENARIOS.find((s) => s.id === heroScenarioId) || HERO_SCENARIOS[0];
 
   const paidMinor = 145000;
   const refundedMinor = 50000;
@@ -755,83 +806,255 @@ export default function LandingPage() {
       </header>
 
       <main className="relative z-10 flex-1">
-        {/* SECTION 1 & 2: Editorial Hero + Layered Financial Control Room */}
-        <section id="control-room" className="scroll-mt-14 relative border-b border-fin-border overflow-hidden">
+        {/* SECTION 1: Swiss-Editorial Asymmetric Hero */}
+        <section
+          id="control-room"
+          className="scroll-mt-14 relative border-b border-fin-border overflow-hidden"
+        >
           <div
             ref={ambientMeshRef}
             aria-hidden="true"
-            className="hero-ambient-mesh scroll-parallax-layer pointer-events-none absolute inset-x-0 top-0 h-[560px]"
+            className="hero-ambient-mesh scroll-parallax-layer pointer-events-none absolute inset-x-0 top-0 h-[600px]"
           />
 
-          <div className="relative mx-auto max-w-6xl px-4 pt-12 pb-16 sm:px-6 sm:pt-16 sm:pb-20 lg:px-8 lg:pt-20 lg:pb-24">
-            {/* Editorial Hero Header */}
-            <div className="mx-auto max-w-3xl text-center space-y-5">
-              <div className="hero-enter inline-flex items-center gap-2 rounded-full border border-fin-border bg-fin-card/90 px-3 py-1 font-mono text-[11px] font-medium text-fin-secondary shadow-xs">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#6366F1]" />
-                Financial Control Room · Razorpay + Double-Entry Ledger
+          <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            {/* Upper Asymmetric Split Grid */}
+            <div className="grid gap-10 pt-10 pb-12 sm:pt-14 sm:pb-14 lg:grid-cols-12 lg:items-center lg:gap-10 lg:pt-16 lg:pb-16">
+              {/* Left Column: Bold Editorial Statement */}
+              <div className="lg:col-span-7 flex flex-col justify-between">
+                <div className="space-y-6">
+                  <div className="hero-enter flex items-center gap-3 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-fin-muted">
+                    <span className="inline-flex h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_0_4px_rgba(16,185,129,0.16)]" />
+                    <span>00 / Event-Driven Payment &amp; Ledger Engine</span>
+                  </div>
+
+                  <h1 className="hero-enter stagger-1 text-[2.45rem] font-semibold tracking-[-0.04em] leading-[1.02] text-fin-primary sm:text-[3.5rem] lg:text-[4.15rem]">
+                    Every rupee in.
+                    <br />
+                    Every entry out.
+                    <br />
+                    <span className="text-[#4338CA] dark:text-[#818CF8]">
+                      Provably balanced.
+                    </span>
+                  </h1>
+
+                  <p className="hero-enter stagger-2 max-w-xl text-sm leading-relaxed text-fin-secondary sm:text-[15.5px]">
+                    Financial infrastructure built for correctness first. Collect INR payments
+                    through hosted Razorpay checkout, block over-refunds atomically, and record
+                    every movement inside an immutable double-entry ledger.
+                  </p>
+
+                  <div className="hero-enter stagger-3 flex flex-col gap-3 pt-1 sm:flex-row sm:items-center">
+                    <Link
+                      to={consolePath}
+                      className={buttonClassName({
+                        variant: "primary",
+                        size: "lg",
+                        className: "group w-full sm:w-auto",
+                      })}
+                    >
+                      {consoleLabel}
+                      <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" />
+                    </Link>
+                    <Link
+                      to="/docs"
+                      className={buttonClassName({
+                        variant: "secondary",
+                        size: "lg",
+                        className: "w-full sm:w-auto",
+                      })}
+                    >
+                      <Code2 className="h-4 w-4" />
+                      API Reference
+                    </Link>
+                  </div>
+                </div>
+
+                {/* Architectural Guarantee Strip */}
+                <div className="hero-enter stagger-4 mt-10 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-fin-border pt-6 sm:grid-cols-4">
+                  {[
+                    { code: "01", label: "Idempotent", sub: "Safe API retries" },
+                    { code: "02", label: "HMAC-SHA256", sub: "Signed webhooks" },
+                    { code: "03", label: "Append-Only", sub: "Zero overwrites" },
+                    { code: "04", label: "Outbox Sync", sub: "Auto recovery" },
+                  ].map((item) => (
+                    <div key={item.code} className="space-y-1">
+                      <p className="font-mono text-[10px] font-medium text-[#4338CA] dark:text-[#818CF8]">
+                        {item.code}
+                      </p>
+                      <p className="text-xs font-semibold text-fin-primary">{item.label}</p>
+                      <p className="text-[11px] text-fin-muted">{item.sub}</p>
+                    </div>
+                  ))}
+                </div>
               </div>
 
-              <h1 className="hero-enter stagger-1 text-3xl font-semibold tracking-[-0.035em] leading-[1.06] text-fin-primary sm:text-5xl lg:text-[3.35rem]">
-                Every payment. Every ledger entry.{" "}
-                <span className="text-[#4338CA] dark:text-[#818CF8]">Accounted for.</span>
-              </h1>
+              {/* Right Column: Interactive Double-Entry Proof Ticket */}
+              <div className="hero-enter stagger-2 relative lg:col-span-5">
+                {/* Architectural Corner Hairlines */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-2 -left-2 hidden h-4 w-4 border-t-2 border-l-2 border-[#4338CA]/60 dark:border-[#818CF8]/60 sm:block"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-2 -bottom-2 hidden h-4 w-4 border-r-2 border-b-2 border-[#4338CA]/60 dark:border-[#818CF8]/60 sm:block"
+                />
 
-              <p className="hero-enter stagger-2 mx-auto max-w-2xl text-sm leading-relaxed text-fin-secondary sm:text-base">
-                The financial infrastructure behind every successful transaction. Collect INR
-                payments via hosted checkout, enforce atomic refund limits, and reconcile every
-                credit and debit in an immutable double-entry ledger.
-              </p>
+                <div className="overflow-hidden rounded-2xl border border-fin-border bg-fin-card shadow-[0_24px_60px_-18px_rgba(15,23,42,0.16),0_0_0_1px_rgba(67,56,202,0.06)] dark:shadow-[0_28px_70px_-18px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(255,255,255,0.06)]">
+                  {/* Deep Institutional Indigo Header */}
+                  <div className="relative overflow-hidden bg-gradient-to-br from-[#11132A] via-[#1E1B4B] to-[#3730A3] px-5 pt-5 pb-4 text-white">
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -top-12 -right-12 h-36 w-36 rounded-full bg-indigo-400/20 blur-2xl"
+                    />
+                    <div className="relative flex items-center justify-between gap-2">
+                      <span className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-indigo-200">
+                        Proof of Balance · Live Sim
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-medium text-emerald-300">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                        Balanced
+                      </span>
+                    </div>
 
-              <div className="hero-enter stagger-3 flex flex-col items-center justify-center gap-3 pt-1 sm:flex-row">
-                <Link
-                  to={consolePath}
-                  className={buttonClassName({
-                    variant: "primary",
-                    size: "lg",
-                    className: "group w-full sm:w-auto",
-                  })}
-                >
-                  {consoleLabel}
-                  <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" />
-                </Link>
-                <Link
-                  to="/docs"
-                  className={buttonClassName({
-                    variant: "secondary",
-                    size: "lg",
-                    className: "w-full sm:w-auto",
-                  })}
-                >
-                  <Code2 className="h-4 w-4" />
-                  API Reference
-                </Link>
-              </div>
+                    <div className="relative mt-4 flex items-baseline justify-between gap-3">
+                      <div>
+                        <p className="font-mono text-[10.5px] uppercase tracking-wider text-indigo-200/80">
+                          Net Ledger Balance
+                        </p>
+                        <p className="mt-1 font-mono text-2xl font-semibold tracking-tight text-white sm:text-[1.7rem]">
+                          <AnimatedMoney minor={heroScenario.netMinor} />
+                        </p>
+                      </div>
+                      <div className="text-right font-mono text-[10.5px] text-indigo-200/90">
+                        <p>
+                          CR <AnimatedMoney minor={heroScenario.creditsMinor} sign="+" />
+                        </p>
+                        <p className="mt-0.5">
+                          DR <AnimatedMoney minor={heroScenario.debitsMinor} sign="-" />
+                        </p>
+                      </div>
+                    </div>
 
-              <div className="hero-enter stagger-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 pt-2 font-mono text-[11px] text-fin-muted">
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="h-1 w-1 rounded-full bg-[#10B981]" />
-                  Idempotent REST API
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="h-1 w-1 rounded-full bg-[#6366F1]" />
-                  HMAC-SHA256 Verified
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="h-1 w-1 rounded-full bg-[#6366F1]" />
-                  Append-Only Ledger
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="h-1 w-1 rounded-full bg-[#10B981]" />
-                  Outbox Reconciliation
-                </span>
+                    {/* Interactive Event Switcher */}
+                    <div
+                      role="tablist"
+                      aria-label="Simulate ledger event"
+                      className="relative mt-4 grid grid-cols-3 gap-1 rounded-lg border border-white/15 bg-black/20 p-1"
+                    >
+                      {HERO_SCENARIOS.map((s) => {
+                        const active = s.id === heroScenario.id;
+                        return (
+                          <button
+                            key={s.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={active}
+                            onClick={() => setHeroScenarioId(s.id)}
+                            className={`min-h-[34px] rounded-md px-2 py-1 font-mono text-[11px] font-medium transition-all ${
+                              active
+                                ? "bg-white text-[#1E1B4B] shadow-sm"
+                                : "text-indigo-100/80 hover:bg-white/10 hover:text-white"
+                            }`}
+                          >
+                            {s.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Journal Lines */}
+                  <div className="p-5 space-y-4">
+                    <div className="flex items-center justify-between gap-2 font-mono text-[10.5px] text-fin-muted">
+                      <span className="truncate font-medium text-[#4338CA] dark:text-[#818CF8]">
+                        {heroScenario.event}
+                      </span>
+                      <span className="shrink-0">{heroScenario.idempotencyKey}</span>
+                    </div>
+
+                    <div className="divide-y divide-fin-border rounded-xl border border-fin-border bg-fin-inset/45">
+                      {heroScenario.entries.map((entry, idx) => (
+                        <div
+                          key={`${heroScenario.id}-${idx}`}
+                          className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-xs"
+                        >
+                          <div className="flex min-w-0 items-center gap-2.5">
+                            <span
+                              className={`grid h-6 w-7 shrink-0 place-items-center rounded font-mono text-[10px] font-semibold ${
+                                entry.type === "CREDIT"
+                                  ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-[#10B981]"
+                                  : entry.type === "DEBIT"
+                                    ? "bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-[#FB7185]"
+                                    : "bg-indigo-50 text-[#4338CA] dark:bg-[#6366F1]/15 dark:text-[#818CF8]"
+                              }`}
+                            >
+                              {entry.code}
+                            </span>
+                            <span className="truncate font-medium text-fin-primary">
+                              {entry.account}
+                            </span>
+                          </div>
+                          <span
+                            className={`shrink-0 font-mono font-semibold ${
+                              entry.type === "CREDIT"
+                                ? "text-emerald-700 dark:text-[#10B981]"
+                                : entry.type === "DEBIT"
+                                  ? "text-rose-600 dark:text-[#FB7185]"
+                                  : "text-fin-primary"
+                            }`}
+                          >
+                            <MoneyDisplay
+                              minor={entry.amount}
+                              sign={
+                                entry.type === "CREDIT"
+                                  ? "+"
+                                  : entry.type === "DEBIT"
+                                    ? "-"
+                                    : ""
+                              }
+                            />
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+
+                    <p className="text-[12px] leading-relaxed text-fin-secondary">
+                      {heroScenario.note}
+                    </p>
+
+                    <div className="flex items-center justify-between gap-2 border-t border-fin-border pt-3 font-mono text-[10.5px] text-fin-muted">
+                      <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-[#10B981]">
+                        <ShieldCheck className="h-3.5 w-3.5" />
+                        HMAC-SHA256 Verified
+                      </span>
+                      <span>Drift: ₹0.00</span>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
 
-            {/* Centerpiece: Layered, Theme-Adaptive Financial Control Room */}
-            <div className="hero-enter stagger-3 relative mt-10 sm:mt-12">
+            {/* Architectural Control Room Showcase (Anchored Below the Split Hero) */}
+            <div className="hero-enter stagger-3 relative border-t border-fin-border pt-10 pb-14 sm:pt-12 sm:pb-16 lg:pb-20">
+              <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <p className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#4338CA] dark:text-[#818CF8]">
+                    Interactive Workspace Preview
+                  </p>
+                  <p className="mt-1 text-sm font-medium text-fin-secondary">
+                    Switch between the live payment stream and append-only ledger journal.
+                  </p>
+                </div>
+                <span className="font-mono text-[11px] text-fin-muted">
+                  Sample Dataset · INR Paise Precision
+                </span>
+              </div>
+
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -inset-6 -z-10 rounded-3xl hero-radial-glow opacity-90"
+                className="pointer-events-none absolute -inset-6 -z-10 rounded-3xl hero-radial-glow opacity-75"
               />
 
               <div
@@ -1144,7 +1367,7 @@ export default function LandingPage() {
               <div
                 ref={floatingPillRef}
                 aria-hidden="true"
-                className="scroll-parallax-layer hidden lg:flex items-center gap-2.5 rounded-xl border border-fin-border bg-fin-card px-3.5 py-2 text-xs text-fin-secondary shadow-lg absolute -bottom-4 right-6"
+                className="scroll-parallax-layer hidden lg:flex items-center gap-2.5 rounded-xl border border-fin-border bg-fin-card px-3.5 py-2 text-xs text-fin-secondary shadow-lg absolute bottom-12 right-6"
               >
                 <span className="grid h-6 w-6 place-items-center rounded-md bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-[#10B981]">
                   <ShieldCheck className="h-3.5 w-3.5" />
