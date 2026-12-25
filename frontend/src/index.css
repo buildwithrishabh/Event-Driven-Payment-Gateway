@@ -407,83 +407,43 @@
   }
 
   .hero-enter {
-    animation: fade-up 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    opacity: 1;
   }
 
-  /* Hero headline line-by-line masked reveal */
+  /* Hero headline line layout (static, no animation) */
   .hero-line-mask {
     display: block;
-    overflow: hidden;
     padding-bottom: 0.08em;
     margin-bottom: -0.08em;
   }
 
   .hero-line-inner {
     display: inline-block;
-    animation: hero-line-rise 720ms cubic-bezier(0.16, 1, 0.3, 1) both;
-    will-change: transform, opacity;
   }
 
-  .hero-line-delay-1 {
-    animation-delay: 60ms;
-  }
-  .hero-line-delay-2 {
-    animation-delay: 170ms;
-  }
-  .hero-line-delay-3 {
-    animation-delay: 280ms;
-  }
-
-  @keyframes hero-line-rise {
-    0% {
-      opacity: 0;
-      transform: translate3d(0, 108%, 0);
-    }
-    100% {
-      opacity: 1;
-      transform: translate3d(0, 0, 0);
-    }
-  }
-
-  /* Refined moving gradient accent on hero focal phrase */
+  /* Refined static gradient accent on hero focal phrase */
   .hero-heading-accent {
     background-image: linear-gradient(
       110deg,
       #312e81 0%,
-      #4338ca 28%,
-      #059669 52%,
-      #4338ca 76%,
-      #312e81 100%
+      #4338ca 35%,
+      #059669 100%
     );
-    background-size: 240% auto;
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    animation: hero-gradient-shift 8s ease-in-out infinite;
   }
 
   .dark .hero-heading-accent {
     background-image: linear-gradient(
       110deg,
       #818cf8 0%,
-      #c7d2fe 28%,
-      #34d399 52%,
-      #818cf8 76%,
-      #6366f1 100%
+      #c7d2fe 40%,
+      #34d399 100%
     );
   }
 
-  @keyframes hero-gradient-shift {
-    0%,
-    100% {
-      background-position: 0% 50%;
-    }
-    50% {
-      background-position: 100% 50%;
-    }
-  }
-
-  /* Subtle precision underline sweep under focal phrase */
+  /* Subtle precision underline under focal phrase */
   .hero-underline-wrap {
     position: relative;
     display: inline-block;
@@ -498,63 +458,12 @@
     height: 3px;
     border-radius: 9999px;
     background: linear-gradient(90deg, #4338ca 0%, #6366f1 60%, #10b981 100%);
-    transform-origin: left center;
-    transform: scaleX(0);
     opacity: 0.7;
-    animation: hero-underline-draw 780ms cubic-bezier(0.16, 1, 0.3, 1) 520ms forwards;
   }
 
-  @keyframes hero-underline-draw {
-    to {
-      transform: scaleX(1);
-    }
-  }
-
-  /* Staggered card reveal driven by parent .reveal-visible */
+  /* Static child cards (no reveal animation) */
   .reveal-child {
-    opacity: 0;
-    transform: translate3d(0, 22px, 0);
-    transition:
-      opacity 560ms cubic-bezier(0.16, 1, 0.3, 1),
-      transform 560ms cubic-bezier(0.16, 1, 0.3, 1);
-    will-change: transform, opacity;
-  }
-
-  .reveal-visible .reveal-child {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
-    will-change: auto;
-  }
-
-  .reveal-visible .reveal-child-1 {
-    transition-delay: 60ms;
-  }
-  .reveal-visible .reveal-child-2 {
-    transition-delay: 140ms;
-  }
-  .reveal-visible .reveal-child-3 {
-    transition-delay: 220ms;
-  }
-  .reveal-visible .reveal-child-4 {
-    transition-delay: 300ms;
-  }
-
-  /* Continuous scroll-linked hero layers (desktop only) */
-  @media (min-width: 768px) {
-    .hero-scroll-left {
-      transform: translate3d(0, var(--hero-left-y, 0px), 0);
-      opacity: var(--hero-left-opacity, 1);
-      will-change: transform, opacity;
-    }
-
-    .hero-scroll-card {
-      transform: perspective(1100px)
-        translate3d(0, var(--hero-card-y, 0px), 0)
-        rotateX(var(--hero-card-tilt, 0deg))
-        scale(var(--hero-card-scale, 1));
-      transform-origin: center top;
-      will-change: transform;
-    }
   }
 
   .hover-lift {

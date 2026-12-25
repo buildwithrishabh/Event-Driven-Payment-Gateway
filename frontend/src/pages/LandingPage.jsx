@@ -425,8 +425,6 @@ export default function LandingPage() {
 
   const progressBarRef = useRef(null);
   const ambientMeshRef = useRef(null);
-  const heroLeftRef = useRef(null);
-  const heroCardRef = useRef(null);
   const checkoutFrameRef = useRef(null);
   const pillarRefs = useRef([]);
 
@@ -453,26 +451,8 @@ export default function LandingPage() {
 
       if (window.innerWidth < 768) return;
 
-      // Continuous scroll-linked hero depth (desktop, zero React re-renders)
-      const heroProgress = Math.min(1, Math.max(0, scrollY / 560));
-      if (heroLeftRef.current) {
-        const leftShift = heroProgress * 32;
-        const leftOpacity = Math.max(0.45, 1 - heroProgress * 0.48);
-        heroLeftRef.current.style.setProperty("--hero-left-y", `${leftShift.toFixed(1)}px`);
-        heroLeftRef.current.style.setProperty("--hero-left-opacity", `${leftOpacity.toFixed(3)}`);
-      }
-
-      if (heroCardRef.current) {
-        const cardShift = heroProgress * -26;
-        const cardTilt = heroProgress * 4.5;
-        const cardScale = 1 - heroProgress * 0.025;
-        heroCardRef.current.style.setProperty("--hero-card-y", `${cardShift.toFixed(1)}px`);
-        heroCardRef.current.style.setProperty("--hero-card-tilt", `${cardTilt.toFixed(2)}deg`);
-        heroCardRef.current.style.setProperty("--hero-card-scale", `${cardScale.toFixed(3)}`);
-      }
-
       if (ambientMeshRef.current) {
-        const meshShift = Math.min(64, scrollY * 0.16);
+        const meshShift = Math.min(48, scrollY * 0.12);
         ambientMeshRef.current.style.setProperty("--layer-y", `${meshShift.toFixed(1)}px`);
       }
 
@@ -713,7 +693,7 @@ export default function LandingPage() {
             {/* Upper Asymmetric Split Grid */}
             <div className="grid gap-10 pt-10 pb-12 sm:pt-14 sm:pb-14 lg:grid-cols-12 lg:items-center lg:gap-10 lg:pt-16 lg:pb-16">
               {/* Left Column: Bold Editorial Statement */}
-              <div ref={heroLeftRef} className="hero-scroll-left lg:col-span-7 flex flex-col justify-between">
+              <div className="lg:col-span-7 flex flex-col justify-between">
                 <div className="space-y-6">
                   <div className="hero-enter flex items-center gap-3 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-fin-muted">
                     <span className="inline-flex h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_0_4px_rgba(16,185,129,0.16)]" />
@@ -722,17 +702,17 @@ export default function LandingPage() {
 
                   <h1 className="text-[2.65rem] font-semibold tracking-[-0.045em] leading-[1.03] text-fin-primary sm:text-[3.75rem] lg:text-[4.45rem]">
                     <span className="hero-line-mask">
-                      <span className="hero-line-inner hero-line-delay-1">
+                      <span className="hero-line-inner">
                         Move every rupee.
                       </span>
                     </span>
                     <span className="hero-line-mask">
-                      <span className="hero-line-inner hero-line-delay-2">
+                      <span className="hero-line-inner">
                         Prove every entry.
                       </span>
                     </span>
                     <span className="hero-line-mask">
-                      <span className="hero-line-inner hero-line-delay-3 hero-underline-wrap">
+                      <span className="hero-line-inner hero-underline-wrap">
                         <span className="hero-heading-accent">Zero ledger drift.</span>
                       </span>
                     </span>
@@ -790,7 +770,7 @@ export default function LandingPage() {
               </div>
 
               {/* Right Column: Interactive Double-Entry Proof Ticket */}
-              <div ref={heroCardRef} className="hero-enter stagger-2 hero-scroll-card relative lg:col-span-5">
+              <div className="hero-enter stagger-2 relative lg:col-span-5">
                 {/* Architectural Corner Hairlines */}
                 <div
                   aria-hidden="true"
