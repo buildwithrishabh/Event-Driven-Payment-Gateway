@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  ArrowDownLeft,
   ArrowRight,
-  ArrowUpRight,
   Check,
   CheckCircle2,
   Code2,
@@ -66,82 +64,6 @@ const WORKFLOW_STEPS = [
       "Credits, platform fees, settlements, and partial or full refunds are posted atomically so your balance is always mathematically provable.",
     event: "ledger.reconciled",
     meta: "Σ Credits ₹3,949.00 − Σ Debits ₹500.00 = ₹3,449.00",
-  },
-];
-
-const SAMPLE_PAYMENTS = [
-  {
-    id: "pay_67114686",
-    orderId: "order_Q9mK4xLp29v",
-    customerName: "Arjun Mehta",
-    handle: "arjun.mehta@okicici",
-    method: "UPI · GPay",
-    utr: "UTR 431908271645",
-    amount: 249900,
-    fee: 4998,
-    status: "SUCCEEDED",
-    time: "10:42 AM IST",
-    ledgerPostings: [
-      { type: "CREDIT", label: "Payment capture", amount: 249900 },
-      { type: "DEBIT", label: "Platform fee (2.00%)", amount: 4998 },
-    ],
-  },
-  {
-    id: "pay_67114592",
-    orderId: "order_Q9mK1zRt84m",
-    customerName: "Priya Nair",
-    handle: "priya.nair@ybl",
-    method: "UPI · PhonePe",
-    utr: "Awaiting bank confirmation",
-    amount: 89900,
-    fee: 0,
-    status: "PROCESSING",
-    time: "10:35 AM IST",
-    ledgerPostings: [{ type: "PENDING", label: "Outbox worker polling", amount: 89900 }],
-  },
-  {
-    id: "pay_67114410",
-    orderId: "order_Q9mJ7pNw02c",
-    customerName: "Rohan Kapoor",
-    handle: "rohan.kapoor@hdfcbank",
-    method: "Card · •••• 4821",
-    utr: "UTR 431907910382",
-    amount: 145000,
-    fee: 2900,
-    refundedAmount: 50000,
-    status: "SUCCEEDED",
-    time: "09:18 AM IST",
-    ledgerPostings: [
-      { type: "CREDIT", label: "Payment capture", amount: 145000 },
-      { type: "DEBIT", label: "Partial refund", amount: 50000 },
-    ],
-  },
-];
-
-const SAMPLE_LEDGER = [
-  {
-    id: "led_99184a",
-    ref: "order_Q9mK4xLp29v",
-    description: "Payment settled · arjun.mehta@okicici",
-    type: "CREDIT",
-    amount: 249900,
-    time: "10:42 AM IST",
-  },
-  {
-    id: "led_99173c",
-    ref: "rfnd_P4nT8wQs11k",
-    description: "Partial refund · UTR 431908112904",
-    type: "DEBIT",
-    amount: 50000,
-    time: "09:45 AM IST",
-  },
-  {
-    id: "led_99161b",
-    ref: "order_Q9mJ7pNw02c",
-    description: "Payment settled · rohan.kapoor@hdfcbank",
-    type: "CREDIT",
-    amount: 145000,
-    time: "09:18 AM IST",
   },
 ];
 
@@ -410,8 +332,6 @@ function AnimatedMoney({ minor, sign = "", className = "" }) {
   return <MoneyDisplay minor={displayMinor} sign={sign} className={className} />;
 }
 
-const SAMPLE_VOLUME_BARS = [42, 58, 51, 76, 68, 92, 84];
-
 const HERO_SCENARIOS = [
   {
     id: "capture",
@@ -460,31 +380,6 @@ const HERO_SCENARIOS = [
   },
 ];
 
-function StatusPill({ status }) {
-  const styles = {
-    SUCCEEDED:
-      "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/15 dark:text-[#10B981]",
-    PROCESSING:
-      "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/25 dark:bg-amber-500/15 dark:text-[#FBBF24]",
-    FAILED:
-      "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/25 dark:bg-rose-500/15 dark:text-[#FB7185]",
-  };
-  const labels = {
-    SUCCEEDED: "Settled",
-    PROCESSING: "Processing",
-    FAILED: "Failed",
-  };
-  return (
-    <span
-      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10.5px] font-medium ${
-        styles[status] || "border-white/10 bg-white/5 text-slate-300"
-      }`}
-    >
-      {labels[status] || status}
-    </span>
-  );
-}
-
 function useScrollReveal() {
   const ref = useRef(null);
   const [visible, setVisible] = useState(false);
@@ -515,8 +410,6 @@ export default function LandingPage() {
   const { isConnected } = useAuth();
   const { isDark, toggleTheme } = useTheme();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [previewTab, setPreviewTab] = useState("payments");
-  const [selectedSampleId, setSelectedSampleId] = useState(SAMPLE_PAYMENTS[0].id);
   const [activeWorkflowIdx, setActiveWorkflowIdx] = useState(0);
   const [checkoutMethod, setCheckoutMethod] = useState("upi");
   const [activePillarId, setActivePillarId] = useState(CORRECTNESS_PILLARS[0].id);
@@ -532,8 +425,6 @@ export default function LandingPage() {
 
   const progressBarRef = useRef(null);
   const ambientMeshRef = useRef(null);
-  const heroFrameRef = useRef(null);
-  const floatingPillRef = useRef(null);
   const checkoutFrameRef = useRef(null);
   const pillarRefs = useRef([]);
 
@@ -560,23 +451,9 @@ export default function LandingPage() {
 
       if (window.innerWidth < 768) return;
 
-      // Hero Control Room subtle 3D settle (2.2deg -> 0deg over first 420px)
-      const heroT = Math.min(1, Math.max(0, scrollY / 420));
-      if (heroFrameRef.current) {
-        const tilt = (1 - heroT) * 2.2;
-        const shift = Math.min(18, scrollY * 0.035);
-        heroFrameRef.current.style.setProperty("--tilt-x", `${tilt.toFixed(2)}deg`);
-        heroFrameRef.current.style.setProperty("--parallax-y", `${-shift.toFixed(1)}px`);
-      }
-
       if (ambientMeshRef.current) {
         const meshShift = Math.min(48, scrollY * 0.12);
         ambientMeshRef.current.style.setProperty("--layer-y", `${meshShift.toFixed(1)}px`);
-      }
-
-      if (floatingPillRef.current) {
-        const pillShift = Math.min(26, scrollY * 0.06);
-        floatingPillRef.current.style.setProperty("--layer-y", `${-pillShift.toFixed(1)}px`);
       }
 
       if (checkoutFrameRef.current) {
@@ -626,13 +503,8 @@ export default function LandingPage() {
   const activePillar =
     CORRECTNESS_PILLARS.find((p) => p.id === activePillarId) || CORRECTNESS_PILLARS[0];
 
-  const netSettledMinor = 344900;
-  const grossCreditsMinor = 394900;
-
   const consolePath = isConnected ? "/" : "/connect";
   const consoleLabel = isConnected ? "Open Console" : "Connect Store";
-  const selectedSample =
-    SAMPLE_PAYMENTS.find((p) => p.id === selectedSampleId) || SAMPLE_PAYMENTS[0];
   const activeStep = WORKFLOW_STEPS[activeWorkflowIdx];
   const heroScenario =
     HERO_SCENARIOS.find((s) => s.id === heroScenarioId) || HERO_SCENARIOS[0];
@@ -1032,349 +904,6 @@ export default function LandingPage() {
                       <span>Drift: ₹0.00</span>
                     </div>
                   </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Architectural Control Room Showcase (Anchored Below the Split Hero) */}
-            <div className="hero-enter stagger-3 relative border-t border-fin-border pt-10 pb-14 sm:pt-12 sm:pb-16 lg:pb-20">
-              <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-                <div>
-                  <p className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#4338CA] dark:text-[#818CF8]">
-                    Interactive Workspace Preview
-                  </p>
-                  <p className="mt-1 text-sm font-medium text-fin-secondary">
-                    Switch between the live payment stream and append-only ledger journal.
-                  </p>
-                </div>
-                <span className="font-mono text-[11px] text-fin-muted">
-                  Sample Dataset · INR Paise Precision
-                </span>
-              </div>
-
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -inset-6 -z-10 rounded-3xl hero-radial-glow opacity-75"
-              />
-
-              <div
-                ref={heroFrameRef}
-                className="scroll-3d-frame rounded-2xl border border-fin-border bg-fin-chrome p-3 shadow-[0_20px_50px_-14px_rgba(15,23,42,0.12),0_0_0_1px_rgba(67,56,202,0.06)] transition-[box-shadow] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] dark:shadow-[0_26px_60px_-15px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.06)] sm:p-4 lg:hover:shadow-[0_28px_64px_-14px_rgba(67,56,202,0.18)]"
-              >
-                {/* Workspace Header Bar */}
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-fin-border bg-fin-card px-3.5 py-2.5 sm:px-4">
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-[#4338CA]/25 bg-[#EEF2FF] font-mono text-xs font-semibold text-[#4338CA] dark:border-[#6366F1]/35 dark:bg-[#1E253B] dark:text-[#818CF8]">
-                      K
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="truncate text-xs font-semibold text-fin-primary sm:text-sm">
-                          Kaveri Specialty Coffee
-                        </span>
-                        <span className="hidden sm:inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-mono text-[10px] font-medium text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-[#10B981]">
-                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 dark:bg-[#10B981]" />
-                          Illustrative Preview
-                        </span>
-                      </div>
-                      <p className="truncate font-mono text-[11px] text-fin-muted">
-                        INR Control Room · Balance = Σ Credits − Σ Debits
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Interactive View Switcher */}
-                  <div
-                    role="tablist"
-                    aria-label="Control Room View"
-                    className="flex items-center gap-1 rounded-lg border border-fin-border bg-fin-inset p-1"
-                  >
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={previewTab === "payments"}
-                      onClick={() => setPreviewTab("payments")}
-                      className={`min-h-[34px] rounded-md px-3 py-1 text-xs font-medium transition-all ${
-                        previewTab === "payments"
-                          ? "border border-[#4338CA]/25 bg-fin-card text-fin-primary shadow-xs dark:border-[#6366F1]/35 dark:bg-fin-navActive"
-                          : "border border-transparent text-fin-secondary hover:text-fin-primary"
-                      }`}
-                    >
-                      Live Stream
-                    </button>
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={previewTab === "ledger"}
-                      onClick={() => setPreviewTab("ledger")}
-                      className={`min-h-[34px] rounded-md px-3 py-1 text-xs font-medium transition-all ${
-                        previewTab === "ledger"
-                          ? "border border-[#4338CA]/25 bg-fin-card text-fin-primary shadow-xs dark:border-[#6366F1]/35 dark:bg-fin-navActive"
-                          : "border border-transparent text-fin-secondary hover:text-fin-primary"
-                      }`}
-                    >
-                      Ledger Journal
-                    </button>
-                  </div>
-                </div>
-
-                {/* Top Layer: 4 Separated Metric Tiles */}
-                <div className="mt-3 grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
-                  {/* Featured Net Settled Card (ClearLedger Signature Indigo) */}
-                  <div className="relative overflow-hidden rounded-xl border border-[#4338CA]/75 bg-gradient-to-br from-[#1E1B4B] via-[#312E81] to-[#4338CA] px-3.5 py-3 text-white shadow-[0_8px_22px_-8px_rgba(67,56,202,0.45)] sm:px-4 sm:py-3.5">
-                    <p className="text-[11px] font-medium text-indigo-200">Net Settled (Sample)</p>
-                    <p className="mt-1 font-mono text-base font-semibold tracking-tight text-white sm:text-lg">
-                      <AnimatedMoney
-                        minor={
-                          selectedSample.status === "SUCCEEDED"
-                            ? netSettledMinor
-                            : netSettledMinor - 89900
-                        }
-                      />
-                    </p>
-                  </div>
-
-                  <div className="rounded-xl border border-fin-border bg-fin-card px-3.5 py-3 shadow-2xs sm:px-4 sm:py-3.5">
-                    <p className="text-[11px] font-medium text-fin-muted">Gross Credits</p>
-                    <p className="mt-1 font-mono text-base font-semibold tracking-tight text-emerald-700 dark:text-[#10B981] sm:text-lg">
-                      <AnimatedMoney minor={grossCreditsMinor} sign="+" />
-                    </p>
-                  </div>
-
-                  <div className="rounded-xl border border-fin-border bg-fin-card px-3.5 py-3 shadow-2xs sm:px-4 sm:py-3.5">
-                    <p className="text-[11px] font-medium text-fin-muted">Selected Amount</p>
-                    <p className="mt-1 font-mono text-base font-semibold tracking-tight text-[#4338CA] dark:text-[#818CF8] sm:text-lg">
-                      <AnimatedMoney minor={selectedSample.amount} />
-                    </p>
-                  </div>
-
-                  <div className="rounded-xl border border-fin-border bg-fin-card px-3.5 py-3 shadow-2xs sm:px-4 sm:py-3.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-[11px] font-medium text-fin-muted">7D Activity</p>
-                      <span className="font-mono text-[10px] font-medium text-emerald-700 dark:text-[#10B981]">
-                        Balanced
-                      </span>
-                    </div>
-                    <div className="mt-2 flex h-5 items-end gap-1" aria-hidden="true">
-                      {SAMPLE_VOLUME_BARS.map((h, i) => (
-                        <span
-                          key={i}
-                          className={`flex-1 rounded-t-sm transition-all duration-300 ${
-                            i === SAMPLE_VOLUME_BARS.length - 1
-                              ? "bg-[#4338CA] dark:bg-[#6366F1]"
-                              : "bg-[#4338CA]/30 dark:bg-[#6366F1]/40"
-                          }`}
-                          style={{ height: `${h}%` }}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Lower Layer: Two Distinct Elevated Panels (Stream + Live Inspector) */}
-                <div className="mt-3 grid gap-3 lg:grid-cols-12">
-                  {/* Left / Center Stream Card (7 cols) */}
-                  <div className="min-w-0 overflow-hidden rounded-xl border border-fin-border bg-fin-card shadow-2xs lg:col-span-7">
-                    {previewTab === "payments" ? (
-                      <div>
-                        <div className="flex items-center justify-between border-b border-fin-border bg-fin-inset/60 px-4 py-2 font-mono text-[10.5px] uppercase tracking-wider text-fin-muted">
-                          <span>Select transaction to inspect</span>
-                          <span>Amount</span>
-                        </div>
-                        <div className="divide-y divide-fin-border">
-                          {SAMPLE_PAYMENTS.map((row) => {
-                            const isSelected = row.id === selectedSample.id;
-                            return (
-                              <button
-                                key={row.id}
-                                type="button"
-                                onClick={() => setSelectedSampleId(row.id)}
-                                className={`flex min-h-[56px] w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors ${
-                                  isSelected
-                                    ? "border-l-2 border-l-[#4338CA] bg-[#EEF2FF]/70 dark:border-l-[#6366F1] dark:bg-[#6366F1]/[0.1]"
-                                    : "border-l-2 border-l-transparent hover:bg-fin-inset/60"
-                                }`}
-                              >
-                                <div className="min-w-0">
-                                  <div className="flex flex-wrap items-center gap-2">
-                                    <span className="truncate text-xs font-semibold text-fin-primary sm:text-sm">
-                                      {row.customerName}
-                                    </span>
-                                    <StatusPill status={row.status} />
-                                  </div>
-                                  <p className="mt-1 truncate font-mono text-[11px] text-fin-muted">
-                                    {row.handle} · {row.method}
-                                  </p>
-                                </div>
-                                <div className="shrink-0 text-right">
-                                  <p className="font-mono text-xs font-semibold text-fin-primary sm:text-sm">
-                                    <MoneyDisplay minor={row.amount} />
-                                  </p>
-                                  <p className="mt-1 font-mono text-[10.5px] text-fin-muted">
-                                    {row.time}
-                                  </p>
-                                </div>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    ) : (
-                      <div>
-                        <div className="flex items-center justify-between border-b border-fin-border bg-fin-inset/60 px-4 py-2 font-mono text-[10.5px] uppercase tracking-wider text-fin-muted">
-                          <span>Append-Only Journal</span>
-                          <span>Delta</span>
-                        </div>
-                        <div className="divide-y divide-fin-border">
-                          {SAMPLE_LEDGER.map((entry) => {
-                            const isCredit = entry.type === "CREDIT";
-                            return (
-                              <div
-                                key={entry.id}
-                                className="flex min-h-[56px] items-center justify-between gap-3 px-4 py-3"
-                              >
-                                <div className="min-w-0">
-                                  <div className="flex items-center gap-2">
-                                    <span
-                                      className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-mono text-[10px] font-medium ${
-                                        isCredit
-                                          ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-[#10B981]"
-                                          : "bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-[#FB7185]"
-                                      }`}
-                                    >
-                                      {isCredit ? (
-                                        <ArrowDownLeft className="h-3 w-3" />
-                                      ) : (
-                                        <ArrowUpRight className="h-3 w-3" />
-                                      )}
-                                      {entry.type}
-                                    </span>
-                                    <span className="truncate font-mono text-xs font-medium text-fin-primary">
-                                      {entry.ref}
-                                    </span>
-                                  </div>
-                                  <p className="mt-1 truncate text-[11px] text-fin-muted">
-                                    {entry.description}
-                                  </p>
-                                </div>
-                                <div className="shrink-0 text-right">
-                                  <p
-                                    className={`font-mono text-xs font-semibold sm:text-sm ${
-                                      isCredit
-                                        ? "text-emerald-700 dark:text-[#10B981]"
-                                        : "text-rose-600 dark:text-[#FB7185]"
-                                    }`}
-                                  >
-                                    <MoneyDisplay
-                                      minor={entry.amount}
-                                      sign={isCredit ? "+" : "-"}
-                                    />
-                                  </p>
-                                  <p className="mt-1 font-mono text-[10.5px] text-fin-muted">
-                                    {entry.time}
-                                  </p>
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Right Inspector Panel (5 cols) */}
-                  <div className="flex flex-col justify-between rounded-xl border border-fin-border bg-fin-card p-4 shadow-2xs lg:col-span-5">
-                    <div className="space-y-3.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-[10.5px] font-semibold uppercase tracking-wider text-[#4338CA] dark:text-[#818CF8]">
-                          Live Inspector
-                        </span>
-                        <span className="font-mono text-[11px] text-fin-muted">
-                          {selectedSample.id}
-                        </span>
-                      </div>
-
-                      <div className="space-y-2 rounded-lg border border-fin-border bg-fin-inset/70 p-3 text-xs">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-fin-muted">Razorpay Order</span>
-                          <span className="truncate font-mono font-medium text-fin-primary">
-                            {selectedSample.orderId}
-                          </span>
-                        </div>
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-fin-muted">Settlement Ref</span>
-                          <span className="truncate font-mono text-fin-secondary">
-                            {selectedSample.utr}
-                          </span>
-                        </div>
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-fin-muted">Signature</span>
-                          <span className="inline-flex items-center gap-1 font-mono font-medium text-emerald-700 dark:text-[#10B981]">
-                            <ShieldCheck className="h-3.5 w-3.5" />
-                            HMAC Verified
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="space-y-1.5">
-                        <p className="font-mono text-[10.5px] uppercase tracking-wider text-fin-muted">
-                          Linked Ledger Postings
-                        </p>
-                        <div className="space-y-1.5">
-                          {selectedSample.ledgerPostings.map((posting, idx) => (
-                            <div
-                              key={idx}
-                              className="flex items-center justify-between gap-2 rounded-lg border border-fin-border bg-fin-inset/50 px-3 py-2 text-xs"
-                            >
-                              <span className="truncate text-fin-secondary">{posting.label}</span>
-                              <span
-                                className={`shrink-0 font-mono font-semibold ${
-                                  posting.type === "CREDIT"
-                                    ? "text-emerald-700 dark:text-[#10B981]"
-                                    : posting.type === "DEBIT"
-                                      ? "text-rose-600 dark:text-[#FB7185]"
-                                      : "text-amber-700 dark:text-[#FBBF24]"
-                                }`}
-                              >
-                                <MoneyDisplay
-                                  minor={posting.amount}
-                                  sign={
-                                    posting.type === "CREDIT"
-                                      ? "+"
-                                      : posting.type === "DEBIT"
-                                        ? "-"
-                                        : ""
-                                  }
-                                />
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="mt-4 flex items-center justify-between border-t border-fin-border pt-3 font-mono text-[11px] text-fin-muted">
-                      <span>Double-Entry Integrity</span>
-                      <span className="font-medium text-emerald-700 dark:text-[#10B981]">
-                        100% Provable
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Subtle Floating Ledger-Proof Pill (Desktop only, theme-adaptive) */}
-              <div
-                ref={floatingPillRef}
-                aria-hidden="true"
-                className="scroll-parallax-layer hidden lg:flex items-center gap-2.5 rounded-xl border border-fin-border bg-fin-card px-3.5 py-2 text-xs text-fin-secondary shadow-lg absolute bottom-12 right-6"
-              >
-                <span className="grid h-6 w-6 place-items-center rounded-md bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-[#10B981]">
-                  <ShieldCheck className="h-3.5 w-3.5" />
-                </span>
-                <div className="font-mono text-[11px]">
-                  <p className="font-semibold text-fin-primary">Zero Ledger Drift</p>
-                  <p className="text-[10px] text-fin-muted">HMAC-SHA256 · Idempotent</p>
                 </div>
               </div>
             </div>
