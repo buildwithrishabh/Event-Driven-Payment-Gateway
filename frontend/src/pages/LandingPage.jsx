@@ -425,6 +425,8 @@ export default function LandingPage() {
 
   const progressBarRef = useRef(null);
   const ambientMeshRef = useRef(null);
+  const heroLeftRef = useRef(null);
+  const heroCardRef = useRef(null);
   const checkoutFrameRef = useRef(null);
   const pillarRefs = useRef([]);
 
@@ -451,8 +453,26 @@ export default function LandingPage() {
 
       if (window.innerWidth < 768) return;
 
+      // Continuous scroll-linked hero depth (desktop, zero React re-renders)
+      const heroProgress = Math.min(1, Math.max(0, scrollY / 560));
+      if (heroLeftRef.current) {
+        const leftShift = heroProgress * 32;
+        const leftOpacity = Math.max(0.45, 1 - heroProgress * 0.48);
+        heroLeftRef.current.style.setProperty("--hero-left-y", `${leftShift.toFixed(1)}px`);
+        heroLeftRef.current.style.setProperty("--hero-left-opacity", `${leftOpacity.toFixed(3)}`);
+      }
+
+      if (heroCardRef.current) {
+        const cardShift = heroProgress * -26;
+        const cardTilt = heroProgress * 4.5;
+        const cardScale = 1 - heroProgress * 0.025;
+        heroCardRef.current.style.setProperty("--hero-card-y", `${cardShift.toFixed(1)}px`);
+        heroCardRef.current.style.setProperty("--hero-card-tilt", `${cardTilt.toFixed(2)}deg`);
+        heroCardRef.current.style.setProperty("--hero-card-scale", `${cardScale.toFixed(3)}`);
+      }
+
       if (ambientMeshRef.current) {
-        const meshShift = Math.min(48, scrollY * 0.12);
+        const meshShift = Math.min(64, scrollY * 0.16);
         ambientMeshRef.current.style.setProperty("--layer-y", `${meshShift.toFixed(1)}px`);
       }
 
@@ -693,27 +713,35 @@ export default function LandingPage() {
             {/* Upper Asymmetric Split Grid */}
             <div className="grid gap-10 pt-10 pb-12 sm:pt-14 sm:pb-14 lg:grid-cols-12 lg:items-center lg:gap-10 lg:pt-16 lg:pb-16">
               {/* Left Column: Bold Editorial Statement */}
-              <div className="lg:col-span-7 flex flex-col justify-between">
+              <div ref={heroLeftRef} className="hero-scroll-left lg:col-span-7 flex flex-col justify-between">
                 <div className="space-y-6">
                   <div className="hero-enter flex items-center gap-3 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-fin-muted">
                     <span className="inline-flex h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_0_4px_rgba(16,185,129,0.16)]" />
                     <span>00 / Event-Driven Payment &amp; Ledger Engine</span>
                   </div>
 
-                  <h1 className="hero-enter stagger-1 text-[2.45rem] font-semibold tracking-[-0.04em] leading-[1.02] text-fin-primary sm:text-[3.5rem] lg:text-[4.15rem]">
-                    Every rupee in.
-                    <br />
-                    Every entry out.
-                    <br />
-                    <span className="text-[#4338CA] dark:text-[#818CF8]">
-                      Provably balanced.
+                  <h1 className="text-[2.65rem] font-semibold tracking-[-0.045em] leading-[1.03] text-fin-primary sm:text-[3.75rem] lg:text-[4.45rem]">
+                    <span className="hero-line-mask">
+                      <span className="hero-line-inner hero-line-delay-1">
+                        Move every rupee.
+                      </span>
+                    </span>
+                    <span className="hero-line-mask">
+                      <span className="hero-line-inner hero-line-delay-2">
+                        Prove every entry.
+                      </span>
+                    </span>
+                    <span className="hero-line-mask">
+                      <span className="hero-line-inner hero-line-delay-3 hero-underline-wrap">
+                        <span className="hero-heading-accent">Zero ledger drift.</span>
+                      </span>
                     </span>
                   </h1>
 
                   <p className="hero-enter stagger-2 max-w-xl text-sm leading-relaxed text-fin-secondary sm:text-[15.5px]">
-                    Financial infrastructure built for correctness first. Collect INR payments
-                    through hosted Razorpay checkout, block over-refunds atomically, and record
-                    every movement inside an immutable double-entry ledger.
+                    Payment infrastructure engineered for mathematical certainty. Collect INR via
+                    hosted Razorpay checkout, enforce atomic refund limits, and reconcile every
+                    credit and debit inside an append-only ledger.
                   </p>
 
                   <div className="hero-enter stagger-3 flex flex-col gap-3 pt-1 sm:flex-row sm:items-center">
@@ -762,7 +790,7 @@ export default function LandingPage() {
               </div>
 
               {/* Right Column: Interactive Double-Entry Proof Ticket */}
-              <div className="hero-enter stagger-2 relative lg:col-span-5">
+              <div ref={heroCardRef} className="hero-enter stagger-2 hero-scroll-card relative lg:col-span-5">
                 {/* Architectural Corner Hairlines */}
                 <div
                   aria-hidden="true"
@@ -937,11 +965,11 @@ export default function LandingPage() {
                     type="button"
                     onClick={() => setActiveWorkflowIdx(idx)}
                     onMouseEnter={() => setActiveWorkflowIdx(idx)}
-                    className={`group hover-lift flex flex-col items-start rounded-xl border p-4 text-left transition-all duration-150 ${
+                    className={`group hover-lift reveal-child reveal-child-${idx + 1} flex flex-col items-start rounded-xl border p-4 text-left transition-all duration-150 ${
                       isActive
                         ? "border-[#6366F1]/60 bg-fin-card shadow-fin-card"
                         : "border-fin-border bg-fin-card/50 hover:border-fin-borderBtn hover:bg-fin-card"
-                    } ${idx === 1 ? "stagger-1" : idx === 2 ? "stagger-2" : idx === 3 ? "stagger-3" : ""}`}
+                    }`}
                   >
                     <div className="flex w-full items-center justify-between gap-2">
                       <span
