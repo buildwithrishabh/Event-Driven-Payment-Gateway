@@ -162,14 +162,14 @@ function RegisterForm({ onSwitchToLogin }) {
         />
 
         {created.webhookSecret && (
-          <div className="rounded-xl border border-white/[0.07] bg-[#09090B] p-3.5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]">
+          <div className="rounded-xl border border-fin-border bg-fin-inset p-3.5">
             <div className="mb-1.5 flex items-center justify-between gap-2">
               <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-fin-muted">
                 Webhook Signing Secret
               </p>
               <CopyButton value={created.webhookSecret} label="Copy secret" showLabel />
             </div>
-            <code className="block break-all font-mono text-xs text-[#6366F1]">
+            <code className="block break-all font-mono text-xs text-[#4338CA] dark:text-[#818CF8]">
               {created.webhookSecret}
             </code>
           </div>
@@ -254,12 +254,6 @@ function RegisterForm({ onSwitchToLogin }) {
   );
 }
 
-const GUARANTEES = [
-  "Automatic payment notifications with tamper-proof verification",
-  "Built-in protection against refunding more than the paid amount",
-  "Private API keys you can replace or disable anytime",
-];
-
 export default function ConnectPage() {
   const [tab, setTab] = useState("login");
   const navigate = useNavigate();
@@ -268,14 +262,14 @@ export default function ConnectPage() {
 
   return (
     <div className="relative flex min-h-screen flex-col bg-fin-canvas text-fin-secondary overflow-x-clip">
-      {/* Subtle architectural hairline grid masked radially at top */}
-      <div
-        className="pointer-events-none absolute inset-0 bg-grid-pattern bg-grid-32 [mask-image:radial-gradient(ellipse_75%_55%_at_50%_0%,black_20%,transparent_80%)]"
-        aria-hidden="true"
-      />
+      {/* Subtle ambient glow + dot grid backdrop */}
+      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
+        <div className="app-canvas-ambient absolute inset-0" />
+        <div className="app-canvas-dots absolute inset-0 opacity-[0.42] dark:opacity-[0.28]" />
+      </div>
 
       {/* Top Navigation */}
-      <header className="relative z-10 border-b border-fin-border bg-fin-chrome/90 backdrop-blur-md">
+      <header className="relative z-10 border-b border-fin-border bg-fin-chrome/85 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
           <Link to="/landing" className="flex items-center gap-2.5">
             <BrandMark size="sm" />
@@ -296,150 +290,82 @@ export default function ConnectPage() {
         </div>
       </header>
 
-      {/* Main 12-column Workspace */}
-      <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
-        <div className="grid w-full items-center gap-10 lg:grid-cols-12 lg:gap-14">
-          {/* Left Column: Operational Trust Panel */}
-          <div className="hero-enter hidden lg:col-span-5 lg:block space-y-7">
-            <div className="space-y-4">
-              <div className="inline-flex items-center gap-2 rounded-full border border-fin-border bg-fin-card px-3 py-1 text-xs font-medium text-fin-primary shadow-fin-card">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#34D399] animate-pulse" />
-                Powered by Razorpay · Live &amp; Test Ready
+      {/* Single Centered Auth Card */}
+      <main className="relative z-10 mx-auto flex w-full max-w-[460px] flex-1 flex-col items-center justify-center px-4 py-10 sm:py-14">
+        <div className="w-full overflow-hidden rounded-2xl border border-fin-border bg-fin-card shadow-[0_24px_56px_-18px_rgba(15,23,42,0.14),0_0_0_1px_rgba(67,56,202,0.05)] dark:shadow-[0_28px_64px_-18px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(255,255,255,0.05)]">
+          {/* Precision Top Accent Bar */}
+          <div
+            aria-hidden="true"
+            className="h-1 w-full bg-gradient-to-r from-[#312E81] via-[#4338CA] to-[#10B981]"
+          />
+
+          {/* Card Header & Segmented Switcher */}
+          <div className="border-b border-fin-border bg-fin-chrome/60 px-6 pt-6 pb-5 sm:px-8 sm:pt-7">
+            <div className="mb-5 text-center">
+              <div className="mb-3 flex justify-center">
+                <BrandMark size="md" />
               </div>
-              <h1 className="text-3xl font-semibold tracking-[-0.03em] leading-[1.08] text-fin-primary xl:text-[2.25rem]">
-                Simple checkout links and clear payment tracking.
+              <h1 className="text-xl font-semibold tracking-[-0.025em] text-fin-primary">
+                {tab === "login" ? "Sign in to ClearLedger" : "Create merchant account"}
               </h1>
+              <p className="mt-1 text-xs text-fin-secondary">
+                {tab === "login"
+                  ? "Enter your verified work email and password."
+                  : "Register your store to start accepting INR payments."}
+              </p>
             </div>
 
-            {/* Compact Live Ledger Snippet Preview */}
-            <div className="overflow-hidden rounded-xl border border-fin-border bg-fin-card shadow-fin-card">
-              <div className="flex items-center justify-between border-b border-fin-border bg-fin-chrome px-4 py-2.5">
-                <span className="font-mono text-[11px] font-medium text-fin-secondary">
-                  Kaveri Specialty Coffee
-                </span>
-                <span className="font-mono text-[11px] text-[#34D399]">SETTLED · IST</span>
-              </div>
-              <div className="divide-y divide-fin-border">
-                <div className="flex items-center justify-between px-4 py-3">
-                  <div>
-                    <p className="font-mono text-xs text-fin-primary">order_Q9mK4xLp29v</p>
-                    <p className="mt-0.5 font-mono text-[11px] text-fin-muted">
-                      arjun.mehta@okicici · Today, 10:42 AM IST
-                    </p>
-                  </div>
-                  <span className="font-mono text-xs font-medium tabular-nums text-[#34D399]">
-                    +₹2,499<span className="opacity-60">.00</span>
-                  </span>
-                </div>
-                <div className="flex items-center justify-between px-4 py-3">
-                  <div>
-                    <p className="font-mono text-xs text-fin-primary">rfnd_P4nT8wQs11k</p>
-                    <p className="mt-0.5 font-mono text-[11px] text-fin-muted">
-                      UTR 431908271645 · Partial refund
-                    </p>
-                  </div>
-                  <span className="font-mono text-xs font-medium tabular-nums text-rose-600 dark:text-[#FB7185]">
-                    -₹500<span className="opacity-60">.00</span>
-                  </span>
-                </div>
-              </div>
+            <div
+              role="tablist"
+              aria-label="Authentication mode"
+              className="grid grid-cols-2 gap-1 rounded-xl border border-fin-border bg-fin-inset p-1"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={tab === "login"}
+                onClick={() => setTab("login")}
+                className={`flex min-h-[40px] items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition-colors ${
+                  tab === "login"
+                    ? "border border-[#4338CA]/30 bg-fin-card text-fin-primary shadow-xs dark:border-[#6366F1]/40 dark:bg-fin-navActive"
+                    : "border border-transparent text-fin-secondary hover:text-fin-primary"
+                }`}
+              >
+                <Lock className="h-3.5 w-3.5" />
+                Sign in
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={tab === "register"}
+                onClick={() => setTab("register")}
+                className={`flex min-h-[40px] items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition-colors ${
+                  tab === "register"
+                    ? "border border-[#4338CA]/30 bg-fin-card text-fin-primary shadow-xs dark:border-[#6366F1]/40 dark:bg-fin-navActive"
+                    : "border border-transparent text-fin-secondary hover:text-fin-primary"
+                }`}
+              >
+                <UserPlus className="h-3.5 w-3.5" />
+                Create account
+              </button>
             </div>
-
-            {/* 3 Technical Guarantees */}
-            <ul className="space-y-2.5 border-t border-fin-border pt-5">
-              {GUARANTEES.map((item) => (
-                <li key={item} className="flex items-center gap-2.5 text-xs text-fin-secondary">
-                  <span className="h-1 w-1 shrink-0 rounded-full bg-fin-muted" />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
           </div>
 
-          {/* Right Column: Auth Card */}
-          <div
-            className="hero-enter mx-auto w-full max-w-[460px] lg:col-span-7 lg:ml-auto lg:mr-0"
-            style={{ animationDelay: "80ms" }}
-          >
-            <div className="mb-6 lg:hidden">
-              <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-fin-border bg-fin-card px-2.5 py-1 text-[11px] font-medium text-fin-secondary">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400" />
-                Razorpay Live &amp; Test Mode Ready
-              </div>
-              <h1 className="text-2xl font-semibold tracking-[-0.03em] leading-[1.08] text-fin-primary">
-                Merchant ledger &amp; checkout control.
-              </h1>
-            </div>
-
-            <div className="overflow-hidden rounded-2xl border border-fin-border bg-fin-card shadow-fin-card">
-              {/* Card Header & Segmented Switcher */}
-              <div className="border-b border-fin-border bg-fin-chrome px-5 pt-5 pb-4 sm:px-7 sm:pt-6">
-                <div className="hidden lg:block mb-4">
-                  <h2 className="text-lg font-semibold tracking-[-0.02em] text-fin-primary">
-                    {tab === "login" ? "Sign in to your console" : "Create merchant account"}
-                  </h2>
-                  <p className="mt-1 text-xs text-fin-secondary">
-                    {tab === "login"
-                      ? "Authenticate with your verified work email and password."
-                      : "Register your store in seconds to start accepting INR payments."}
-                  </p>
-                </div>
-
-                <div
-                  role="tablist"
-                  aria-label="Authentication mode"
-                  className="grid grid-cols-2 gap-1 rounded-xl border border-fin-border bg-fin-inset p-1"
-                >
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={tab === "login"}
-                    onClick={() => setTab("login")}
-                    className={`flex min-h-[40px] sm:min-h-[38px] items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                      tab === "login"
-                        ? "bg-fin-card text-fin-primary border border-[#6366F1]/35 shadow-xs dark:bg-fin-navActive dark:border-transparent dark:border-l-2 dark:border-l-[#6366F1]"
-                        : "text-fin-secondary hover:text-fin-primary"
-                    }`}
-                  >
-                    <Lock className="h-3.5 w-3.5" />
-                    Sign in
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={tab === "register"}
-                    onClick={() => setTab("register")}
-                    className={`flex min-h-[40px] sm:min-h-[38px] items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                      tab === "register"
-                        ? "bg-fin-card text-fin-primary border border-[#6366F1]/35 shadow-xs dark:bg-fin-navActive dark:border-transparent dark:border-l-2 dark:border-l-[#6366F1]"
-                        : "text-fin-secondary hover:text-fin-primary"
-                    }`}
-                  >
-                    <UserPlus className="h-3.5 w-3.5" />
-                    Create account
-                  </button>
-                </div>
-              </div>
-
-              {/* Form Body */}
-              <div key={tab} className="animate-fade-in p-5 sm:p-7">
-                {tab === "login" ? (
-                  <SignInForm onSuccess={() => navigate(redirectTo, { replace: true })} />
-                ) : (
-                  <RegisterForm onSwitchToLogin={() => setTab("login")} />
-                )}
-              </div>
-            </div>
-
-            {/* Monospaced Security Badge */}
-            <div className="mt-4 flex items-center justify-center">
-              <div className="inline-flex items-center gap-2 rounded-lg border border-fin-border bg-fin-card px-3 py-1.5 font-mono text-[11px] text-fin-secondary">
-                <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#34D399]" />
-                <span>Protected by HttpOnly session cookies · Server API keys managed in Settings</span>
-              </div>
-            </div>
+          {/* Form Body */}
+          <div className="p-6 sm:p-8">
+            {tab === "login" ? (
+              <SignInForm onSuccess={() => navigate(redirectTo, { replace: true })} />
+            ) : (
+              <RegisterForm onSwitchToLogin={() => setTab("login")} />
+            )}
           </div>
         </div>
+
+        {/* Subtle Security Note */}
+        <p className="mt-5 inline-flex items-center gap-1.5 font-mono text-[11px] text-fin-muted">
+          <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-700 dark:text-[#10B981]" />
+          <span>HttpOnly session cookies · Server API keys in Settings</span>
+        </p>
       </main>
     </div>
   );
