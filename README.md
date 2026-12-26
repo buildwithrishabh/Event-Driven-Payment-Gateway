@@ -32,8 +32,8 @@ Naive payment implementations frequently suffer from double-charging, lost event
 - **Refunds with Compensating Rollback**: Full and partial refunds with atomic remaining-balance pre-reservation and automatic rollback on terminal failure.
 - **Settlements & Payouts**: KYC-gated settlement requests to encrypted merchant bank accounts, ledger reservation, worker dispatch, and failure reversal.
 - **Admin Console & RBAC**: 13 protected `/v1/admin/*` endpoints for merchant KYC/status/commission management, settlement approval/failure, outbox event inspection/retry, queue health, revenue overview, and audit logs.
-- **Merchant & Admin Web Dashboard (ClearLedger UI)**: React 18 dashboard with light/dark theme support, Payments, Refunds, Settlements, Balance Activity (Ledger), Analytics, Settings, Hosted Checkout, API Reference, and Admin Console pages.
-- **Observability & Alerting**: Decoupled worker metrics/health server (`:3001`), API `/health` (Redis + MongoDB) and `/metrics`, `x-request-id` correlation headers, Winston logging, Prometheus scrape configs and alert rules, and a pre-provisioned Grafana dashboard.
+- **Merchant & Admin Web Dashboard (ClearLedger UI)**: React 18 dashboard using a Swiss Institutional Treasury theme (light default + dark toggle), featuring an asymmetric editorial landing page with an interactive Proof-of-Balance card, single centered `/connect` auth card, Payments (with `/payments/:id` detail view & link expiration countdown), Refunds, Settlements, Balance Activity (Ledger), Analytics, Settings, Hosted Checkout, API Reference, and role-separated Admin Console pages.
+- **Observability & Alerting**: Decoupled worker metrics/health server (`WORKER_METRICS_PORT || PORT`), API `/health` (Redis + MongoDB) and `/metrics`, `x-request-id` correlation headers, Winston logging, Prometheus scrape configs and alert rules, and a pre-provisioned Grafana dashboard.
 
 ---
 
@@ -64,7 +64,7 @@ flowchart LR
     RazorpayHook["Razorpay Webhooks"] --> API
     API --> Mongo[("MongoDB 7\nReplica Set rs0")]
     API --> Redis[("Redis 7\nCache, Locks, Queues")]
-    Worker["Background Worker Process\n(src/worker.js :3001)"] --> Mongo
+    Worker["Background Worker Process\n(src/worker.js :9100 in Compose)"] --> Mongo
     Worker --> Redis
     Worker --> Razorpay["Razorpay API"]
     Worker --> MerchantHook["Merchant Webhook URLs\n(SSRF Guarded)"]
@@ -174,13 +174,14 @@ Only variable names are listed below (do not commit real secrets). `backend/.env
 
 | Group | Variables |
 | :--- | :--- |
-| Server & Runtime | `PORT` (default `3000`), `NODE_ENV`, `WORKER_METRICS_PORT` (default `3001`), `FRONTEND_URL`, `APP_BASE_URL` |
+| Server & Runtime | `PORT` (default `3000`), `NODE_ENV`, `WORKER_METRICS_PORT` (`worker.js` uses `WORKER_METRICS_PORT \|\| PORT`; set to `9100` in `docker-compose.yml`), `FRONTEND_URL`, `APP_BASE_URL` |
 | MongoDB | `MONGODB_URI` |
 | Redis | `REDIS_URL` (optional), `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD` |
 | Auth & Security | `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `JWT_SECRET` (fallback/legacy ref), `ADMIN_API_KEY`, `ENCRYPTION_KEY` (64-char hex / 32 bytes for AES-256-GCM) |
 | Razorpay | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `RAZORPAYX_ACCOUNT_NUMBER` |
 | Email | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM`, `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, `BREVO_SENDER_NAME` |
 | Monitoring | `METRICS_TOKEN` (optional Bearer token guarding `/metrics` on both API and worker) |
+| Frontend (`frontend/.env.example`) | `VITE_API_BASE_URL` (backend base URL without trailing slash or `/v1`) |
 
 ---
 
@@ -193,7 +194,7 @@ Run the API server, background worker, and frontend dashboard in separate termin
 cd backend
 npm run dev          # or: npm start
 
-# Terminal 2: Background worker + outbox relay + reconciliation (ops server :3001)
+# Terminal 2: Background worker + outbox relay + reconciliation (set WORKER_METRICS_PORT to avoid colliding with API :3000)
 cd backend
 npm run dev:worker   # or: npm run start:worker
 
@@ -305,7 +306,7 @@ Current suite layout (17 test files, 132 tests):
 
 ## Monitoring and Observability
 
-- **Health endpoints**: `GET /health` on API (`:3000`) and worker (`:3001`) verify both Redis and MongoDB connectivity.
+- **Health endpoints**: `GET /health` on API (`:3000`) and worker (`WORKER_METRICS_PORT || PORT`) verify both Redis and MongoDB connectivity.
 - **Metrics endpoints**: `GET /metrics` exposes default Node.js runtime metrics (`payment_gw_nodejs_*`), HTTP duration histogram (`payment_gw_http_request_duration_seconds`), queue job gauges (`payment_gw_queue_jobs` across all 5 queues), `payment_gw_outbox_pending_events`, `payment_gw_payments_total`, `payment_gw_refunds_total`, `payment_gw_settlements_total`, and `payment_gw_webhooks_total`.
 - **Correlation IDs**: `requestIdMiddleware` attaches `req.id` and `x-request-id` to every HTTP response.
 - **Alert rules**: Defined in `backend/monitoring/prometheus/alerts.yml` (`HighOutboxLag`, `QueueJobsFailed`, `HighHttpErrorRate`, `HighEventLoopLag`, `ServiceDown`).
@@ -323,7 +324,7 @@ docker compose up --build
 
 Services defined in `backend/docker-compose.yml`:
 - `backend` (`3000:3000`)
-- `worker` (`npm run start:worker`, internal network — no host port published by default)
+- `worker` (`npm run start:worker`, `WORKER_METRICS_PORT=9100`, internal network — no host port published by default)
 - `redis` (`6379:6379`, AOF persistence enabled)
 - `mongo` (`27017:27017`, replica set `rs0`)
 - `prometheus` (`9090:9090`)
@@ -342,9 +343,17 @@ Services defined in `backend/docker-compose.yml`:
 
 ---
 
+## Deployment
+
+- **Backend**: Containerized via `backend/Dockerfile` and `backend/docker-compose.yml`.
+- **Frontend**: Static Vite build (`frontend/dist`) configured for SPA routing on Vercel (`frontend/vercel.json`) and Netlify-style hosts (`frontend/public/_redirects`).
+
+---
+
 ## Known Limitations & Future Improvements
 
-- `backend/docker-compose.yml` mounts `prometheus.yaml` but does not yet mount `alerts.yml` or forward `WORKER_METRICS_PORT`, `ENCRYPTION_KEY`, `JWT_*`, `ADMIN_API_KEY`, or `METRICS_TOKEN` into container env blocks.
+- **Worker metrics port mismatch**: `backend/docker-compose.yml` sets `WORKER_METRICS_PORT=9100` for the worker container, whereas `backend/monitoring/prometheus/prometheus.yaml` currently targets `worker:3001`. Additionally, `src/worker.js` has no built-in default port (`Number(process.env.WORKER_METRICS_PORT || process.env.PORT)`), so one must be set explicitly when running locally alongside the API server.
+- `backend/docker-compose.yml` mounts `prometheus.yaml` but does not yet mount `alerts.yml` (even though `prometheus.yaml` references `rule_files: ["alerts.yml"]`). It loads optional `.env` via `env_file`, though `ENCRYPTION_KEY`, `JWT_*`, `ADMIN_API_KEY`, and `METRICS_TOKEN` are not explicitly declared in the service `environment:` blocks.
 - Grafana dashboard JSON (`payment_engine.json`) does not yet include panels for `payment_gw_settlements_total` or the `settlement-process` / `email-delivery` queues.
 - Zod `validate()` middleware is currently attached to 4 of 9 route modules (`payments`, `refunds`, `checkout`, `ledger`); `auth`, `merchants`, `settlements`, and `admin` still rely on manual validation.
 - Direct unit tests for individual BullMQ workers (`payment`, `refund`, `settlement`, `webhook`, `email`) and live automated E2E browser tests are not yet added.

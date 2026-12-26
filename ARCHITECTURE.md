@@ -38,7 +38,7 @@ flowchart TB
         Redis[("Redis 7\nAPI Key Cache, Idempotency Locks,\nRate Limits, BullMQ Queues")]
     end
 
-    subgraph Workers["4. Worker Process (src/worker.js :3001)"]
+    subgraph Workers["4. Worker Process (src/worker.js)"]
         Relay["outbox.relay.js (1.5s)"]
         Recon["reconciliation.worker.js (60s)"]
         PayW["payment.worker.js"]
@@ -46,7 +46,7 @@ flowchart TB
         SetW["settlement.worker.js"]
         WebW["webhook.worker.js"]
         EmailW["email.worker.js"]
-        OpsW["Internal :3001 /health & /metrics"]
+        OpsW["Internal /health & /metrics\n(WORKER_METRICS_PORT || PORT)"]
     end
 
     subgraph External["5. External Systems"]
@@ -98,7 +98,7 @@ flowchart TB
 ### Worker Process (`backend/src/worker.js`)
 1. Connects to MongoDB and initializes all 5 BullMQ workers (`payment`, `refund`, `webhook`, `settlement`, `email`).
 2. Starts `startOutboxRelay(1500)` and `startReconciliationWorker(60000)`.
-3. Starts a lightweight `node:http` server on `WORKER_METRICS_PORT` (default `3001`) exposing `/health` and `/metrics` (guarded by optional `METRICS_TOKEN`).
+3. Starts a lightweight `node:http` server on `Number(process.env.WORKER_METRICS_PORT || process.env.PORT)` (set to `9100` in `backend/docker-compose.yml`) exposing `/health` and `/metrics` (guarded by optional `METRICS_TOKEN`).
 4. On `SIGTERM`/`SIGINT`, clears intervals, closes the ops HTTP server, awaits `Promise.allSettled` on all 5 workers, and closes MongoDB and Redis.
 
 ---
@@ -305,9 +305,9 @@ Redis serves four roles:
   - `payment_gw_refunds_total` (`status`)
   - `payment_gw_settlements_total` (`status`)
   - `payment_gw_webhooks_total` (`status`)
-- **Dual Scrape Targets (`monitoring/prometheus/prometheus.yaml`)**: Scrapes both `backend:3000/metrics` and `worker:3001/metrics` every `5s`.
+- **Dual Scrape Targets (`monitoring/prometheus/prometheus.yaml`)**: Configured to scrape `backend:3000/metrics` and `worker:3001/metrics` every `5s`. *(Note: `docker-compose.yml` sets `WORKER_METRICS_PORT=9100`, creating a port mismatch documented in Section 15.)*
 - **Alert Rules (`monitoring/prometheus/alerts.yml`)**: `HighOutboxLag`, `QueueJobsFailed`, `HighHttpErrorRate`, `HighEventLoopLag`, and `ServiceDown`.
-- **Health Checks**: Both API (`:3000/health`) and worker (`:3001/health`) report Redis and MongoDB readiness (`200` when healthy, `503` when degraded).
+- **Health Checks**: Both API (`:3000/health`) and worker (`WORKER_METRICS_PORT || PORT`) report Redis and MongoDB readiness (`200` when healthy, `503` when degraded).
 
 ---
 
@@ -324,13 +324,13 @@ Redis serves four roles:
 
 `backend/docker-compose.yml` defines 6 services:
 - `backend` (`3000:3000`) — API server
-- `worker` (`npm run start:worker`) — decoupled background worker process
+- `worker` (`npm run start:worker`, `WORKER_METRICS_PORT=9100`) — decoupled background worker process
 - `mongo` (`27017:27017`, `mongo:7.0`, `--replSet rs0`) — persistent volume `mongo-data`
 - `redis` (`6379:6379`, `redis:7-alpine`, `--appendonly yes`) — persistent volume `redis-data`
 - `prometheus` (`9090:9090`, `prom/prometheus:v2.51.0`) — persistent volume `prometheus-data`
 - `grafana` (`3001:3000`, `grafana/grafana:10.4.1`) — persistent volume `grafana-data`
 
-The frontend (`frontend/`) is a static Vite build that communicates with the API over HTTPS using `VITE_*` configuration.
+The frontend (`frontend/`) is a static Vite build that communicates with the API over HTTPS using `VITE_API_BASE_URL` (no trailing slash or `/v1`). SPA fallback routing is configured via `frontend/vercel.json` and `frontend/public/_redirects`. The UI enforces strict Admin vs. Merchant route/navigation separation, uses the Swiss Institutional Treasury design system (light default + dark mode toggle), renders an asymmetric split hero with an interactive Proof-of-Balance card on `/landing`, and uses a single centered auth card on `/connect`.
 
 ---
 
@@ -345,7 +345,8 @@ The frontend (`frontend/`) is a static Vite build that communicates with the API
 
 ## 15. Known Limitations & Future Improvements
 
-- `docker-compose.yml` does not yet mount `monitoring/prometheus/alerts.yml` or pass `ENCRYPTION_KEY`, `JWT_*`, `ADMIN_API_KEY`, `METRICS_TOKEN`, or `WORKER_METRICS_PORT` into container definitions.
+- **Worker metrics port mismatch**: `docker-compose.yml` sets `WORKER_METRICS_PORT=9100`, while `monitoring/prometheus/prometheus.yaml` scrapes `worker:3001`. In addition, `src/worker.js` does not define a fallback default port when neither `WORKER_METRICS_PORT` nor `PORT` is set.
+- `docker-compose.yml` does not mount `monitoring/prometheus/alerts.yml` (referenced by `rule_files: ["alerts.yml"]` in `prometheus.yaml`) and relies on optional `env_file: .env` rather than explicitly forwarding `ENCRYPTION_KEY`, `JWT_*`, `ADMIN_API_KEY`, or `METRICS_TOKEN`.
 - Grafana dashboard provisioning (`payment_engine.json`) does not yet include panels for `payment_gw_settlements_total` or the `settlement-process` and `email-delivery` queues.
 - `validate()` Zod middleware is not yet applied to `auth`, `merchants`, `settlements`, and `admin` routes.
 - Direct unit tests for individual BullMQ workers and live automated E2E tests against a running stack are not yet implemented.
