@@ -7,6 +7,10 @@ import Input from "../ui/Input.jsx";
 export default function PasswordConfirmModal({
   isOpen,
   mode, // "rotate" | "revoke"
+  title,
+  subtitle,
+  warning,
+  confirmLabel,
   password,
   error,
   loading = false,
@@ -81,12 +85,13 @@ export default function PasswordConfirmModal({
                 id="password-confirm-title"
                 className="text-sm font-semibold text-fin-primary"
               >
-                {isRevoke ? "Disable API key" : "Replace API key"}
+                {title || (isRevoke ? "Disable API key" : "Replace API key")}
               </h2>
               <p className="mt-0.5 text-xs text-fin-secondary">
-                {isRevoke
-                  ? "Confirm your password to disable this key."
-                  : "Confirm your password to create a new key."}
+                {subtitle ||
+                  (isRevoke
+                    ? "Confirm your password to disable this key."
+                    : "Confirm your password to create a new key.")}
               </p>
             </div>
           </div>
@@ -110,9 +115,10 @@ export default function PasswordConfirmModal({
                 : "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-500/25 dark:bg-amber-500/[0.07] dark:text-amber-200/90"
             }`}
           >
-            {isRevoke
-              ? "Any website or app using this API key will immediately stop being able to create payments."
-              : "Your current API key will stop working as soon as the new key is created."}
+            {warning ||
+              (isRevoke
+                ? "Any website or app using this API key will immediately stop being able to create payments."
+                : "Your current API key will stop working as soon as the new key is created.")}
           </div>
 
           <Input
@@ -162,7 +168,7 @@ export default function PasswordConfirmModal({
               disabled={!password.trim() || loading}
               className="w-full sm:w-auto"
             >
-              {isRevoke ? "Confirm revocation" : "Confirm rotation"}
+              {confirmLabel || (isRevoke ? "Confirm revocation" : "Confirm rotation")}
             </Button>
           </div>
         </form>

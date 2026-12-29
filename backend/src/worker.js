@@ -25,7 +25,9 @@ async function startWorker() {
   const reconciliationTimer = startReconciliationWorker(60000);
 
   // Internal metrics & health server for the decoupled worker process
-  const workerPort = Number(process.env.WORKER_METRICS_PORT || process.env.PORT);
+  const workerPort = Number(
+    process.env.WORKER_METRICS_PORT || process.env.PORT || 9100,
+  );
   const opsServer = http.createServer(async (req, res) => {
     if (req.url === "/health") {
       const redisStatus = redisClient.status === "ready" ? "OK" : "DEGRADED";

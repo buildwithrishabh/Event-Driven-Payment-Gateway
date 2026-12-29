@@ -1,4 +1,5 @@
 import crypto from "crypto";
+import mongoose from "mongoose";
 import { Payment } from "../payments/payment.model.js";
 import { finalizePayment } from "../payments/payment.service.js";
 import { webhookQueue } from "../../queues/webhook.queue.js";
@@ -129,21 +130,30 @@ export async function handleRazorpayWebhook(req, res) {
         return res.status(200).json({ status: "ignored_no_payout_id" });
       }
 
-      const settlement = await Settlement.findOne({
-        $or: [
-          { processorPayoutId: payoutEntity.id },
-          ...(payoutEntity.reference_id ? [{ _id: payoutEntity.reference_id }] : []),
-        ],
-      });
+      const refId = payoutEntity.reference_id;
+      const orConditions = [{ processorPayoutId: payoutEntity.id }];
+      if (refId && mongoose.Types.ObjectId.isValid(refId)) {
+        orConditions.push({ _id: refId });
+      }
+      const settlement = await Settlement.findOne({ $or: orConditions });
 
       if (!settlement) {
         return res.status(200).json({ status: "ignored_settlement_not_found" });
       }
 
       if (event === "payout.processed") {
-        settlement.status = "SUCCEEDED";
-        settlement.processorPayoutId = payoutEntity.id;
-        await settlement.save();
+        await Settlement.findOneAndUpdate(
+          {
+            _id: settlement._id,
+            status: { $in: ["PENDING", "PROCESSING"] },
+          },
+          {
+            $set: {
+              status: "SUCCEEDED",
+              processorPayoutId: payoutEntity.id,
+            },
+          },
+        );
       } else {
         const targetStatus = event === "payout.reversed" ? "REVERSED" : "FAILED";
         await reverseSettlementFunds({

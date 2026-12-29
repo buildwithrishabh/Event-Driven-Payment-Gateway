@@ -2,11 +2,24 @@ import crypto from "node:crypto";
 import { redisClient } from "../config/redis.js";
 import { logger } from "../config/logger.js";
 
+function stableStringify(val) {
+  if (val === null || typeof val !== "object") {
+    return JSON.stringify(val);
+  }
+  if (Array.isArray(val)) {
+    return `[${val.map(stableStringify).join(",")}]`;
+  }
+  const keys = Object.keys(val).sort();
+  return `{${keys
+    .map((k) => `${JSON.stringify(k)}:${stableStringify(val[k])}`)
+    .join(",")}}`;
+}
+
 function hashRequest(req) {
   return crypto
     .createHash("sha256")
     .update(
-      `${req.method}:${req.baseUrl}${req.path}:${JSON.stringify(req.body ?? {})}`,
+      `${req.method}:${req.baseUrl}${req.path}:${stableStringify(req.body ?? {})}`,
     )
     .digest("hex");
 }

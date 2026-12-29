@@ -257,6 +257,15 @@ export function updateWebhookUrl(accessToken, webhookUrl) {
   });
 }
 
+/** POST /v1/merchants/webhook/secret/rotate — rotate outbound webhook signing secret (JWT + password). */
+export function rotateWebhookSecret(accessToken, password) {
+  return request("/v1/merchants/webhook/secret/rotate", {
+    method: "POST",
+    accessToken,
+    body: { password },
+  });
+}
+
 /** POST /v1/merchants/api-key — generate or rotate server API key (JWT only). */
 export function generateApiKey(accessToken, password) {
   return request("/v1/merchants/api-key", {

@@ -12,7 +12,7 @@ scrape_configs:
     # authorization:
     #   credentials: "<METRICS_TOKEN>"
     static_configs:
-      - targets: ["backend:3000"]
+      - targets: ["backend:9100"]
 
   - job_name: "payment-worker"
     metrics_path: "/metrics"
@@ -20,4 +20,4 @@ scrape_configs:
     # authorization:
     #   credentials: "<METRICS_TOKEN>"
     static_configs:
-      - targets: ["worker:3001"]
+      - targets: ["worker:9100"]

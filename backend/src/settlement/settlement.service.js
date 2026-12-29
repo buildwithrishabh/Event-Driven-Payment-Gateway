@@ -162,7 +162,7 @@ export async function reverseSettlementFunds({
           paymentId: settlement._id,
           settlementId: settlement._id,
           type: "CREDIT",
-          category: "SETTLEMENT_PAYOUT",
+          category: "SETTLEMENT_REVERSAL",
           amount: settlement.amount,
           currency: settlement.currency,
           description: `Settlement ${status.toLowerCase()} reversal ${settlement._id}: ${reason}`,

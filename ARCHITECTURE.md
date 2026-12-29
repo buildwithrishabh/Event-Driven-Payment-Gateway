@@ -305,9 +305,9 @@ Redis serves four roles:
   - `payment_gw_refunds_total` (`status`)
   - `payment_gw_settlements_total` (`status`)
   - `payment_gw_webhooks_total` (`status`)
-- **Dual Scrape Targets (`monitoring/prometheus/prometheus.yaml`)**: Configured to scrape `backend:3000/metrics` and `worker:3001/metrics` every `5s`. *(Note: `docker-compose.yml` sets `WORKER_METRICS_PORT=9100`, creating a port mismatch documented in Section 15.)*
-- **Alert Rules (`monitoring/prometheus/alerts.yml`)**: `HighOutboxLag`, `QueueJobsFailed`, `HighHttpErrorRate`, `HighEventLoopLag`, and `ServiceDown`.
-- **Health Checks**: Both API (`:3000/health`) and worker (`WORKER_METRICS_PORT || PORT`) report Redis and MongoDB readiness (`200` when healthy, `503` when degraded).
+- **Dual Scrape Targets (`monitoring/prometheus/prometheus.yaml`)**: Scrapes `backend:3000/metrics` and `worker:9100/metrics` every `5s`.
+- **Alert Rules (`monitoring/prometheus/alerts.yml`)**: `HighOutboxLag`, `QueueJobsFailed`, `HighHttpErrorRate`, `HighEventLoopLag`, and `ServiceDown` (mounted read-only in `docker-compose.yml`).
+- **Health Checks**: Both API (`:3000/health`) and worker (`WORKER_METRICS_PORT || PORT || 9100`) report Redis and MongoDB readiness (`200` when healthy, `503` when degraded).
 
 ---
 
@@ -345,9 +345,7 @@ The frontend (`frontend/`) is a static Vite build that communicates with the API
 
 ## 15. Known Limitations & Future Improvements
 
-- **Worker metrics port mismatch**: `docker-compose.yml` sets `WORKER_METRICS_PORT=9100`, while `monitoring/prometheus/prometheus.yaml` scrapes `worker:3001`. In addition, `src/worker.js` does not define a fallback default port when neither `WORKER_METRICS_PORT` nor `PORT` is set.
-- `docker-compose.yml` does not mount `monitoring/prometheus/alerts.yml` (referenced by `rule_files: ["alerts.yml"]` in `prometheus.yaml`) and relies on optional `env_file: .env` rather than explicitly forwarding `ENCRYPTION_KEY`, `JWT_*`, `ADMIN_API_KEY`, or `METRICS_TOKEN`.
+- `docker-compose.yml` relies on optional `env_file: .env` rather than explicitly forwarding `ENCRYPTION_KEY`, `JWT_*`, `ADMIN_API_KEY`, or `METRICS_TOKEN`.
 - Grafana dashboard provisioning (`payment_engine.json`) does not yet include panels for `payment_gw_settlements_total` or the `settlement-process` and `email-delivery` queues.
 - `validate()` Zod middleware is not yet applied to `auth`, `merchants`, `settlements`, and `admin` routes.
 - Direct unit tests for individual BullMQ workers and live automated E2E tests against a running stack are not yet implemented.
-- Frontend `requestSettlement` (`frontend/src/lib/api.js`) does not yet generate and send an `Idempotency-Key` header.

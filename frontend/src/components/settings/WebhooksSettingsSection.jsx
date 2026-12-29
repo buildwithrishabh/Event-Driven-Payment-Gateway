@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
-import { ArrowDownToLine, ArrowUpFromLine } from "lucide-react";
-import { API_BASE_URL, updateWebhookUrl } from "../../lib/api.js";
+import { ArrowDownToLine, ArrowUpFromLine, KeyRound } from "lucide-react";
+import { API_BASE_URL, rotateWebhookSecret, updateWebhookUrl } from "../../lib/api.js";
 import { useAuth } from "../../context/AuthContext.jsx";
 import AlertBanner from "../ui/AlertBanner.jsx";
 import Badge from "../ui/Badge.jsx";
 import Button from "../ui/Button.jsx";
 import CopyButton from "../ui/CopyButton.jsx";
 import Input from "../ui/Input.jsx";
+import PasswordConfirmModal from "./PasswordConfirmModal.jsx";
 
 const EVENT_SAMPLE = `{
   "event": "payment.succeeded",
@@ -48,9 +49,34 @@ export default function WebhooksSettingsSection() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
+  const [rotateOpen, setRotateOpen] = useState(false);
+  const [rotatePassword, setRotatePassword] = useState("");
+  const [rotateError, setRotateError] = useState("");
+  const [rotating, setRotating] = useState(false);
+  const [revealedSecret, setRevealedSecret] = useState("");
+
   useEffect(() => {
     setUrlInput(outboundUrl);
   }, [outboundUrl]);
+
+  async function handleConfirmRotate(e) {
+    e.preventDefault();
+    if (!rotatePassword.trim()) return;
+    setRotateError("");
+    setRotating(true);
+    try {
+      const { data } = await rotateWebhookSecret(accessToken, rotatePassword);
+      await reloadProfile();
+      setRevealedSecret(data.webhookSecret || "");
+      setRotateOpen(false);
+      setRotatePassword("");
+      setSuccess(data.message || "Webhook signing secret rotated.");
+    } catch (err) {
+      setRotateError(err.message || "Failed to rotate webhook signing secret.");
+    } finally {
+      setRotating(false);
+    }
+  }
 
   const isDirty = urlInput.trim() !== outboundUrl;
 
@@ -149,6 +175,82 @@ export default function WebhooksSettingsSection() {
         {outboundUrl && (
           <EndpointRow label="Active Destination URL" value={outboundUrl} configured />
         )}
+
+        {/* Signing Secret Rotation */}
+        <div className="rounded-xl border border-fin-border bg-fin-inset p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-start gap-2.5">
+              <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-md border border-fin-border bg-fin-card text-[#4338CA] dark:text-[#818CF8]">
+                <KeyRound className="h-3.5 w-3.5" />
+              </span>
+              <div>
+                <p className="text-xs font-semibold text-fin-primary">
+                  Webhook signing secret
+                </p>
+                <p className="mt-0.5 text-xs text-fin-secondary">
+                  Used to sign every outbound request with{" "}
+                  <code className="font-mono text-[#4338CA] dark:text-[#818CF8]">
+                    x-signature
+                  </code>
+                  . Rotate if lost or compromised.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <Badge tone={merchant?.hasWebhookSecret ? "success" : "neutral"} dot>
+                {merchant?.hasWebhookSecret ? "Active" : "Missing"}
+              </Badge>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  setRotateError("");
+                  setRotatePassword("");
+                  setRotateOpen(true);
+                }}
+              >
+                Rotate secret
+              </Button>
+            </div>
+          </div>
+
+          {revealedSecret && (
+            <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-500/25 dark:bg-amber-500/10 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[11px] font-semibold text-amber-900 dark:text-amber-200">
+                  Save this signing secret now — it will not be shown again
+                </p>
+                <CopyButton value={revealedSecret} label="Copy secret" showLabel />
+              </div>
+              <code className="block break-all rounded-md border border-fin-border bg-fin-card px-3 py-2 font-mono text-xs text-[#4338CA] dark:text-[#818CF8]">
+                {revealedSecret}
+              </code>
+            </div>
+          )}
+        </div>
+
+        <PasswordConfirmModal
+          isOpen={rotateOpen}
+          mode="rotate"
+          title="Rotate webhook signing secret"
+          subtitle="Confirm your password to generate a new signing secret."
+          warning="Your previous signing secret will stop working immediately. Update your receiving backend's environment variable after rotating."
+          confirmLabel="Rotate signing secret"
+          password={rotatePassword}
+          error={rotateError}
+          loading={rotating}
+          onPasswordChange={(val) => {
+            setRotatePassword(val);
+            if (rotateError) setRotateError("");
+          }}
+          onConfirm={handleConfirmRotate}
+          onClose={() => {
+            setRotateOpen(false);
+            setRotatePassword("");
+            setRotateError("");
+          }}
+        />
 
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="rounded-lg border border-fin-border bg-fin-inset p-3.5 text-xs space-y-1.5">

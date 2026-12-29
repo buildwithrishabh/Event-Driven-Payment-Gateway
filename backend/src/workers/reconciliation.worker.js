@@ -4,7 +4,15 @@ import { webhookQueue } from "../queues/webhook.queue.js";
 import { fetchOrderPayments } from "../modules/processors/razorpay.processor.js";
 import { logger } from "../config/logger.js";
 
+let isReconciling = false;
+
 export async function runReconciliationSweep() {
+  if (isReconciling) {
+    logger.warn("⏭️ Reconciliation sweep already running, skipping tick.");
+    return;
+  }
+  isReconciling = true;
+  try {
   logger.info("🔍 Running Reconciliation sweep for stuck payments...");
 
   const threeMinutesAgo = new Date(Date.now() - 3 * 60 * 1000);
@@ -13,7 +21,9 @@ export async function runReconciliationSweep() {
     status: "PROCESSING",
     razorpayOrderId: { $ne: null },
     updatedAt: { $lt: threeMinutesAgo },
-  });
+  })
+    .sort({ updatedAt: 1 })
+    .limit(50);
 
   if (stuckPayments.length === 0) {
     logger.info("✅ No stuck payments with upstream orders found.");
@@ -83,7 +93,9 @@ export async function runReconciliationSweep() {
     status: { $in: ["CREATED", "PROCESSING"] },
     razorpayOrderId: null,
     createdAt: { $lt: fiveMinutesAgo },
-  });
+  })
+    .sort({ createdAt: 1 })
+    .limit(50);
 
   if (orphanedPayments.length > 0) {
     logger.warn(
@@ -131,7 +143,9 @@ export async function runReconciliationSweep() {
   const expiredPayment = await Payment.find({
     status: { $in: ["CREATED", "PROCESSING"] },
     expiresAt: { $ne: null, $lte: new Date() },
-  });
+  })
+    .sort({ expiresAt: 1 })
+    .limit(50);
 
   for (const expired of expiredPayment) {
     try {
@@ -178,6 +192,9 @@ export async function runReconciliationSweep() {
         `Failed to sweep expired payment ${expired._id}: ${err.message}`,
       );
     }
+  }
+  } finally {
+    isReconciling = false;
   }
 }
 

@@ -131,6 +131,7 @@ export async function getMerchantProfile(req, res) {
       email: merchant.email,
       isEmailVerified: merchant.isEmailVerified,
       webhookUrl: merchant.webhookUrl,
+      hasWebhookSecret: Boolean(merchant.webhookSecret),
       status: merchant.status,
       role: merchant.role || "MERCHANT",
       kycStatus: merchant.kycStatus || "PENDING",
@@ -244,5 +245,50 @@ export async function updateBankAccount(req, res) {
       error: error.message,
     });
     return res.status(500).json({ error: "Failed to update bank account" });
+  }
+}
+
+// POST /v1/merchants/webhook/secret/rotate (JWT + password confirmation)
+export async function rotateWebhookSecret(req, res) {
+  try {
+    const merchant = await Merchant.findById(req.merchant._id).select(
+      "+apiKeyHash +passwordHash",
+    );
+    if (!merchant || merchant.status !== "ACTIVE") {
+      return res.status(403).json({
+        error: "An active account is required to rotate webhook secrets",
+      });
+    }
+
+    const { password } = req.body || {};
+    if (
+      !password ||
+      !(await bcrypt.compare(String(password), merchant.passwordHash))
+    ) {
+      return res.status(401).json({
+        error:
+          "Invalid password. Please confirm your password to rotate your webhook signing secret.",
+      });
+    }
+
+    const rawWebhookSecret = `whsec_${crypto.randomBytes(24).toString("hex")}`;
+    merchant.webhookSecret = encryptText(rawWebhookSecret);
+    await merchant.save();
+
+    if (merchant.apiKeyHash) {
+      await redisClient.del(`auth:merchant:${merchant.apiKeyHash}`);
+    }
+
+    return res.status(200).json({
+      message:
+        "Webhook signing secret rotated. Save it now; it will not be shown again.",
+      webhookSecret: rawWebhookSecret,
+    });
+  } catch (error) {
+    logger.error("Failed to rotate webhook secret", {
+      merchantId: req.merchant?._id,
+      error: error.message,
+    });
+    return res.status(500).json({ error: "Failed to rotate webhook secret" });
   }
 }

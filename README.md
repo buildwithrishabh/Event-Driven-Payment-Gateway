@@ -298,7 +298,7 @@ npm run test:watch      # Watch mode
 npm run test:coverage   # Coverage report
 ```
 
-Current suite layout (17 test files, 132 tests):
+Current suite layout (17 test files, 133 tests):
 - **Unit (7)**: `crypto`, `ledger`, `middleware`, `rateLimit`, `refund`, `security`, `validation`
 - **Integration (10)**: `auth.flow`, `ledger.flow`, `payments.flow`, `refunds.flow`, `webhooks.flow`, `phase1.flow`, `p0.financial`, `p1.security`, `p2.workers`, `p3.analytics`
 
@@ -352,12 +352,10 @@ Services defined in `backend/docker-compose.yml`:
 
 ## Known Limitations & Future Improvements
 
-- **Worker metrics port mismatch**: `backend/docker-compose.yml` sets `WORKER_METRICS_PORT=9100` for the worker container, whereas `backend/monitoring/prometheus/prometheus.yaml` currently targets `worker:3001`. Additionally, `src/worker.js` has no built-in default port (`Number(process.env.WORKER_METRICS_PORT || process.env.PORT)`), so one must be set explicitly when running locally alongside the API server.
-- `backend/docker-compose.yml` mounts `prometheus.yaml` but does not yet mount `alerts.yml` (even though `prometheus.yaml` references `rule_files: ["alerts.yml"]`). It loads optional `.env` via `env_file`, though `ENCRYPTION_KEY`, `JWT_*`, `ADMIN_API_KEY`, and `METRICS_TOKEN` are not explicitly declared in the service `environment:` blocks.
+- `backend/docker-compose.yml` mounts `prometheus.yaml` and `alerts.yml` (loaded via `rule_files: ["alerts.yml"]`). It loads optional `.env` via `env_file`, though `ENCRYPTION_KEY`, `JWT_*`, `ADMIN_API_KEY`, and `METRICS_TOKEN` are not explicitly declared in the service `environment:` blocks.
 - Grafana dashboard JSON (`payment_engine.json`) does not yet include panels for `payment_gw_settlements_total` or the `settlement-process` / `email-delivery` queues.
 - Zod `validate()` middleware is currently attached to 4 of 9 route modules (`payments`, `refunds`, `checkout`, `ledger`); `auth`, `merchants`, `settlements`, and `admin` still rely on manual validation.
 - Direct unit tests for individual BullMQ workers (`payment`, `refund`, `settlement`, `webhook`, `email`) and live automated E2E browser tests are not yet added.
-- `frontend/src/lib/api.js` does not currently send an `Idempotency-Key` header on `POST /v1/settlements` (the backend supports it optionally).
 
 ---
 

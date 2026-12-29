@@ -15,7 +15,12 @@ function getEncryptionKey() {
 export function encryptText(plainText) {
   if (!plainText) return null;
   const key = getEncryptionKey();
-  if (!key) return plainText; // No-op when ENCRYPTION_KEY is not configured (dev/test)
+  if (!key) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("ENCRYPTION_KEY is required in production");
+    }
+    return plainText; // No-op when ENCRYPTION_KEY is not configured (dev/test)
+  }
 
   const iv = crypto.randomBytes(12);
   const cipher = crypto.createCipheriv(ALGO, key, iv);
@@ -35,7 +40,10 @@ export function decryptText(cipherPayload) {
 
   const key = getEncryptionKey();
   if (!key) {
-    throw new Error("ENCRYPTION_KEY is required to decrypt stored secrets");
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("ENCRYPTION_KEY is required in production");
+    }
+    return plainText;
   }
 
   const [ivHex, tagHex, dataHex] = String(cipherPayload).split(":");

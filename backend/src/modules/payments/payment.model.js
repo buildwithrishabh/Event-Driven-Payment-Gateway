@@ -93,4 +93,7 @@ const paymentSchema = new mongoose.Schema(
   },
 );
 
+paymentSchema.index({ status: 1, updatedAt: 1 });
+paymentSchema.index({ status: 1, expiresAt: 1 });
+
 export const Payment = mongoose.model("Payment", paymentSchema);

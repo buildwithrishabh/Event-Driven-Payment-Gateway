@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { redisClient } from "../config/redis.js";
 import { logger } from "../config/logger.js";
 
@@ -118,6 +119,14 @@ export const apiLimiter = createTokenBucketLimiter({
   prefix: "rl:tb:api:",
   keyGenerator: (req) => {
     const apiKey = req.header("x-api-key");
-    return apiKey ? `key:${apiKey.slice(-8)}` : getClientIp(req);
+    if (apiKey) {
+      const hash = crypto
+        .createHash("sha256")
+        .update(apiKey)
+        .digest("hex")
+        .slice(0, 16);
+      return `key:${hash}`;
+    }
+    return getClientIp(req);
   },
 });
